@@ -171,7 +171,7 @@ jobs:
       - name: Build Windows
         shell: bash
         run: |
-          # 临时构建模式：不传签名凭证，直接输出未签名安装包
+          # 构建未签名安装包，稍后统一通过 Certum SimplySign 云端签名
           unset WIN_CSC_LINK
           unset CSC_LINK
           unset WIN_CSC_KEY_PASSWORD
@@ -183,6 +183,19 @@ jobs:
         env:
           # electron-builder 下载依赖超时保护（防止大文件下载导致 408）
           ELECTRON_BUILDER_HTTP_TIMEOUT: 600000
+
+      # 使用 Certum 云签名对 Windows 安装包与可执行文件直接签名并打上时间戳
+      - name: Sign Windows Artifacts via Certum SimplySign Cloud
+        uses: IvanHanloth/super-simply-sign@main
+        with:
+          files: |
+            release/*.exe
+            release/win-unpacked/*.exe
+          description: 'HeyClaw'
+          url: 'https://chaohui.ai'
+          email: ${{ secrets.CERTUM_EMAIL }}
+          otp-seed: ${{ secrets.CERTUM_OTP_SECRET }}
+          replace-existing-signature: true
 
       - uses: actions/upload-artifact@v4
         with:
