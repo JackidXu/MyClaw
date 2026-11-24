@@ -88,6 +88,7 @@ export interface SecondBrainTranslations {
   secondBrainStatMaterialsCount: string;
   secondBrainStatUploads7d: string;
   secondBrainStatAdoptedCognition: string;
+  secondBrainStatAdoptedCountNotice: string;
   secondBrainStatAdoptedItems: string;
   secondBrainStatYesterdayNew: string;
   secondBrainStatPendingReview: string;
@@ -335,6 +336,7 @@ export const secondBrainI18n: { zh: SecondBrainTranslations; en: SecondBrainTran
     secondBrainStatMaterialsCount: '个',
     secondBrainStatUploads7d: '近 7 日上传 {count} 个文件',
     secondBrainStatAdoptedCognition: '已形成认知',
+    secondBrainStatAdoptedCountNotice: '已形成 <b className="text-foreground font-bold">{count}</b> 条标准决策',
     secondBrainStatAdoptedItems: '条',
     secondBrainStatYesterdayNew: '昨日新增 +{count} 条 · 点看结构',
     secondBrainStatPendingReview: '待确认认知',
@@ -580,6 +582,7 @@ export const secondBrainI18n: { zh: SecondBrainTranslations; en: SecondBrainTran
     secondBrainStatMaterialsCount: 'Items',
     secondBrainStatUploads7d: '{count} uploaded in 7 days',
     secondBrainStatAdoptedCognition: 'Formed Cognitions',
+    secondBrainStatAdoptedCountNotice: '<b className="text-foreground font-bold">{count}</b> standard decisions formed',
     secondBrainStatAdoptedItems: 'Items',
     secondBrainStatYesterdayNew: '+{count} added yesterday · View structure',
     secondBrainStatPendingReview: 'Pending Confirmation',
