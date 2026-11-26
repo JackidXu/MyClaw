@@ -399,11 +399,14 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
       const mac = bleDevice?.name ? recordingCardBle.extractDeviceMac({ name: bleDevice.name, id: '' } as any) : '';
       await recordingCardBle.unbind();
       recordingCardBle.disconnect();
-      if (mac) {
+      if (bleDevice?.sn || mac) {
         void httpClient.request({
           url: '/api/client/recording-card/unbind',
           method: 'POST',
-          body: { deviceMac: mac },
+          body: {
+            sn: bleDevice?.sn,
+            deviceMac: mac,
+          },
         }).catch(() => {});
       }
       setBleDevice(null);
