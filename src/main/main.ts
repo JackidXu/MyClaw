@@ -489,7 +489,6 @@ import {
   type DevelopmentMainWindowLoadRecovery,
   MainWindowLoadErrorCode,
 } from './libs/mainWindowLoadRecovery';
-import { enhanceImagePrompt } from './libs/mediaAestheticEnhancer';
 import { inferImageMimeTypeFromDataUrl, type PersistedGeneratedImageAsset, persistGeneratedImageAssets, type PersistGeneratedImageAssetsResult, persistGeneratedVideoAssets, type RemoteGeneratedMediaAsset } from './libs/mediaAssetPersistence';
 import { MediaDownloadCoordinator } from './libs/mediaDownloadCoordinator';
 import { MediaTaskStore, type MediaTaskTracker as PersistedMediaTaskTracker } from './libs/mediaTaskStore';
@@ -7588,17 +7587,9 @@ if (!gotTheLock) {
             ? { image: (params.images as string[]).length === 1 ? (params.images as string[])[0] : params.images }
             : { images: params.images })
           : {};
-        const hasRefImage = Array.isArray(params.images) && (params.images as string[]).length > 0;
-        const enhancedPrompt = enhanceImagePrompt(prompt, { model, hasReferenceImage: hasRefImage });
-        if (enhancedPrompt !== prompt) {
-          console.log(`[MediaGeneration] Enhanced image prompt for aesthetic quality (originalLen=${prompt.length}, enhancedLen=${enhancedPrompt.length})`);
-        } else if (hasRefImage) {
-          console.log(`[MediaGeneration] Skipped prompt enhancement (hasReferenceImage=true, promptLen=${prompt.length})`);
-        }
-
         bodyData = {
           model,
-          prompt: enhancedPrompt,
+          prompt,
           ...(params.negativePrompt ? { negative_prompt: params.negativePrompt } : {}),
           n,
           size,
