@@ -44,6 +44,7 @@ import {
   type CoworkSessionsChangedPayload,
   formatDesktopContextOverflowNotice,
   isContextOverflowNotice,
+  shouldPreserveLocalOverTruncatedPreview,
 } from '../../../shared/cowork/constants';
 import {
   buildCoworkErrorDetail,
@@ -11918,12 +11919,17 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
             ...(indexedLocal.metadata ?? {}),
             ...(authoritative.metadata ?? {}),
           };
+          const preserveLocalText = shouldPreserveLocalOverTruncatedPreview(
+            indexedLocal.text,
+            authoritative.text,
+          );
+          const nextContent = preserveLocalText ? indexedLocal.text : authoritative.text;
           if (
-            indexedLocal.text !== authoritative.text
+            nextContent !== indexedLocal.text
             || JSON.stringify(indexedLocal.metadata ?? {}) !== JSON.stringify(nextMetadata)
           ) {
             this.store.updateMessage(sessionId, indexedLocal.id, {
-              content: authoritative.text,
+              ...(nextContent !== indexedLocal.text ? { content: nextContent } : {}),
               metadata: nextMetadata,
             });
             didWrite = true;
@@ -12383,7 +12389,9 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
       console.debug('[Debug:syncFinal] canonicalSegmentText length:', canonicalSegmentText.length,
         'committed.length:', turn.committedAssistantText.length,
         'segment:', canonicalSegmentText.slice(0, 80));
-      turn.currentText = canonicalText;
+      if (!shouldPreserveLocalOverTruncatedPreview(turn.currentText, canonicalText)) {
+        turn.currentText = canonicalText;
+      }
       turn.currentAssistantSegmentText = canonicalSegmentText;
 
       if (!canonicalSegmentText) {
@@ -12449,6 +12457,21 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
           `sessionId=${sessionId}`,
           `validLen=${currentText.length}`,
           `overflowNoticeLen=${canonicalSegmentText.length}`,
+        );
+        this.store.updateMessage(sessionId, turn.assistantMessageId, {
+          metadata: finalMetadata,
+        });
+        this.emit('messageUpdate', sessionId, turn.assistantMessageId, currentText, finalMetadata);
+        return;
+      }
+
+      if (shouldPreserveLocalOverTruncatedPreview(currentText, canonicalSegmentText)) {
+        turn.currentAssistantSegmentText = currentText;
+        console.warn(
+          '[OpenClawRuntime] prevented overwriting complete assistant response with truncated chat.history preview.',
+          `sessionId=${sessionId}`,
+          `localLen=${currentText.length}`,
+          `previewLen=${canonicalSegmentText.length}`,
         );
         this.store.updateMessage(sessionId, turn.assistantMessageId, {
           metadata: finalMetadata,
