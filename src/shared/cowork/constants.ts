@@ -200,6 +200,9 @@ export const IM_CONTEXT_OVERFLOW_MESSAGE = '⚠️ 当前对话上下文已满�
 /** 桌面端上下文超限提示文案 */
 export const DESKTOP_CONTEXT_OVERFLOW_MESSAGE = '⚠️ 当前对话上下文已满，请点击左上角【新建任务】开启新会话。';
 
+/** OpenClaw chat.history 超过展示上限时在末尾追加的截断标记 */
+export const OPENCLAW_HISTORY_TRUNCATION_MARKER = '...(truncated)...';
+
 /** 匹配常见的由大模型或中转服务在末尾追加的截断标记 */
 const TRUNCATION_MARKER_SUFFIX_RE = /(?:\s*[\.\.。…]*\s*(?:\((?:truncated|截断)\)|\[(?:truncated|截断)\]|\.\.\.\(truncated\)\.\.\.|\(truncated\)\.\.\.)\s*)+$/i;
 
@@ -209,14 +212,26 @@ export function isContextOverflowNotice(text?: string | null): boolean {
   return text.includes('当前对话上下文已满') || text.includes('/new 开启新对话');
 }
 
-/** 判断内容或元数据是否指示单次输出被截断 */
+/** 判断 gateway 返回的文本是否为被截断的预览，且本地已有更完整的文本 */
+export function shouldPreserveLocalOverTruncatedPreview(
+  localText: string,
+  previewText: string,
+): boolean {
+  const trimmedLocal = localText.trim();
+  const trimmedPreview = previewText.trim();
+  if (!trimmedLocal || !trimmedPreview.endsWith(OPENCLAW_HISTORY_TRUNCATION_MARKER)) {
+    return false;
+  }
+  const previewPrefix = trimmedPreview.slice(0, -OPENCLAW_HISTORY_TRUNCATION_MARKER.length).trim();
+  return previewPrefix.length > 0 && trimmedLocal.length > previewPrefix.length;
+}
+
+/** 判断元数据是否指示模型单次输出达到上限（仅依据权威 stopReason / isTruncated，避免将历史预览截断标记误判为输出上限） */
 export function isOutputTruncated(
-  content?: string | null,
   metadata?: { isTruncated?: boolean; stopReason?: string } | null,
 ): boolean {
   if (metadata?.isTruncated === true) return true;
   if (metadata?.stopReason === 'length' || metadata?.stopReason === 'max_tokens') return true;
-  if (content && TRUNCATION_MARKER_SUFFIX_RE.test(content.trim())) return true;
   return false;
 }
 

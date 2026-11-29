@@ -305,7 +305,7 @@ const AssistantMessageItem: React.FC<{
   const [expandedImage, setExpandedImage] = useState<ImagePreviewSource | null>(null);
   const rawContent = mapDisplayText ? mapDisplayText(message.content) : message.content;
   const sanitizedRaw = stripAssistantImageDiagnostic(rawContent);
-  const isTruncated = isOutputTruncated(sanitizedRaw, message.metadata as { isTruncated?: boolean; stopReason?: string });
+  const isTruncated = isOutputTruncated(message.metadata as { isTruncated?: boolean; stopReason?: string });
   const cleanedContent = isTruncated ? stripTruncationMarkers(sanitizedRaw) : sanitizedRaw;
   const proposedPlan = parseProposedPlanBlock(cleanedContent);
   const displayContent = proposedPlan.visibleText.replace(MEDIA_TOKEN_DISPLAY_RE, '').trimEnd();
