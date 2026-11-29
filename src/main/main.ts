@@ -198,11 +198,10 @@ import {
   LocalWebServicesIpc,
 } from '../shared/localWebServices/constants';
 import { LogIpc } from '../shared/logExport/constants';
-import { ConfirmationBehavior, type MediaConfirmationCommand, MediaConfirmationGrant, MediaConfirmationKind, MediaConfirmationReason } from '../shared/media/confirmation';
-import { MEDIA_V2_TASKS_PATH, MediaDeliveryStatus, MediaProtocol, MediaTaskPhase, MediaTaskStatus, TERMINAL_MEDIA_TASK_STATUSES } from '../shared/media/constants';
+import { type MediaConfirmationCommand } from '../shared/media/confirmation';
+import { MEDIA_V2_TASKS_PATH, MediaDeliveryStatus, MediaProtocol, MediaTaskStatus, TERMINAL_MEDIA_TASK_STATUSES } from '../shared/media/constants';
 import { type MediaPreference, MediaType } from '../shared/media/defaultPolicy';
 import { mediaServerFailureFields } from '../shared/media/usage';
-import { hasLayerDecompositionWarning } from '../shared/media/warnings';
 import { canonicalizeMediaModelId, HAPPYHORSE_1_1_MODEL_ID, mediaModelDisplayName } from '../shared/mediaModelAliases';
 import { isChatPresetSession, type ModelPresetId, parseModelPresetId } from '../shared/modelPresets/constants';
 import {
@@ -253,7 +252,6 @@ import { authQuotaGateStateFromQuota, AuthSubscriptionStatus, createDefaultAuthQ
 import { type AutoLaunchStatus, getAutoLaunchStatus, isAutoLaunched, setAutoLaunchEnabled } from './autoLaunchManager';
 import { BrowserCredentialApprovalService } from './browserCredentials/browserCredentialApprovalService';
 import { BrowserCredentialService } from './browserCredentials/browserCredentialService';
-import { getRecentComputerUseLogEntries } from './computerUse/computerUseLogs';
 import { ContentDistributionService } from './contentDistribution/contentDistributionService';
 import { readEnvironmentSnapshot } from './conversation/environmentSnapshot';
 import { MessageSpeechController } from './conversation/messageSpeechController';
@@ -510,7 +508,7 @@ import { getKeyfromAttribution, initializeKeyfromAttribution } from './libs/keyf
 import { LibraryThumbnailRenderer } from './libs/libraryThumbnailRenderer';
 import { LibraryThumbnailService } from './libs/libraryThumbnailService';
 import { shouldRejectNativeLibraryThumbnail } from './libs/libraryThumbnailValidation';
-import { configureLlmUsageContextResolver, configureUsageTitleReporter, getMediaUsageContext, reportUsageSessionTitle } from './libs/llmUsageContext';
+import { configureLlmUsageContextResolver, configureUsageTitleReporter, reportUsageSessionTitle } from './libs/llmUsageContext';
 import {
   resolveLobsterBrowserMcpCommand,
   resolveLobsterBrowserMcpStdioLaunch,
@@ -531,9 +529,7 @@ import {
   MainWindowLoadErrorCode,
 } from './libs/mainWindowLoadRecovery';
 import { formatPersistedImageLink, inferImageMimeTypeFromDataUrl, type PersistedGeneratedImageAsset, persistGeneratedImageAssets, type PersistGeneratedImageAssetsResult, persistGeneratedVideoAssets, type RemoteGeneratedMediaAsset } from './libs/mediaAssetPersistence';
-import { mediaConfirmationQuote } from './libs/mediaConfirmationRequests';
 import { MediaDownloadCoordinator } from './libs/mediaDownloadCoordinator';
-import { formatMediaLayerLines } from './libs/mediaLayers';
 import { compactMediaDetails, compactMessageMetadataMedia, mediaSourceKey } from './libs/mediaMetadataCompaction';
 import { migrateInlineMediaMetadata } from './libs/mediaMetadataMigration';
 import {
@@ -545,7 +541,7 @@ import { MediaUsageAnalytics } from './libs/mediaUsageAnalytics';
 import { MediaUsageStore } from './libs/mediaUsageStore';
 import { modelContextWindowOwnerKey, registerModelContextWindowIpc, rememberedContextWindow } from './libs/modelContextWindows';
 import { createModelPresetClient, registerModelPresetIpc } from './libs/modelPresets';
-import { bindNativeRunUsageOwner, claimNativeRunTurnUsage, configureNativeUsageSessionTitleResolver, getNativeRunMediaUsageContext, recordNativeRunMediaTask } from './libs/nativeRunTurnUsage';
+import { bindNativeRunUsageOwner, claimNativeRunTurnUsage, configureNativeUsageSessionTitleResolver } from './libs/nativeRunTurnUsage';
 import {
   installGlobalNetworkInterceptor,
   recordApiTraffic,
@@ -714,9 +710,7 @@ import {
   resolveAccountBoundValue,
   shouldRemoveMediaTaskAfterPoll,
 } from './mediaAccountIsolation';
-import { applyMediaDefaultParameters, MediaDefaultImageBudget } from './mediaDefaultExecution';
 import { MediaDefaultPolicyManager } from './mediaDefaultPolicyManager';
-import { imageConfirmationFailure, imageConfirmationQuestions, isMediaGenerationConfirmed } from './mediaGenerationConfirmation';
 import {
   MediaGenerationGateReason,
   MediaGenerationTool,
@@ -758,7 +752,6 @@ import { StartupProfiler } from './startupProfiler';
 import { SubagentMessageStore } from './subagentMessageStore';
 import { SubagentRunStore } from './subagentRunStore';
 import { createTray, destroyTray, updateTrayMenu, updateTrayReminder } from './trayManager';
-import { videoConfirmationFailure, videoConfirmationQuestions, videoConfirmationReferences } from './videoGenerationConfirmation';
 import { mainVipService } from './vip/mainVipService';
 import {
   AppWindowStoreKey,
@@ -3944,9 +3937,11 @@ const repairOpenClawGatewayState = (): Promise<OpenClawGatewayRepairResult> => {
           ? path.join(process.resourcesPath, 'app.asar.unpacked', 'node_modules', 'npm', 'bin')
           : path.join(app.getAppPath(), 'node_modules', 'npm', 'bin');
         const nodeShimDir = ensureElectronNodeShim(electronNodeRuntimePath, npmBinDir);
+        const runtimeRoot = manager.getRuntimeRoot();
+        if (!runtimeRoot) throw new Error('OpenClaw runtime root is unavailable.');
         const repairOptions = {
           stateDir: manager.getStateDir(), configPath: originalPath,
-          runtimeRoot: manager.getRuntimeRoot(), electronNodeRuntimePath,
+          runtimeRoot, electronNodeRuntimePath,
           backupDir: backupPath, env: {
             ...process.env, ...manager.getSecretEnvVars(), ...getOpenClawConfigSync().collectSecretEnvVars(),
             // Doctor resolves the same auth reference while the gateway is stopped.
@@ -4284,7 +4279,7 @@ const getTaskUsageAnalytics = (): TaskUsageAnalytics => {
   return taskUsageAnalytics;
 };
 
-const getCoworkEngineRouter = () => {
+const getCoworkEngineRouter = (): CoworkEngineRouter => {
   if (!coworkEngineRouter) {
     if (!openClawRuntimeAdapter) {
       openClawRuntimeAdapter = new OpenClawRuntimeAdapter(
@@ -4505,7 +4500,7 @@ const startAskUserServer = async (): Promise<void> => {
   }
 };
 
-const getIMGatewayManager = () => {
+const getIMGatewayManager = (): IMGatewayManager => {
   if (!imGatewayManager) {
     const sqliteStore = getStore();
 
@@ -6990,7 +6985,6 @@ if (!gotTheLock) {
     server: getServerApiBaseUrl,
     fetch: fetchWithAuth,
   });
-  const defaultImageBudget = new MediaDefaultImageBudget();
 
   const mediaUsage = new MediaUsageAnalytics({
     store: new MediaUsageStore({ get: key => getStore().get(key), set: (key, value) => getStore().set(key, value) }),
@@ -7119,12 +7113,6 @@ if (!gotTheLock) {
     const ownerSessionId = resolveMediaOwnerSessionId(request.context.sessionKey, sessionId);
     // Native runs must not inherit the latest desktop user's usage/selection.
     const nativeRun = Boolean(request.context.runId);
-    const turnUserMessage = !nativeRun && sessionId && action === 'generate'
-      ? getCoworkStore().getLatestUserMessage(sessionId) : undefined;
-    const turnUserMessageId = turnUserMessage?.id;
-    const usageContext = nativeRun
-      ? getNativeRunMediaUsageContext(request.context.runId, getAuthSessionKey())
-      : getMediaUsageContext(sessionId, turnUserMessage);
     const requestAccountScope = nativeRun
       ? mediaRunAccountScopes.resolve(request.context, getCurrentMediaAccountScope())
       : resolveMediaTurnAccountScopeForSession(ownerSessionId);
@@ -7279,16 +7267,12 @@ if (!gotTheLock) {
 
         let resultLines: string[];
         let detailsAssets: unknown[] = composesImageEditLocally(statusImageEdit?.operation) ? [] : assets;
-        let savedCount = 0;
-        let savedImageAssets: PersistedGeneratedImageAsset[] = [];
         if (status === 'succeeded' && statusMediaType === 'image' && ownerSessionId) {
           const persistResult = await persistGeneratedImages(ownerSessionId, assets, statusImageEdit, String(taskId));
           if (!isRequestAccountCurrent()) return staleAccountResult();
           mediaUsage.save(String(args.taskId), persistResult?.saved.length ?? 0, assets.length);
           if (persistResult && persistResult.saved.length > 0) {
-            savedCount = persistResult.saved.length;
             detailsAssets = persistResult.saved;
-            savedImageAssets = persistResult.saved;
             resultLines = persistResult.saved.map(asset =>
               `  - ${formatPersistedImageLink(asset, t('mediaImageSavedToRecovery'))}`
             );
@@ -7301,7 +7285,6 @@ if (!gotTheLock) {
           if (!isRequestAccountCurrent()) return staleAccountResult();
           mediaUsage.save(String(args.taskId), persistResult?.saved.length ?? 0, assets.length);
           if (persistResult && persistResult.saved.length > 0) {
-            savedCount = persistResult.saved.length;
             detailsAssets = persistResult.saved;
             resultLines = persistResult.saved.map(asset =>
               `  - [${asset.filename}](${pathToFileURL(asset.filePath).toString()})`
@@ -16347,7 +16330,7 @@ if (!gotTheLock) {
         });
 
       // 将搜到的设备列表实时推送给渲染层弹窗
-      if (recordingCards.length > 0 && !mainWindow.isDestroyed()) {
+      if (recordingCards.length > 0 && mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('bluetooth:devices-discovered', recordingCards);
       }
 
