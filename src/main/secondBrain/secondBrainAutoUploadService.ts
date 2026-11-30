@@ -31,10 +31,36 @@ interface StatCacheEntry {
   hash: string;
 }
 
+/** 目录探测 / 元数据读取超时时间（防止不可达的 UNC 网络路径导致线程长期挂起） */
+const DIR_IO_TIMEOUT_MS = 2000;
+/** 单文件读取超时时间 */
+const FILE_IO_TIMEOUT_MS = 5000;
+
+/** 带超时控制的异步操作包装器 */
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timer: NodeJS.Timeout | null = null;
+  const timeoutPromise = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`Timeout after ${timeoutMs}ms: ${label}`));
+    }, timeoutMs);
+  });
+
+  try {
+    return await Promise.race([promise, timeoutPromise]);
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
+}
+
 export class SecondBrainAutoUploadService {
   private store: SqliteStore | null = null;
   private intervalTimer: NodeJS.Timeout | null = null;
   private isSyncing = false;
+  private isScanning = false;
+  /** 记录仍在底层等待系统返回的目录探测，避免对不可达网络路径重复占用线程池 */
+  private pendingDirProbes = new Set<string>();
   /** 内存 Stat Cache：仅用于加速 MD5 计算（当且仅当 mtimeMs 与 size 均未变时直接复用） */
   private statCache = new Map<string, StatCacheEntry>();
 
@@ -67,14 +93,17 @@ export class SecondBrainAutoUploadService {
     this.store = null;
   }
 
-  /** 计算文件或数据内容的 MD5 哈希值（100% 复用 Node 原生 crypto） */
-  public computeHash(input: { filePath?: string; buffer?: Uint8Array | Buffer }): string | null {
+  /** 计算文件或数据内容的 MD5 哈希值（100% 复用 Node 原生 crypto，文件读取采用异步非阻塞 I/O） */
+  public async computeHash(input: { filePath?: string; buffer?: Uint8Array | Buffer }): Promise<string | null> {
     try {
       if (input.buffer) {
         return crypto.createHash('md5').update(input.buffer).digest('hex');
       }
-      if (input.filePath && fs.existsSync(input.filePath)) {
-        const content = fs.readFileSync(input.filePath);
+      if (input.filePath) {
+        const content = await this.readLocalFile(input.filePath);
+        if (!content) {
+          return null;
+        }
         return crypto.createHash('md5').update(content).digest('hex');
       }
       return null;
@@ -85,7 +114,7 @@ export class SecondBrainAutoUploadService {
   }
 
   /** 计算本地文件内容的 MD5 哈希值 */
-  public computeFileHash(filePath: string): string | null {
+  public async computeFileHash(filePath: string): Promise<string | null> {
     return this.computeHash({ filePath });
   }
 
@@ -171,104 +200,149 @@ export class SecondBrainAutoUploadService {
     });
   }
 
-  /** 递归扫描指定目录并筛选出候选待处理文件列表（通过 statCache 极速获取 MD5，查重与截断 100% 归云端） */
-  public async scanPendingFiles(): Promise<SecondBrainPendingItem[]> {
-    const config = this.getConfig();
-    const targetDir = config.watchDir.trim();
+  /** 异步探测目录是否可访问（带超时保护，避免不可达 UNC 路径阻塞主线程或耗尽线程池） */
+  private async isDirAccessible(dirPath: string): Promise<boolean> {
+    if (this.pendingDirProbes.has(dirPath)) {
+      console.warn(`[SecondBrainAutoUpload] Directory probe already pending, skipping: "${dirPath}"`);
+      return false;
+    }
 
-    if (!targetDir || !fs.existsSync(targetDir)) {
+    this.pendingDirProbes.add(dirPath);
+    const statPromise = fs.promises.stat(dirPath).finally(() => {
+      this.pendingDirProbes.delete(dirPath);
+    });
+
+    try {
+      const stat = await withTimeout(statPromise, DIR_IO_TIMEOUT_MS, `stat("${dirPath}")`);
+      return stat.isDirectory();
+    } catch (err) {
+      console.warn(`[SecondBrainAutoUpload] Directory inaccessible or timed out "${dirPath}":`, err);
+      return false;
+    }
+  }
+
+  /** 递归扫描指定目录并筛选出候选待处理文件列表（全异步非阻塞 I/O + 超时保护） */
+  public async scanPendingFiles(): Promise<SecondBrainPendingItem[]> {
+    if (this.isScanning) {
+      console.warn('[SecondBrainAutoUpload] Scan already in progress, skipping overlapping trigger');
       return [];
     }
 
-    const pendingItems: SecondBrainPendingItem[] = [];
+    const config = this.getConfig();
+    const targetDir = config.watchDir.trim();
 
-    const scanRecursively = (dir: string) => {
-      let entries: fs.Dirent[] = [];
-      try {
-        entries = fs.readdirSync(dir, { withFileTypes: true });
-      } catch (err) {
-        console.warn(`[SecondBrainAutoUpload] Failed to read directory "${dir}":`, err);
-        return;
+    if (!targetDir) {
+      return [];
+    }
+
+    this.isScanning = true;
+    try {
+      const accessible = await this.isDirAccessible(targetDir);
+      if (!accessible) {
+        return [];
       }
 
-      for (const entry of entries) {
-        const fullPath = path.join(dir, entry.name);
+      const pendingItems: SecondBrainPendingItem[] = [];
 
-        // 1. 目录处理：跳过黑名单目录与隐藏目录
-        if (entry.isDirectory()) {
-          if (entry.name.startsWith('.') || IGNORED_DIR_NAMES.has(entry.name)) {
+      const scanRecursively = async (dir: string): Promise<void> => {
+        let entries: fs.Dirent[] = [];
+        try {
+          entries = await withTimeout(
+            fs.promises.readdir(dir, { withFileTypes: true }),
+            DIR_IO_TIMEOUT_MS,
+            `readdir("${dir}")`,
+          );
+        } catch (err) {
+          console.warn(`[SecondBrainAutoUpload] Failed to read directory "${dir}":`, err);
+          return;
+        }
+
+        for (const entry of entries) {
+          const fullPath = path.join(dir, entry.name);
+
+          // 1. 目录处理：跳过黑名单目录与隐藏目录
+          if (entry.isDirectory()) {
+            if (entry.name.startsWith('.') || IGNORED_DIR_NAMES.has(entry.name)) {
+              continue;
+            }
+            await scanRecursively(fullPath);
             continue;
           }
-          scanRecursively(fullPath);
-          continue;
-        }
 
-        // 2. 文件过滤：仅支持 .docx/.md/.txt，过滤临时文件和隐藏文件
-        if (!entry.isFile()) continue;
-        if (entry.name.startsWith('.') || entry.name.startsWith('~$')) continue;
+          // 2. 文件过滤：仅支持 .docx/.md/.txt，过滤临时文件和隐藏文件
+          if (!entry.isFile()) continue;
+          if (entry.name.startsWith('.') || entry.name.startsWith('~$')) continue;
 
-        const ext = path.extname(entry.name).toLowerCase() as any;
-        if (!SECOND_BRAIN_SUPPORTED_EXTENSIONS.includes(ext)) {
-          continue;
-        }
-
-        let stat: fs.Stats;
-        try {
-          stat = fs.statSync(fullPath);
-        } catch {
-          continue;
-        }
-
-        // 3. 大小检查：不超过 2MB
-        if (stat.size > SECOND_BRAIN_MAX_FILE_SIZE) {
-          continue;
-        }
-
-        const currentMtime = Math.round(stat.mtimeMs);
-        const currentSize = stat.size;
-
-        // 4. 利用轻量 Stat Cache 极速获取 MD5（当且仅当 mtimeMs 与 size 均未变时直接复用）
-        const cached = this.statCache.get(fullPath);
-        let fileHash: string | null = null;
-        if (cached && cached.mtimeMs === currentMtime && cached.size === currentSize) {
-          fileHash = cached.hash;
-        } else {
-          fileHash = this.computeFileHash(fullPath);
-          if (fileHash) {
-            this.statCache.set(fullPath, {
-              mtimeMs: currentMtime,
-              size: currentSize,
-              hash: fileHash,
-            });
+          const ext = path.extname(entry.name).toLowerCase() as any;
+          if (!SECOND_BRAIN_SUPPORTED_EXTENSIONS.includes(ext)) {
+            continue;
           }
+
+          let stat: fs.Stats;
+          try {
+            stat = await withTimeout(
+              fs.promises.stat(fullPath),
+              DIR_IO_TIMEOUT_MS,
+              `stat("${fullPath}")`,
+            );
+          } catch {
+            continue;
+          }
+
+          // 3. 大小检查：不超过 2MB
+          if (stat.size > SECOND_BRAIN_MAX_FILE_SIZE) {
+            continue;
+          }
+
+          const currentMtime = Math.round(stat.mtimeMs);
+          const currentSize = stat.size;
+
+          // 4. 利用轻量 Stat Cache 极速获取 MD5（当且仅当 mtimeMs 与 size 均未变时直接复用）
+          const cached = this.statCache.get(fullPath);
+          let fileHash: string | null = null;
+          if (cached && cached.mtimeMs === currentMtime && cached.size === currentSize) {
+            fileHash = cached.hash;
+          } else {
+            fileHash = await this.computeFileHash(fullPath);
+            if (fileHash) {
+              this.statCache.set(fullPath, {
+                mtimeMs: currentMtime,
+                size: currentSize,
+                hash: fileHash,
+              });
+            }
+          }
+
+          if (!fileHash) {
+            continue;
+          }
+
+          pendingItems.push({
+            filePath: fullPath,
+            fileName: entry.name,
+            mtimeMs: currentMtime,
+            fileHash,
+          });
         }
+      };
 
-        if (!fileHash) {
-          continue;
-        }
+      await scanRecursively(targetDir);
 
-        pendingItems.push({
-          filePath: fullPath,
-          fileName: entry.name,
-          mtimeMs: currentMtime,
-          fileHash,
-        });
-      }
-    };
-
-    scanRecursively(targetDir);
-
-    console.log(`[SecondBrainAutoUpload] scanPendingFiles on "${targetDir}" found ${pendingItems.length} candidate item(s)`);
-    return pendingItems;
+      console.log(`[SecondBrainAutoUpload] scanPendingFiles on "${targetDir}" found ${pendingItems.length} candidate item(s)`);
+      return pendingItems;
+    } finally {
+      this.isScanning = false;
+    }
   }
 
-  /** 读取本地文件二进制内容 */
-  public readLocalFile(filePath: string): Buffer | null {
+  /** 异步读取本地文件二进制内容（带超时保护） */
+  public async readLocalFile(filePath: string): Promise<Buffer | null> {
     try {
-      if (!fs.existsSync(filePath)) {
-        return null;
-      }
-      return fs.readFileSync(filePath);
+      return await withTimeout(
+        fs.promises.readFile(filePath),
+        FILE_IO_TIMEOUT_MS,
+        `readFile("${filePath}")`,
+      );
     } catch (error) {
       console.warn(`[SecondBrainAutoUpload] Failed to read local file "${filePath}":`, error);
       return null;

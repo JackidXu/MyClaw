@@ -99,7 +99,7 @@ export function registerSecondBrainIpcHandlers(): void {
       if (!filePath || typeof filePath !== 'string') {
         return { success: false, error: '文件路径无效' };
       }
-      const buffer = secondBrainAutoUploadService.readLocalFile(filePath);
+      const buffer = await secondBrainAutoUploadService.readLocalFile(filePath);
       if (!buffer) {
         return { success: false, error: '文件不存在或无法读取' };
       }
@@ -118,7 +118,7 @@ export function registerSecondBrainIpcHandlers(): void {
     SecondBrainAutoUploadIpc.ComputeFileHash,
     async (_event, input: { filePath?: string; buffer?: Uint8Array }) => {
       try {
-        const hash = secondBrainAutoUploadService.computeHash(input);
+        const hash = await secondBrainAutoUploadService.computeHash(input);
         return { success: true, hash };
       } catch (error) {
         console.warn('[SecondBrainIpc] Failed to compute hash:', error);
