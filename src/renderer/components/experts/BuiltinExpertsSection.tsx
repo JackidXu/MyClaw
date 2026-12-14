@@ -121,7 +121,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
   return (
     <div className="space-y-6">
       {/* ── 双引擎卡片切换区域 ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {/* 获客引擎卡片 */}
         {(() => {
           const cfg = ENGINE_CONFIGS[ExpertEngineType.Acquisition];
@@ -136,26 +136,26 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                   handleSwitchEngine(ExpertEngineType.Acquisition);
                 }
               }}
-              className={`relative p-5 rounded-2xl cursor-pointer transition-all duration-200 border text-left outline-none ${
+              className={`relative p-5 rounded-[14px] cursor-pointer transition-all duration-150 border text-left outline-none ${
                 isSelected
-                  ? 'border-amber-500 bg-amber-500/[0.04] shadow-sm'
-                  : 'border-border bg-surface hover:border-border/80 hover:shadow-xs'
+                  ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] shadow-[0_2px_10px_rgba(255,107,53,0.08)]'
+                  : 'border-[var(--hc-border-card)] bg-surface hover:border-[var(--hc-border-control)] hover:bg-[var(--hc-surface-hover)]/40'
               }`}
             >
-              <div className="text-[11px] font-bold tracking-wider text-amber-600 dark:text-amber-400">
+              <div className="text-[11px] font-semibold tracking-wider text-[var(--hc-coral)]">
                 {cfg.badge}
               </div>
-              <h2 className="text-lg font-bold text-foreground mt-1 mb-1 tracking-tight">
+              <h2 className="text-[17px] font-semibold text-foreground mt-1 mb-1 tracking-tight">
                 {cfg.title}
               </h2>
               <p className="text-xs text-secondary leading-relaxed">{cfg.description}</p>
-              <div className="mt-4 flex items-center justify-between text-xs">
+              <div className="mt-4 flex items-center justify-between text-xs tabular-nums">
                 <span className="text-secondary/80 font-medium">
                   {i18nService.t('builtinEngineAcquisitionPath', { count: acquisitionExperts.length })}
                 </span>
                 <span
                   className={`font-semibold ${
-                    isSelected ? 'text-amber-600 dark:text-amber-400' : 'text-secondary/70'
+                    isSelected ? 'text-[var(--hc-coral)]' : 'text-secondary/70'
                   }`}
                 >
                   {isSelected ? i18nService.t('builtinEngineViewing') : i18nService.t('builtinEngineSwitch')}
@@ -179,26 +179,26 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                   handleSwitchEngine(ExpertEngineType.Conversion);
                 }
               }}
-              className={`relative p-5 rounded-2xl cursor-pointer transition-all duration-200 border text-left outline-none ${
+              className={`relative p-5 rounded-[14px] cursor-pointer transition-all duration-150 border text-left outline-none ${
                 isSelected
-                  ? 'border-blue-500 bg-blue-500/[0.04] shadow-sm'
-                  : 'border-border bg-surface hover:border-border/80 hover:shadow-xs'
+                  ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] shadow-[0_2px_10px_rgba(255,107,53,0.08)]'
+                  : 'border-[var(--hc-border-card)] bg-surface hover:border-[var(--hc-border-control)] hover:bg-[var(--hc-surface-hover)]/40'
               }`}
             >
-              <div className="text-[11px] font-bold tracking-wider text-blue-600 dark:text-blue-400">
+              <div className="text-[11px] font-semibold tracking-wider text-[var(--hc-coral)]">
                 {cfg.badge}
               </div>
-              <h2 className="text-lg font-bold text-foreground mt-1 mb-1 tracking-tight">
+              <h2 className="text-[17px] font-semibold text-foreground mt-1 mb-1 tracking-tight">
                 {cfg.title}
               </h2>
               <p className="text-xs text-secondary leading-relaxed">{cfg.description}</p>
-              <div className="mt-4 flex items-center justify-between text-xs">
+              <div className="mt-4 flex items-center justify-between text-xs tabular-nums">
                 <span className="text-secondary/80 font-medium">
                   {i18nService.t('builtinEngineConversionPath', { count: conversionExperts.length })}
                 </span>
                 <span
                   className={`font-semibold ${
-                    isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-secondary/70'
+                    isSelected ? 'text-[var(--hc-coral)]' : 'text-secondary/70'
                   }`}
                 >
                   {isSelected ? i18nService.t('builtinEngineViewing') : i18nService.t('builtinEngineSwitch')}
@@ -219,10 +219,8 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                 key={sceneName}
                 type="button"
                 onClick={() => setActiveScene(sceneName)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-150 cursor-pointer ${
-                  isChipSelected
-                    ? 'bg-foreground text-background shadow-xs'
-                    : 'bg-surface border border-border text-secondary hover:text-foreground hover:border-border/80'
+                className={`hc-chip ${
+                  isChipSelected ? 'is-active' : ''
                 }`}
               >
                 {getSceneLabel(sceneName)}
@@ -230,7 +228,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
             );
           })}
         </div>
-        <div className="text-xs text-secondary font-medium shrink-0 ml-auto">
+        <div className="text-xs text-secondary font-medium shrink-0 ml-auto tabular-nums">
           {i18nService.t('builtinExpertsCountBadge', { count: filteredList.length })}
         </div>
       </div>
@@ -260,13 +258,13 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                     setSelectedExpert(expert);
                   }
                 }}
-                className="group relative flex flex-col bg-surface border border-border hover:border-amber-500/80 rounded-2xl overflow-hidden transition-all duration-200 cursor-pointer shadow-xs hover:shadow-md will-change-transform text-left outline-none"
+                className="group relative flex flex-col hc-card hc-card-hover overflow-hidden cursor-pointer will-change-transform text-left outline-none"
               >
                 {/* 封面图片展示区（带微光骨架屏 + 平滑淡入，仅点击右上角独立角标才放大原图） */}
                 <CoverImageWithSkeleton
                   src={coverImageSrc}
                   alt={expertName}
-                  className="h-36 w-full border-b border-border/50"
+                  className="h-36 w-full border-b border-[var(--hc-border-divider)]"
                   imgClassName="group-hover:scale-105 transition-transform duration-300"
                   onPreview={() => setPreviewImageUrl(coverImageSrc)}
                 />
@@ -274,11 +272,11 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                 {/* 卡片正文（标题与轻量阶段标签 -> 描述 -> 独立产出条 -> 底部操作栏） */}
                 <div className="p-3.5 sm:p-4 flex-1 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2 min-w-0">
-                    <h3 className="text-[13.5px] sm:text-sm font-bold text-foreground tracking-tight group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors truncate">
+                    <h3 className="text-[13.5px] sm:text-sm font-semibold text-foreground tracking-tight group-hover:text-[var(--hc-coral)] transition-colors truncate">
                       {expertName}
                     </h3>
                     {expertScene && (
-                      <span className="text-[10px] text-secondary bg-surface-raised border border-border/60 px-1.5 py-0.5 rounded font-normal shrink-0">
+                      <span className="text-[10px] text-secondary bg-surface-raised border border-[var(--hc-border-divider)] px-1.5 py-0.5 rounded-[5px] font-normal shrink-0">
                         {expertScene}
                       </span>
                     )}
@@ -292,7 +290,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                   {/* 产出物独立胶囊条（仅在中文模式且有 deliver 时展示；英文模式隐藏） */}
                   {!isEn && expert.deliver ? (
                     <div
-                      className="mt-auto text-[11px] text-secondary bg-[#fafbfc] dark:bg-surface-raised border border-border/40 rounded-[7px] px-2 py-1 truncate"
+                      className="mt-auto text-[11px] text-secondary bg-surface-raised/60 border border-[var(--hc-border-divider)] rounded-[7px] px-2 py-1 truncate"
                       title={i18nService.t('builtinDeliverPrefix', { deliver: expert.deliver })}
                     >
                       {i18nService.t('builtinDeliverPrefix', { deliver: expert.deliver })}
@@ -301,7 +299,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                     <div className="mt-auto" />
                   )}
 
-                  {/* 底部动作栏：右侧并列【编辑】（空心次要按钮）与【使用】（实心主要按钮） */}
+                  {/* 底部动作栏：右侧并列【编辑】（空心次要按钮）与【使用】（珊瑚橙主按钮） */}
                   <div className="flex items-center justify-end gap-2 pt-1">
                     <button
                       type="button"
@@ -309,7 +307,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                         e.stopPropagation();
                         onEdit(expert);
                       }}
-                      className="px-2.5 py-1 rounded-full text-[11px] font-medium border border-border text-secondary hover:text-foreground hover:border-border/80 hover:bg-surface-raised active:scale-95 transition-all shrink-0 cursor-pointer shadow-2xs"
+                      className="hc-btn hc-btn-ghost px-2.5 py-1 rounded-[7px] text-[11.5px] shrink-0"
                     >
                       {i18nService.t('edit')}
                     </button>
@@ -320,7 +318,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                         e.stopPropagation();
                         onStartWork(expert);
                       }}
-                      className="px-3 py-1 rounded-full text-[11px] font-semibold bg-foreground text-background hover:opacity-90 active:scale-95 transition-all shrink-0 cursor-pointer disabled:opacity-50 flex items-center justify-center shadow-2xs"
+                      className="hc-btn hc-btn-primary px-3 py-1 rounded-[7px] text-[11.5px] shrink-0 disabled:opacity-50 flex items-center justify-center"
                     >
                       {hiringId === expert.id ? '...' : i18nService.t('builtinUseExpert')}
                     </button>
@@ -338,8 +336,8 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
           isOpen={true}
           onClose={() => setSelectedExpert(null)}
           onEscape={() => setSelectedExpert(null)}
-          overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-[#101218]/45 backdrop-blur-[3px] p-4 sm:p-6"
-          className="w-full max-w-[1020px] max-h-[88vh] bg-surface border border-border rounded-[20px] shadow-[0_30px_80px_rgba(0,0,0,0.25)] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150 text-left"
+          overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4 sm:p-6"
+          className="w-full max-w-[1020px] max-h-[88vh] bg-surface border border-[var(--hc-border-card)] rounded-[18px] shadow-[var(--hc-shadow-modal)] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150 text-left"
         >
           {/* 弹窗头部（1:1 原型内边距与排版：padding 22px 24px 18px） */}
           {(() => {
@@ -439,7 +437,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                   setSelectedExpert(null);
                   onStartWork(expertToStart);
                 }}
-                className="mt-6 w-full bg-[#14161c] hover:bg-black text-white dark:bg-primary dark:text-primary-foreground rounded-[11px] py-3 text-[13px] font-semibold transition-all cursor-pointer shadow-sm disabled:opacity-50 flex items-center justify-center"
+                className="hc-btn hc-btn-dark mt-6 w-full rounded-[10px] py-3 text-[13px] flex items-center justify-center disabled:opacity-50"
               >
                 {hiringId === selectedExpert.id ? i18nService.t('builtinStarting') : i18nService.t('builtinStartDoing')}
               </button>

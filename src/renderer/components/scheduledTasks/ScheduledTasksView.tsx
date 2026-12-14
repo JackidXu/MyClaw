@@ -265,7 +265,7 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
                       onChange={e => setSearchText(e.target.value)}
                       placeholder={i18nService.t('scheduledTasksSearchPlaceholder')}
                       aria-label={i18nService.t('scheduledTasksSearchPlaceholder')}
-                      className="h-9 w-full pl-9 pr-8 text-sm rounded-xl bg-surface text-foreground placeholder-secondary border border-border focus:outline-none focus:ring-2 focus:ring-neutral-500/40"
+                      className="h-9 w-full pl-9 pr-8 text-sm rounded-[9px] bg-surface-raised/60 text-foreground placeholder-secondary border border-[var(--hc-border-control)] focus:bg-surface focus:outline-none focus:border-[var(--hc-accent)] transition-colors"
                     />
                     {searchText && (
                       <button
@@ -283,7 +283,7 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
                     type="button"
                     onClick={handleCreateNew}
                     disabled={taskListStatus !== ScheduledTaskDataStatus.Ready}
-                    className="h-9 px-3.5 text-sm font-medium whitespace-nowrap rounded-xl transition-colors bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface flex shrink-0 items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="hc-btn hc-btn-dark h-9 px-3.5 text-sm whitespace-nowrap flex shrink-0 items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <PlusIcon className="h-5 w-5" aria-hidden="true" />
                     <span>{i18nService.t('scheduledTasksNewTask')}</span>
@@ -383,12 +383,12 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
       {/* Unsaved changes confirmation overlay (back arrow) */}
       {showLeaveConfirm &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px]">
             <div
               role="dialog"
               aria-modal="true"
               onClick={e => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl bg-background border-border border shadow-modal p-5"
+              className="w-full max-w-sm rounded-[16px] bg-surface border-[var(--hc-border-card)] border shadow-[var(--hc-shadow-modal)] p-5"
             >
               <h4 className="text-sm font-semibold text-foreground mb-2">
                 {i18nService.t('taskFormUnsavedChanges')}

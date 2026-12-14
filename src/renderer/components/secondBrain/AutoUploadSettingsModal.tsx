@@ -80,16 +80,16 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      className="w-full max-w-[500px] mx-4 bg-surface border border-border rounded-2xl shadow-modal overflow-hidden text-foreground animate-in fade-in zoom-in-95 duration-150"
+      className="w-full max-w-[500px] mx-4 bg-surface border border-[var(--hc-border-card)] rounded-[16px] shadow-[var(--hc-shadow-modal)] overflow-hidden text-foreground animate-in fade-in zoom-in-95 duration-150"
     >
       {/* 弹窗头部 */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-border/70">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--hc-border-divider)]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#FF6B35]/10 text-[#FF6B35] flex items-center justify-center text-base shrink-0 font-semibold">
+          <div className="w-8 h-8 rounded-[9px] bg-[var(--hc-coral-soft)] text-[var(--hc-coral)] flex items-center justify-center text-base shrink-0 font-semibold">
             📁
           </div>
           <div>
-            <h2 className="text-sm font-bold text-foreground">
+            <h2 className="text-sm font-semibold text-foreground">
               {i18nService.t('secondBrainAutoSyncModalTitle')}
             </h2>
             <p className="text-[11px] text-secondary">
@@ -100,7 +100,7 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
         <button
           type="button"
           onClick={onClose}
-          className="text-secondary hover:text-foreground p-1.5 rounded-lg hover:bg-surface-raised transition-colors cursor-pointer"
+          className="text-secondary hover:text-foreground p-1.5 rounded-lg hover:bg-[var(--hc-surface-hover)] transition-colors cursor-pointer"
         >
           ✕
         </button>
@@ -109,14 +109,14 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
       {/* 弹窗主体 */}
       <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto [scrollbar-gutter:stable]">
         {/* 监听目录设置卡片 */}
-        <div className="p-4 rounded-xl border border-border bg-surface-raised/40 space-y-2.5">
+        <div className="p-4 rounded-[12px] border border-[var(--hc-border-divider)] bg-surface-raised/40 space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-foreground">
+              <span className="text-xs font-semibold text-foreground">
                 {i18nService.t('secondBrainAutoSyncLocalDir')}
               </span>
               {savedWatchDir && (
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-green-500/10 text-green-600 dark:text-green-400 font-medium">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#22C55E]/10 text-[#16A34A] dark:text-emerald-400 font-medium">
                   {i18nService.t('secondBrainAutoSyncScanInterval')}
                 </span>
               )}
@@ -128,16 +128,16 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
                     type="button"
                     disabled={saveLoading}
                     onClick={handleSelectDirectory}
-                    className="text-xs font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer disabled:opacity-50"
+                    className="text-xs font-medium text-[var(--hc-coral)] hover:text-[var(--hc-coral-hover)] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {i18nService.t('secondBrainAutoSyncChangeDir')}
                   </button>
-                  <span className="text-border">|</span>
+                  <span className="text-[var(--hc-border-divider)]">|</span>
                   <button
                     type="button"
                     disabled={saveLoading}
                     onClick={handleClearDirectory}
-                    className="text-xs font-semibold text-destructive/80 hover:text-destructive transition-colors cursor-pointer disabled:opacity-50"
+                    className="text-xs font-medium text-destructive/80 hover:text-destructive transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {i18nService.t('secondBrainAutoSyncClearDir')}
                   </button>
@@ -147,7 +147,7 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
                   type="button"
                   disabled={saveLoading}
                   onClick={handleSelectDirectory}
-                  className="text-xs font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer disabled:opacity-50"
+                  className="text-xs font-medium text-[var(--hc-coral)] hover:text-[var(--hc-coral-hover)] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {i18nService.t('secondBrainAutoSyncSelectDir')}
                 </button>
@@ -156,10 +156,10 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
           </div>
 
           <div
-            className={`p-2.5 rounded-lg border text-xs font-mono break-all select-all ${
+            className={`p-2.5 rounded-[9px] border text-xs font-mono break-all select-all ${
               draftWatchDir
-                ? 'bg-surface border-border text-foreground'
-                : 'bg-surface/50 border-dashed border-border text-secondary/70 italic'
+                ? 'bg-surface border-[var(--hc-border-control)] text-foreground'
+                : 'bg-surface/50 border-dashed border-[var(--hc-border-control)] text-secondary/70 italic'
             }`}
           >
             {draftWatchDir || i18nService.t('secondBrainAutoSyncPlaceholder')}
@@ -171,7 +171,7 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
         </div>
 
         {/* 规则说明卡片 */}
-        <div className="p-3.5 rounded-xl border border-border/60 bg-surface text-[11px] text-secondary space-y-1">
+        <div className="p-3.5 rounded-[12px] border border-[var(--hc-border-divider)] bg-surface text-[11px] text-secondary space-y-1">
           <div className="font-semibold text-foreground flex items-center gap-1.5">
             <span>💡</span>
             <span>{i18nService.t('secondBrainAutoSyncRulesTitle')}</span>
@@ -184,12 +184,12 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
       </div>
 
       {/* 弹窗底部操作栏 */}
-      <div className="flex items-center justify-end px-6 py-3.5 border-t border-border/70 bg-surface-raised/20">
+      <div className="flex items-center justify-end px-6 py-3.5 border-t border-[var(--hc-border-divider)] bg-surface-raised/25">
         <button
           type="button"
           disabled={saveLoading}
           onClick={handleComplete}
-          className="px-5 py-1.5 text-xs font-bold rounded-lg bg-primary hover:bg-primary/90 text-white transition-colors cursor-pointer disabled:opacity-50"
+          className="hc-btn hc-btn-primary px-5 py-1.5 text-xs disabled:opacity-50"
         >
           {saveLoading ? i18nService.t('saving') : i18nService.t('complete')}
         </button>

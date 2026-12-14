@@ -34,10 +34,10 @@ export const RecordingDeviceCard: React.FC<RecordingDeviceCardProps> = ({
   onUnbind,
 }) => {
   return (
-    <div className="bg-white border border-[#ebebee] rounded-[14px] p-[10px_16px] shadow-[0_1px_3px_rgba(28,28,30,0.03)]">
+    <div className="bg-surface border border-[var(--hc-border-card)] rounded-[14px] p-[10px_16px] shadow-[var(--hc-shadow-card)]">
       <div className="flex items-center gap-3">
         {/* 左侧录音卡图标 (.rcd-ic) */}
-        <div className="w-10 h-10 rounded-[12px] bg-[#fff4ee] border border-[#f3c8ab] text-[#e2531f] flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-[12px] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] text-[var(--hc-coral)] flex items-center justify-center shrink-0">
           <svg
             width="22"
             height="22"
@@ -58,32 +58,32 @@ export const RecordingDeviceCard: React.FC<RecordingDeviceCardProps> = ({
         {/* 中间信息区 (.rcd-dt) */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <b className="text-[13.5px] font-semibold text-[#1c1c1e] tracking-tight">
+            <b className="text-[13.5px] font-semibold text-foreground tracking-tight">
               {deviceName}
             </b>
 
             {/* 连接状态胶囊 (.rcd-bl) */}
             {isConnected ? (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1a6ff2] bg-[#eaf2ff] border border-[#cfe0ff] rounded-[6px] px-2 py-0.5 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1a6ff2]" />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary bg-primary/10 border border-primary/20 rounded-[6px] px-2 py-0.5 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                 {i18nService.t('recordingCardBleConnected')}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6b6b70] bg-[#f4f4f6] border border-[#dfdfe3] rounded-[6px] px-2 py-0.5 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#a6a6ac]" />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-secondary bg-surface-raised border border-[var(--hc-border-divider)] rounded-[6px] px-2 py-0.5 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-secondary/60" />
                 {i18nService.t('recordingCardBleDisconnected')}
               </span>
             )}
 
             {/* 已连接时展示电量 */}
             {isConnected && battery !== null && (
-              <span className="text-[11.5px] text-[#8b8b90] tabular-nums">
+              <span className="text-[11.5px] text-tertiary tabular-nums">
                 {i18nService.t('recordingCardBattery', { battery })}
               </span>
             )}
 
             {/* 本地真实统计 (.rcd-dm2) */}
-            <span className="text-[11px] text-[#8b8b90] font-normal tabular-nums">
+            <span className="text-[11px] text-tertiary font-normal tabular-nums">
               {isConnected && freeSpace ? i18nService.t('recordingCardFreeSpacePrefix', { space: freeSpace }) : ''}
               {isConnected && lastSyncTime ? i18nService.t('recordingCardLastSyncPrefix', { time: lastSyncTime }) : ''}
               {i18nService.t('recordingCardTranscribedCountLocal', { count: localTranscribedCount })}
@@ -98,7 +98,7 @@ export const RecordingDeviceCard: React.FC<RecordingDeviceCardProps> = ({
               <button
                 type="button"
                 onClick={onDisconnect}
-                className="text-[12.5px] text-[#505055] border border-[#ebebee] bg-white rounded-[9px] px-3.5 py-1.5 hover:border-[#c6c6cc] hover:text-[#1c1c1e] transition-colors cursor-pointer"
+                className="hc-btn hc-btn-coral-hover text-[12.5px] px-3.5 py-1.5"
               >
                 {i18nService.t('recordingCardDisconnectBtn')}
               </button>
@@ -106,7 +106,7 @@ export const RecordingDeviceCard: React.FC<RecordingDeviceCardProps> = ({
                 <button
                   type="button"
                   onClick={onUnbind}
-                  className="text-[12.5px] text-[#d4380d] border border-[#f3c8ab] bg-[#fff7f4] rounded-[9px] px-3.5 py-1.5 hover:bg-[#ffefe8] transition-colors cursor-pointer"
+                  className="text-[12.5px] text-destructive border border-destructive/25 bg-destructive/10 rounded-[9px] px-3.5 py-1.5 hover:bg-destructive/15 transition-colors cursor-pointer"
                 >
                   {i18nService.t('recordingCardUnbindBtn')}
                 </button>
@@ -116,7 +116,7 @@ export const RecordingDeviceCard: React.FC<RecordingDeviceCardProps> = ({
             <button
               type="button"
               onClick={onConnect}
-              className="text-[12.5px] font-medium text-[#1c1c1e] border border-[#dfdfe3] bg-white rounded-[9px] px-3.5 py-1.5 hover:border-[#c6c6cc] hover:bg-[#fafafb] transition-colors cursor-pointer shadow-xs"
+              className="hc-btn hc-btn-coral-hover text-[12.5px] px-3.5 py-1.5"
             >
               {i18nService.t('recordingCardConnectBtn')}
             </button>

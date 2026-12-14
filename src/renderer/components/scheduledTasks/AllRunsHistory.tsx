@@ -172,10 +172,8 @@ const AllRunsHistory: React.FC<AllRunsHistoryProps> = ({ searchText = '' }) => {
                 key={s}
                 type="button"
                 onClick={() => handleStatusToggle(s)}
-                className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
-                  isActive
-                    ? 'bg-surface-raised border-secondary/40 text-foreground'
-                    : 'border-transparent text-secondary hover:bg-surface-raised'
+                className={`hc-chip text-xs ${
+                  isActive ? 'is-active' : ''
                 }`}
               >
                 {i18nService.t(cfg.label)}
@@ -214,7 +212,7 @@ const AllRunsHistory: React.FC<AllRunsHistoryProps> = ({ searchText = '' }) => {
 
       {/* Empty state */}
       {isEmpty && (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-border-subtle bg-surface px-6 py-16">
+        <div className="flex flex-col items-center justify-center rounded-[14px] border border-[var(--hc-border-card)] bg-surface px-6 py-16">
           <ClockIcon className="h-12 w-12 text-secondary/40 mb-4" />
           <p className="text-sm font-medium text-secondary">
             {hasActiveFilter || normalizedSearch
@@ -225,7 +223,7 @@ const AllRunsHistory: React.FC<AllRunsHistoryProps> = ({ searchText = '' }) => {
       )}
 
       {!isEmpty && (
-        <div className="overflow-hidden rounded-lg border border-border-subtle bg-surface">
+        <div className="overflow-hidden rounded-[14px] border border-[var(--hc-border-card)] bg-surface">
           {/* Column headers */}
           <div className={`${historyGridClass} border-b border-border-subtle bg-surface-raised/40 px-5 py-2.5`}>
             <div className="text-xs font-medium text-secondary">

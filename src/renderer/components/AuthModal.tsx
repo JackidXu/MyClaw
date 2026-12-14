@@ -187,15 +187,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#fcfdfe] select-none">
-      <div className="w-full max-w-sm p-8 bg-white border border-gray-150 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.03)] animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background select-none">
+      <div className="w-full max-w-sm p-8 bg-surface border border-[var(--hc-border-card)] rounded-[16px] shadow-[var(--hc-shadow-modal)] animate-in fade-in zoom-in-95 duration-200">
         
         {/* Title */}
         <div className="text-center mb-8">
-          <h2 className="text-xl font-bold text-gray-800 tracking-tight">
+          <h2 className="text-xl font-semibold text-foreground tracking-tight">
             {isLogin ? i18nService.t('authLoginTitle') : i18nService.t('authRegisterTitle')}
           </h2>
-          <p className="text-xs text-gray-400 mt-1.5">
+          <p className="text-xs text-secondary mt-1.5">
             {isLogin ? i18nService.t('authLoginSubtitle') : i18nService.t('authRegisterSubtitle')}
           </p>
         </div>
@@ -204,7 +204,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onSuccess }) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {!isLogin && (
             <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+              <label className="block text-xs font-semibold text-secondary mb-1.5">
                 {i18nService.t('authActivationCodeLabel')}
               </label>
               <input
@@ -213,14 +213,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onSuccess }) => {
                 onChange={(e) => setActiveCode(e.target.value)}
                 placeholder={i18nService.t('authActivationCodePlaceholder')}
                 disabled={loading}
-                className="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-primary/50 focus:bg-white transition-all"
+                className="w-full px-3.5 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
                 required
               />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+            <label className="block text-xs font-semibold text-secondary mb-1.5">
               {i18nService.t('authAccountLabel')}
             </label>
             <input
@@ -229,15 +229,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onSuccess }) => {
               onChange={(e) => setUsername(e.target.value)}
               placeholder={i18nService.t('authAccountPlaceholder')}
               disabled={loading}
-              className="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-primary/50 focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5 flex justify-between">
+            <label className="block text-xs font-semibold text-secondary mb-1.5 flex justify-between">
               <span>{i18nService.t('authPasswordLabel')}</span>
-              <span className="text-[10px] text-gray-400 font-normal">{i18nService.t('authPasswordLengthTip')}</span>
+              <span className="text-[10px] text-tertiary font-normal">{i18nService.t('authPasswordLengthTip')}</span>
             </label>
             <div className="relative">
               <input
@@ -246,7 +246,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onSuccess }) => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={i18nService.t('authPasswordPlaceholder')}
                 disabled={loading}
-                className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-primary/50 focus:bg-white transition-all"
+                className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
                 required
               />
               <button

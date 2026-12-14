@@ -189,10 +189,10 @@ const PayModal: React.FC<PayModalProps> = ({ onClose, onSuccess }) => {
   return (
     <Modal
       onClose={onClose}
-      className="w-full max-w-[460px] mx-4 bg-surface rounded-2xl shadow-xl overflow-hidden border border-border/40 animate-fade-in flex flex-col"
+      className="w-full max-w-[460px] mx-4 bg-surface rounded-[16px] shadow-[var(--hc-shadow-modal)] overflow-hidden border border-[var(--hc-border-card)] animate-fade-in flex flex-col"
     >
       {/* 头部标题 */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 shrink-0">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--hc-border-divider)] shrink-0">
         <h3 className="text-base font-semibold text-foreground flex items-center gap-1.5">
           <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />

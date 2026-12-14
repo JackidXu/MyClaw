@@ -25,7 +25,7 @@ const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
 
       {/* Modal */}
       <div
-        className="relative w-80 rounded-xl shadow-2xl bg-surface border border-border p-5"
+        className="relative w-80 rounded-[16px] shadow-[var(--hc-shadow-modal)] bg-surface border border-[var(--hc-border-card)] p-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col items-center text-center">

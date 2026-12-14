@@ -68,13 +68,13 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({ isOpen, onClose, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm select-none">
-      <div className="w-full max-w-sm p-8 bg-white border border-gray-150 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.03)] animate-in fade-in zoom-in-95 duration-200">
-        <h3 className="text-sm font-semibold text-gray-800 mb-6">{i18nService.t('passwordModalTitle')}</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] select-none">
+      <div className="w-full max-w-sm p-8 bg-surface border border-[var(--hc-border-card)] rounded-[16px] shadow-[var(--hc-shadow-modal)] animate-in fade-in zoom-in-95 duration-200">
+        <h3 className="text-sm font-semibold text-foreground mb-6">{i18nService.t('passwordModalTitle')}</h3>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+            <label className="block text-xs font-semibold text-secondary mb-1.5">
               {i18nService.t('passwordOldLabel')}
             </label>
             <input
@@ -83,13 +83,13 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({ isOpen, onClose, o
               onChange={(e) => setOldPassword(e.target.value)}
               placeholder={i18nService.t('passwordOldPlaceholder')}
               disabled={loading}
-              className="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-primary/50 focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+            <label className="block text-xs font-semibold text-secondary mb-1.5">
               {i18nService.t('passwordNewLabel')}
             </label>
             <input
@@ -98,13 +98,13 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({ isOpen, onClose, o
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={i18nService.t('passwordNewPlaceholder')}
               disabled={loading}
-              className="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-primary/50 focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+            <label className="block text-xs font-semibold text-secondary mb-1.5">
               {i18nService.t('passwordConfirmLabel')}
             </label>
             <input
@@ -113,7 +113,7 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({ isOpen, onClose, o
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder={i18nService.t('passwordConfirmPlaceholder')}
               disabled={loading}
-              className="w-full px-3.5 py-2.5 text-sm bg-gray-50/50 border border-gray-200 rounded-xl text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-primary/50 focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
               required
             />
           </div>

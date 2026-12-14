@@ -1127,3 +1127,359 @@ select::-ms-expand {
   animation: avatarFloat 3s ease-in-out infinite;
 }
 
+/* ==========================================================================
+   HeyClaw 全局设计系统底座（对齐 V30 原型规范，兼容浅色 / 暗色 / 沉浸皮肤）
+   ========================================================================== */
+:root {
+  --hc-border-card: rgba(17, 17, 17, 0.075);
+  --hc-border-divider: rgba(17, 17, 17, 0.06);
+  --hc-border-control: rgba(17, 17, 17, 0.13);
+  --hc-border-control-hover: rgba(17, 17, 17, 0.22);
+
+  --hc-surface-muted: #F4F5F7;
+  --hc-surface-seg: #F1F2F4;
+  --hc-surface-ask: #F5F6F8;
+  --hc-surface-hover: rgba(17, 17, 17, 0.045);
+
+  --hc-ink-strong: #1A1A1A;
+  --hc-ink-secondary: #5F5F5F;
+  --hc-ink-muted: #8A8A8A;
+  --hc-ink-subtle: #A3A3A3;
+
+  --hc-coral: #FF6B35;
+  --hc-coral-hover: #E2501F;
+  --hc-coral-deep: #C2410C;
+  --hc-coral-soft: rgba(255, 107, 53, 0.10);
+  --hc-coral-border: rgba(255, 107, 53, 0.30);
+
+  --hc-dark-btn-bg: #1A1A1A;
+  --hc-dark-btn-hover: #000000;
+  --hc-dark-btn-fg: #FFFFFF;
+
+  --hc-accent: var(--lobster-primary);
+  --hc-accent-hover: var(--lobster-primary-hover);
+  --hc-accent-soft: var(--lobster-primary-muted);
+
+  --hc-shadow-card: 0 3px 14px rgba(17, 17, 17, 0.05);
+  --hc-shadow-card-hover: 0 8px 20px -10px rgba(17, 17, 17, 0.18);
+  --hc-shadow-seg: 0 1px 2px rgba(17, 17, 17, 0.10), 0 0 0 1px rgba(17, 17, 17, 0.05);
+  --hc-shadow-modal: 0 28px 80px rgba(17, 17, 17, 0.22);
+}
+
+.dark {
+  --hc-border-card: rgba(255, 255, 255, 0.09);
+  --hc-border-divider: rgba(255, 255, 255, 0.07);
+  --hc-border-control: rgba(255, 255, 255, 0.15);
+  --hc-border-control-hover: rgba(255, 255, 255, 0.26);
+
+  --hc-surface-muted: rgba(255, 255, 255, 0.06);
+  --hc-surface-seg: rgba(255, 255, 255, 0.07);
+  --hc-surface-ask: var(--lobster-surface-raised);
+  --hc-surface-hover: rgba(255, 255, 255, 0.06);
+
+  --hc-ink-strong: var(--lobster-text-primary);
+  --hc-ink-secondary: var(--lobster-text-secondary);
+  --hc-ink-muted: var(--lobster-text-secondary);
+  --hc-ink-subtle: var(--lobster-text-muted);
+
+  --hc-dark-btn-bg: #F5F5F5;
+  --hc-dark-btn-hover: #FFFFFF;
+  --hc-dark-btn-fg: #111111;
+
+  --hc-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.22);
+  --hc-shadow-card-hover: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+  --hc-shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --hc-shadow-modal: 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+
+/* 作用域品牌强调色：第二大脑、AI 团队、我的文件（文档/录音卡） */
+[data-hc-accent="coral"] {
+  --hc-accent: var(--hc-coral);
+  --hc-accent-hover: var(--hc-coral-hover);
+  --hc-accent-soft: var(--hc-coral-soft);
+}
+
+/* 沉浸皮肤模式下保留皮肤主色优先级 */
+[data-skin-presentation="immersive_shell"] [data-hc-accent="coral"] {
+  --hc-accent: var(--lobster-skin-accent);
+  --hc-accent-hover: color-mix(in srgb, var(--lobster-skin-accent) 82%, var(--lobster-skin-foreground));
+  --hc-accent-soft: color-mix(in srgb, var(--lobster-skin-accent) 14%, transparent);
+}
+
+/* 通用卡片体系 */
+.hc-card {
+  background-color: var(--lobster-surface);
+  border: 1px solid var(--hc-border-card);
+  border-radius: 14px;
+  transition: border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hc-card-sm {
+  background-color: var(--lobster-surface);
+  border: 1px solid var(--hc-border-card);
+  border-radius: 12px;
+  transition: border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hc-card-hover:hover {
+  border-color: var(--hc-border-control-hover);
+  box-shadow: var(--hc-shadow-card-hover);
+}
+
+/* 统一四级按钮规范 */
+.hc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--hc-border-control);
+  background-color: var(--lobster-surface);
+  color: var(--hc-ink-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.16s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.16s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hc-btn:hover:not(:disabled) {
+  background-color: var(--lobster-gray-1);
+  border-color: var(--hc-border-control-hover);
+  color: var(--lobster-text-primary);
+}
+
+.hc-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hc-btn-primary {
+  border-color: var(--hc-accent);
+  background-color: var(--hc-accent);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.hc-btn-primary:hover:not(:disabled) {
+  border-color: var(--hc-accent-hover);
+  background-color: var(--hc-accent-hover);
+  color: #FFFFFF;
+}
+
+.hc-btn-dark {
+  border-color: var(--hc-dark-btn-bg);
+  background-color: var(--hc-dark-btn-bg);
+  color: var(--hc-dark-btn-fg);
+  font-weight: 500;
+}
+
+.hc-btn-dark:hover:not(:disabled) {
+  border-color: var(--hc-dark-btn-hover);
+  background-color: var(--hc-dark-btn-hover);
+  color: var(--hc-dark-btn-fg);
+}
+
+.hc-btn-ghost {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--hc-ink-muted);
+  font-weight: 400;
+}
+
+.hc-btn-ghost:hover:not(:disabled) {
+  border-color: transparent;
+  background-color: var(--hc-surface-hover);
+  color: var(--lobster-text-primary);
+}
+
+/* 第二大脑专用：默认中性白底，悬停转为珊瑚橙实心 */
+.hc-btn-coral-hover {
+  border: 1px solid var(--hc-border-control);
+  background-color: var(--lobster-surface);
+  color: var(--hc-ink-secondary);
+  font-weight: 500;
+}
+
+.hc-btn-coral-hover:hover:not(:disabled) {
+  background-color: var(--hc-coral) !important;
+  border-color: var(--hc-coral) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.22);
+}
+
+/* 统一灰底搜索框 */
+.hc-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background-color: var(--hc-surface-muted);
+  border: 1px solid transparent;
+  color: var(--hc-ink-subtle);
+  transition: border-color 0.16s cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hc-search:focus-within {
+  background-color: var(--lobster-surface);
+  border-color: var(--hc-border-control);
+}
+
+.hc-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--lobster-text-primary);
+}
+
+.hc-search input::placeholder {
+  color: var(--hc-ink-subtle);
+}
+
+/* 统一灰槽白卡分段器（Segmented Control） */
+.hc-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background-color: var(--hc-surface-seg);
+  border: 1px solid var(--hc-border-divider);
+  border-radius: 9px;
+  padding: 3px;
+}
+
+.hc-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--hc-ink-muted);
+  padding: 5px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hc-seg-btn:hover:not(.is-active) {
+  color: var(--lobster-text-primary);
+}
+
+.hc-seg-btn.is-active {
+  background-color: var(--lobster-surface);
+  color: var(--hc-ink-strong);
+  font-weight: 600;
+  box-shadow: var(--hc-shadow-seg);
+}
+
+/* 统一筛选胶囊（Chips） */
+.hc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--hc-ink-secondary);
+  background-color: var(--lobster-surface);
+  border: 1px solid var(--hc-border-control);
+  border-radius: 9px;
+  padding: 5px 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hc-chip:hover:not(.is-active) {
+  border-color: var(--hc-border-control-hover);
+  color: var(--hc-ink-strong);
+}
+
+.hc-chip.is-active {
+  background-color: var(--hc-dark-btn-bg);
+  border-color: var(--hc-dark-btn-bg);
+  color: var(--hc-dark-btn-fg);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.14);
+}
+
+/* 统一视图进入动效 & 弹层动画 */
+@keyframes hcViewIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hc-view-enter {
+  animation: hcViewIn 0.26s cubic-bezier(0.22, 0.68, 0.26, 1) both;
+}
+
+@keyframes hcMarkHalo {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.93);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+.hc-mark-halo {
+  position: relative;
+  isolation: isolate;
+}
+
+.hc-mark-halo::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 19px;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.28), rgba(59, 130, 246, 0) 68%);
+  animation: hcMarkHalo 3.4s ease-in-out infinite;
+}
+
+@keyframes hcDotPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.hc-navdot-pulse {
+  animation: hcDotPulse 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-view-enter,
+  .hc-mark-halo::after,
+  .hc-navdot-pulse {
+    animation: none;
+  }
+}
+
+

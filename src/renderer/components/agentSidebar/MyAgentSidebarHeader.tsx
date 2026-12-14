@@ -17,8 +17,8 @@ const MyAgentSidebarHeader: React.FC<MyAgentSidebarHeaderProps> = ({
 }) => {
   const handleCreate = onCreateChat || onCreateAgent;
   return (
-    <div className="group sticky top-0 z-30 -ml-[6px] flex h-9 w-[calc(100%+12px)] items-center justify-between bg-surface-raised pl-3 pr-1">
-      <h2 className="min-w-0 truncate text-[12px] font-medium text-secondary/75 tracking-wide">
+    <div className="group sticky top-0 z-30 -ml-[6px] flex h-9 w-[calc(100%+12px)] items-center justify-between bg-surface-raised pl-3 pr-1 transition-colors hover:bg-[var(--hc-surface-hover)]">
+      <h2 className="min-w-0 truncate text-[12.5px] font-semibold text-foreground/90 tracking-[-0.01em]">
         {i18nService.t('myChats')}
       </h2>
       <div className="flex items-center gap-0.5">

@@ -156,7 +156,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-72 self-end sm:self-auto shrink-0">
-          <div className="relative flex-1 min-w-0">
+          <div className="hc-search relative flex-1 min-w-0 !px-2.5 !py-1">
             <input
               type="text"
               value={inputKeyword}
@@ -167,7 +167,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
                 }
               }}
               placeholder={i18nService.t('secondBrainPrivacySearchPlaceholder')}
-              className="w-full text-xs rounded-lg border border-border bg-surface pl-3 pr-7 py-1.5 outline-hidden focus:border-primary transition-colors text-foreground"
+              className="w-full text-xs bg-transparent pr-5 py-0.5 outline-hidden text-foreground"
             />
             {inputKeyword && (
               <button
@@ -187,22 +187,22 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
           <button
             type="button"
             onClick={handleSearch}
-            className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-raised hover:border-primary/50 text-foreground transition-colors cursor-pointer shadow-2xs"
+            className="hc-btn hc-btn-coral-hover shrink-0 text-xs px-3 py-1.5"
           >
             搜索
           </button>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-4">
+      <div className="hc-card p-5 md:p-6 space-y-4">
       {/* 顶部隐私规则说明条 */}
-      <div className="flex items-start gap-2.5 rounded-xl bg-primary/8 border border-primary/20 px-3.5 py-2.5 text-xs text-secondary">
+      <div className="flex items-start gap-2.5 rounded-[10px] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] px-3.5 py-2.5 text-xs text-secondary">
         <span className="text-sm shrink-0">🔒</span>
         <span className="leading-relaxed">{i18nService.t('secondBrainPrivacyBanner')}</span>
       </div>
 
       {/* 分层卡片列表 */}
-      <div className="space-y-3 pt-1">
+      <div className="space-y-2.5 pt-1">
         {LAYER_CONFIGS.map((cfg) => {
           const isOpen = openLayers.has(cfg.layer);
           const items = layerItems[cfg.layer] || [];
@@ -217,25 +217,25 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
           return (
             <div
               key={cfg.layer}
-              className="rounded-xl border border-border bg-background/50 overflow-hidden transition-all"
+              className="rounded-[12px] border border-[var(--hc-border-divider)] bg-surface overflow-hidden transition-all"
             >
               {/* 卡片头部 */}
               <div
                 onClick={() => toggleLayerOpen(cfg.layer)}
-                className="flex items-center justify-between px-4 py-3 cursor-pointer select-none hover:bg-surface-raised/60 transition-colors"
+                className="flex items-center justify-between px-4 py-3 cursor-pointer select-none hover:bg-[var(--hc-surface-hover)] transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center justify-center font-black text-xs px-2 py-0.5 rounded bg-primary/10 text-primary">
+                  <span className="inline-flex items-center justify-center font-semibold text-xs px-2 py-0.5 rounded-[6px] bg-[var(--hc-coral-soft)] text-[var(--hc-coral)]">
                     {cfg.tag}
                   </span>
                   <div>
-                    <span className="text-xs font-bold text-foreground mr-2">{cfg.title}</span>
+                    <span className="text-xs font-semibold text-foreground mr-2">{cfg.title}</span>
                     <span className="text-[11px] text-secondary hidden sm:inline">{cfg.subtitle}</span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="font-semibold text-secondary">
+                  <span className="font-medium text-secondary tabular-nums">
                     {total} <span className="text-[10.5px]">条</span>
                   </span>
                   <svg
@@ -256,7 +256,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
 
               {/* 卡片展开内容 */}
               {isOpen && (
-                <div className="border-t border-border px-4 py-3 bg-surface space-y-2">
+                <div className="border-t border-[var(--hc-border-divider)] px-4 py-3 bg-background/30 space-y-2">
                   {isLoading && items.length === 0 && (
                     <div className="py-4 text-center text-xs text-secondary">
                       {i18nService.t('secondBrainTrendsLoading')}
@@ -278,7 +278,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
                     return (
                       <div
                         key={item.node_id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-lg border border-border/80 bg-surface-raised/40 p-3 hover:border-border transition-colors"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-[10px] border border-[var(--hc-border-divider)] bg-surface p-3 hover:border-[var(--hc-border-control)] transition-colors"
                       >
                         <div className="space-y-1 flex-1 min-w-0 pr-2">
                           <p className="text-xs font-semibold text-foreground leading-relaxed break-words">
@@ -304,8 +304,8 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
                             <span
                               className={`inline-flex items-center justify-center h-6 px-2 rounded-md text-[11px] font-medium ${
                                 isPrivate
-                                  ? 'bg-[#FF6B35]/10 text-[#e85c27] border border-[#f3c8ab]'
-                                  : 'bg-[#2d8a5f]/10 text-[#2d8a5f] border border-[#2d8a5f]/20'
+                                  ? 'bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)] border border-[var(--hc-coral-border)]'
+                                  : 'bg-[#22C55E]/10 text-[#16A34A] dark:text-emerald-400 border border-[#22C55E]/20'
                               }`}
                             >
                               {isPrivate
@@ -322,7 +322,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
                                 e.stopPropagation();
                                 handleTogglePrivacy(item);
                               }}
-                              className="inline-flex items-center justify-center h-6 px-2.5 rounded-md border border-border bg-surface hover:bg-surface-raised text-foreground font-medium text-[11px] transition-colors cursor-pointer disabled:opacity-40"
+                              className="hc-btn hc-btn-coral-hover h-6 px-2.5 text-[11px] disabled:opacity-40"
                             >
                               {isPrivate
                                 ? i18nService.t('secondBrainPrivacyCancelPrivate')
@@ -337,7 +337,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
                               e.stopPropagation();
                               handleInvalidate(item);
                             }}
-                            className="inline-flex items-center justify-center h-6 px-2.5 rounded-md border border-border/80 bg-surface hover:bg-surface-raised text-secondary/80 hover:text-destructive hover:border-destructive/30 font-medium text-[11px] transition-colors cursor-pointer disabled:opacity-40"
+                            className="hc-btn hc-btn-coral-hover h-6 px-2.5 text-[11px] disabled:opacity-40"
                             title={i18nService.t('secondBrainPrivacyInvalidate')}
                           >
                             {i18nService.t('secondBrainPrivacyInvalidate')}
@@ -348,7 +348,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
                   })}
 
                   {items.length > LAYER_PAGE_SIZE && (
-                    <div className="flex items-center justify-between pt-2.5 border-t border-border/60 text-xs text-secondary">
+                    <div className="flex items-center justify-between pt-2.5 border-t border-[var(--hc-border-divider)] text-xs text-secondary tabular-nums">
                       <button
                         type="button"
                         disabled={safePage <= 1}
@@ -358,7 +358,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
                             [cfg.layer]: Math.max(1, safePage - 1),
                           }))
                         }
-                        className="px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-raised disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        className="hc-btn hc-btn-coral-hover px-2.5 py-1 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         ‹ 上一页
                       </button>
@@ -374,7 +374,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
                             [cfg.layer]: Math.min(pageCount, safePage + 1),
                           }))
                         }
-                        className="px-2.5 py-1 rounded border border-border bg-surface hover:bg-surface-raised disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        className="hc-btn hc-btn-coral-hover px-2.5 py-1 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         下一页 ›
                       </button>

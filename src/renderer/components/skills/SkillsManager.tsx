@@ -1103,7 +1103,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
         key={skill.id}
         role="button"
         tabIndex={0}
-        className="group flex flex-col cursor-pointer rounded-2xl border border-border bg-surface p-4 transition-colors hover:bg-surface-raised/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="group flex flex-col cursor-pointer rounded-[14px] border border-[var(--hc-border-card)] bg-surface p-4 transition-all hover:border-[var(--hc-border-control)] hover:bg-[var(--hc-surface-hover)]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         onClick={openInstalledDetail}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return;
@@ -1206,7 +1206,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
             aria-label={i18nService.t('searchSkills')}
             value={skillSearchQuery}
             onChange={(e) => setSkillSearchQuery(e.target.value)}
-            className="h-9 w-full pl-9 pr-8 text-sm rounded-xl bg-surface text-foreground placeholder-secondary border border-border focus:outline-none focus:ring-2 focus:ring-primary"
+            className="h-9 w-full pl-9 pr-8 text-sm rounded-[9px] bg-surface-raised/60 text-foreground placeholder-secondary border border-[var(--hc-border-control)] focus:bg-surface focus:outline-none focus:border-[var(--hc-accent)] transition-colors"
           />
           {skillSearchQuery && (
             <button
@@ -1246,7 +1246,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
                 return next;
               });
             }}
-            className="h-9 px-3.5 text-sm font-medium whitespace-nowrap rounded-xl transition-colors bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface flex shrink-0 items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-50"
+            className="hc-btn hc-btn-dark h-9 px-3.5 text-sm whitespace-nowrap flex shrink-0 items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <PlusIcon className="h-5 w-5" aria-hidden="true" />
             <span>{i18nService.t('addSkill')}</span>
@@ -1255,7 +1255,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
           {isAddSkillMenuOpen && (
             <div
               ref={addSkillMenuRef}
-              className="absolute right-0 mt-2 w-72 max-w-[100cqw] rounded-xl border border-border bg-surface shadow-lg z-50 overflow-hidden"
+              className="absolute right-0 mt-2 w-72 max-w-[100cqw] rounded-[12px] border border-[var(--hc-border-card)] bg-surface shadow-[var(--hc-shadow-modal)] z-50 overflow-hidden"
             >
               <p className={`px-3 py-2 ${MANAGEMENT_META_TEXT} text-orange-600 dark:text-orange-400 border-b border-border`}>
                 {i18nService.t('addSkillSecurityTip')}
@@ -1374,10 +1374,8 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
                 });
                 setActiveMarketTag('all');
               }}
-              className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50 ${
-                activeMarketTag === 'all'
-                  ? 'bg-surface-raised font-semibold text-foreground'
-                  : 'text-secondary hover:bg-surface-raised hover:text-foreground'
+              className={`hc-chip h-8 shrink-0 whitespace-nowrap ${
+                activeMarketTag === 'all' ? 'is-active' : ''
               }`}
             >
               {i18nService.t('skillCategoryAll')}
@@ -1397,10 +1395,8 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
                   });
                   setActiveMarketTag(tag.id);
                 }}
-                className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50 ${
-                  activeMarketTag === tag.id
-                    ? 'bg-surface-raised font-semibold text-foreground'
-                    : 'text-secondary hover:bg-surface-raised hover:text-foreground'
+                className={`hc-chip h-8 shrink-0 whitespace-nowrap ${
+                  activeMarketTag === tag.id ? 'is-active' : ''
                 }`}
               >
                 {resolveLocalizedText(tag)}
@@ -1542,7 +1538,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
                 key={skill.id}
                 role="button"
                 tabIndex={0}
-                className="group flex flex-col cursor-pointer rounded-2xl border border-border bg-surface p-4 transition-colors hover:bg-surface-raised/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="group flex flex-col cursor-pointer rounded-[14px] border border-[var(--hc-border-card)] bg-surface p-4 transition-all hover:border-[var(--hc-border-control)] hover:bg-[var(--hc-surface-hover)]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 onClick={openMarketplaceDetail}
                 onKeyDown={(e) => {
                   if (e.target !== e.currentTarget) return;

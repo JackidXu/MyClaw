@@ -2477,12 +2477,12 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
   ]);
 
   const containerClass = isCompact
-    ? 'relative rounded-2xl border border-border bg-surface shadow-subtle'
+    ? 'relative rounded-2xl border border-[var(--hc-border-card)] bg-surface shadow-subtle'
     : isLarge
     ? useHomeContextLayout
-      ? narrow ? 'relative rounded-2xl' : 'relative rounded-3xl'
-      : 'relative rounded-3xl border border-border bg-surface shadow-composer'
-    : 'relative flex items-end gap-2 p-3 rounded-xl border border-border bg-surface';
+      ? narrow ? 'relative rounded-2xl' : 'relative rounded-2xl'
+      : 'relative rounded-2xl border border-[var(--hc-border-card)] bg-[var(--hc-surface-ask)]'
+    : 'relative flex items-end gap-2 p-3 rounded-xl border border-[var(--hc-border-card)] bg-surface';
 
   const textareaClass = isCompact
     ? `w-full resize-none bg-transparent px-4 pb-1.5 text-sm leading-[var(--lobster-leading-sm)] text-foreground placeholder:dark:text-foregroundSecondary/60 placeholder:text-secondary/80 focus:outline-none min-h-[${minHeight}px] max-h-[${maxHeight}px] pt-2`
@@ -3642,7 +3642,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
     if (!hasSecondBrainPermission) return null;
     return (
       <div className="relative group ml-auto flex shrink-0 items-center">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-xs text-foreground border border-border/40 shadow-xs transition-colors hover:border-border">
+        <div className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-xs text-foreground border border-[var(--hc-border-card)] transition-colors hover:border-[var(--hc-border-control)]">
           <BrainIcon className="h-3.5 w-3.5 text-primary shrink-0" />
           <span className="font-medium select-none text-[12px] text-foreground">{i18nService.t('coworkSecondBrainTitle')}</span>
           <button
@@ -4195,7 +4195,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
       data-prompt-context-tray
       className={narrow
         ? 'flex min-w-0 items-center gap-0.5'
-        : '-mt-6 flex min-h-10 items-center gap-1 rounded-b-3xl bg-black/[0.035] px-4 pb-2 pt-[30px] dark:bg-white/[0.05]'}
+        : '-mt-5 flex min-h-10 items-center gap-1 rounded-b-[16px] bg-black/[0.025] px-4 pb-2 pt-[26px] dark:bg-white/[0.04]'}
     >
       {showFolderSelector && !narrow && (
         <div className={`relative ${narrow ? 'shrink-0' : 'min-w-0 shrink'}`}>
@@ -4460,7 +4460,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                 data-onboarding-target="home-prompt"
                 className={narrow
                   ? 'relative z-10 rounded-t-2xl'
-                  : 'relative z-10 rounded-3xl border border-border bg-surface shadow-composer'}
+                  : 'relative z-10 rounded-[16px] border border-[var(--hc-border-card)] bg-[var(--hc-surface-ask)]'}
               >
                 {largeAttachmentPreview}
                 {selectedTextSnippetPreview}

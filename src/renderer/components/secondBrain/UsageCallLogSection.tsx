@@ -60,15 +60,15 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
     <div
       className={
         embedded
-          ? 'space-y-4 pt-4 border-t border-border/70'
-          : 'rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-4'
+          ? 'space-y-3.5 pt-4 border-t border-[var(--hc-border-divider)]'
+          : 'hc-card p-5 md:p-6 space-y-4'
       }
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-3">
-        <div className="text-xs font-bold text-foreground">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--hc-border-divider)] pb-3">
+        <div className="text-xs font-semibold text-foreground">
           {isOwner ? '调用明细 · 点击展开' : '个人调用明细'}
         </div>
-        <div className="text-xs text-secondary font-medium">
+        <div className="text-xs text-secondary font-medium tabular-nums">
           共 <b className="text-foreground">{total}</b> 条记录
         </div>
       </div>
@@ -85,7 +85,7 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
         </div>
       )}
 
-      <div className="space-y-2.5">
+      <div className="divide-y divide-[var(--hc-border-divider)]">
         {logs.map((log) => {
           const isOpen = openLogIds.has(log.log_id);
           const isOwnerCall = Number(log.is_owner) === 1;
@@ -93,18 +93,18 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
           return (
             <div
               key={log.log_id}
-              className="rounded-xl border border-border bg-background/50 overflow-hidden transition-all"
+              className="overflow-hidden transition-colors"
             >
               <div
                 onClick={() => toggleOpenLog(log.log_id)}
-                className="flex items-center justify-between px-4 py-3 cursor-pointer select-none hover:bg-surface-raised/60 transition-colors"
+                className="flex items-center justify-between px-1.5 py-3 cursor-pointer select-none hover:bg-[var(--hc-surface-hover)] rounded-lg transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0 pr-2">
                   <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
+                    className={`w-7 h-7 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ${
                       isOwnerCall
-                        ? 'bg-[#8b8b90]/15 text-[#8b8b90]'
-                        : 'bg-[#FF6B35]/15 text-[#FF6B35]'
+                        ? 'bg-[#6e6e76]/12 text-[#6e6e76] dark:text-secondary'
+                        : 'bg-[var(--hc-coral-soft)] text-[var(--hc-coral)]'
                     }`}
                   >
                     {isOwnerCall ? '自' : '工'}
@@ -112,10 +112,10 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-foreground truncate">
+                      <span className="text-xs font-semibold text-foreground truncate">
                         {isOwnerCall ? '自己' : '员工'}
                       </span>
-                      <span className="text-[10px] text-secondary/60">
+                      <span className="text-[10.5px] text-secondary/70 tabular-nums">
                         {log.create_time}
                       </span>
                     </div>
@@ -126,7 +126,7 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0 text-xs">
-                  <span className="text-primary font-semibold text-[11px]">
+                  <span className="text-[var(--hc-coral)] font-semibold text-[11px] tabular-nums">
                     {i18nService.t('secondBrainCallLogHitCount', { count: log.hit_count })}
                   </span>
                   <svg
@@ -146,12 +146,12 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
               </div>
 
               {isOpen && (
-                <div className="border-t border-border px-4 py-3 bg-surface text-xs space-y-2">
-                  <div className="text-[11px] font-bold text-secondary">
+                <div className="mb-2.5 ml-10 rounded-[10px] border border-[var(--hc-border-card)] px-3.5 py-3 bg-surface-raised/45 text-xs space-y-2">
+                  <div className="text-[11px] font-semibold text-secondary">
                     {i18nService.t('secondBrainCallLogHitNodes')}：
                   </div>
                   {log.nodes && log.nodes.length > 0 ? (
-                    <div className="space-y-1.5 pl-2 border-l-2 border-primary/40">
+                    <div className="space-y-1.5 pl-2.5 border-l-2 border-[var(--hc-coral)]/45">
                       {log.nodes.map((node) => (
                         <div
                           key={node.node_id}
@@ -174,12 +174,12 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
       </div>
 
       {total > 15 && (
-        <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs text-secondary">
+        <div className="flex items-center justify-between pt-3 border-t border-[var(--hc-border-divider)] text-xs text-secondary tabular-nums">
           <button
             type="button"
             disabled={page <= 1 || loading}
             onClick={() => loadLogs(page - 1)}
-            className="px-3 py-1 rounded border border-border bg-surface hover:bg-surface-raised disabled:opacity-40 cursor-pointer"
+            className="hc-btn hc-btn-coral-hover px-3 py-1 text-xs disabled:opacity-40"
           >
             ‹ 上一页
           </button>
@@ -188,7 +188,7 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
             type="button"
             disabled={logs.length < 15 || loading}
             onClick={() => loadLogs(page + 1)}
-            className="px-3 py-1 rounded border border-border bg-surface hover:bg-surface-raised disabled:opacity-40 cursor-pointer"
+            className="hc-btn hc-btn-coral-hover px-3 py-1 text-xs disabled:opacity-40"
           >
             下一页 ›
           </button>

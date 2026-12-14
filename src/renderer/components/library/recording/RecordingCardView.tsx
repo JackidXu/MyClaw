@@ -30,10 +30,11 @@ export const RecordingCardView: React.FC<RecordingCardViewProps> = ({
   return (
     <div
       data-skin-management-page="true"
+      data-hc-accent="coral"
       className="relative z-10 flex-1 flex flex-col bg-background h-full overflow-hidden"
     >
       {/* 顶部 Header：可拖拽区域 + non-draggable 按钮交互区 */}
-      <div className="draggable flex h-12 items-center justify-between border-b border-border px-4 shrink-0">
+      <div className="draggable flex h-12 items-center justify-between border-b border-[var(--hc-border-divider)] px-4 shrink-0">
         <div className="flex items-center gap-3">
           {isSidebarCollapsed && (
             <div className="flex items-center gap-1 non-draggable">

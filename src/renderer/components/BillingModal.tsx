@@ -107,10 +107,10 @@ const BillingModal: React.FC<BillingModalProps> = ({ onClose }) => {
   return (
     <Modal
       onClose={onClose}
-      className="w-full max-w-2xl mx-4 bg-surface rounded-2xl shadow-xl overflow-hidden border border-border/40 animate-fade-in flex flex-col max-h-[85vh]"
+      className="w-full max-w-2xl mx-4 bg-surface rounded-[16px] shadow-[var(--hc-shadow-modal)] overflow-hidden border border-[var(--hc-border-card)] animate-fade-in flex flex-col max-h-[85vh]"
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 shrink-0">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--hc-border-divider)] shrink-0">
         <h3 className="text-base font-semibold text-foreground">{i18nService.t('billingTitle')}</h3>
         <button
           onClick={onClose}

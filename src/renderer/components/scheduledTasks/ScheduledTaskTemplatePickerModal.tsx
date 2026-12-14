@@ -22,8 +22,8 @@ const ScheduledTaskTemplatePickerModal: React.FC<ScheduledTaskTemplatePickerModa
     <Modal
       isOpen
       onClose={onClose}
-      overlayClassName="fixed inset-0 z-[60] flex items-center justify-center bg-black/10 dark:bg-black/50"
-      className="w-[calc(100vw-56px)] max-w-[860px] max-h-[86vh] rounded-2xl border border-border bg-surface shadow-[0_12px_40px_rgba(0,0,0,0.16)] overflow-hidden flex flex-col"
+      overlayClassName="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 backdrop-blur-[2px]"
+      className="w-[calc(100vw-56px)] max-w-[860px] max-h-[86vh] rounded-[16px] border border-[var(--hc-border-card)] bg-surface shadow-[var(--hc-shadow-modal)] overflow-hidden flex flex-col"
     >
       <div className="flex shrink-0 items-center justify-between gap-3 px-6 py-4 border-b border-border">
         <div className="min-w-0">
@@ -60,7 +60,7 @@ const ScheduledTaskTemplatePickerModal: React.FC<ScheduledTaskTemplatePickerModa
                 <div
                   key={template.id}
                   onClick={() => onSelect(template)}
-                  className="group flex flex-col gap-2 rounded-xl border border-border bg-surface p-4 text-left shadow-subtle transition hover:border-primary/50 hover:bg-surface-raised hover:shadow-card cursor-pointer"
+                  className="group flex flex-col gap-2 rounded-[12px] border border-[var(--hc-border-divider)] bg-surface p-4 text-left transition-all hover:border-[var(--hc-border-control)] hover:shadow-[var(--hc-shadow-hover)] cursor-pointer"
                 >
                   <div className="flex w-full items-start justify-between gap-2">
                     <div className="truncate text-sm font-bold text-foreground">
@@ -86,7 +86,7 @@ const ScheduledTaskTemplatePickerModal: React.FC<ScheduledTaskTemplatePickerModa
                       e.stopPropagation();
                       onSelect(template);
                     }}
-                    className="mt-auto w-full rounded-lg border border-border bg-surface py-1.5 text-xs font-semibold text-foreground shadow-sm transition hover:border-primary hover:bg-primary hover:text-white"
+                    className="hc-btn hc-btn-dark mt-auto w-full py-1.5 text-xs"
                   >
                     {i18nService.t('scheduledTasksTemplateAdoptBtn')}
                   </button>

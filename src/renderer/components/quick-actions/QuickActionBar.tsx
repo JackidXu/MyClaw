@@ -100,12 +100,12 @@ const QuickActionBar: React.FC<QuickActionBarProps> = ({
       {/* 能力推荐区域 (wb-rec) */}
       <div className="w-full">
         {/* 头部标题与“换一换” */}
-        <div className="flex items-center justify-between mb-2.5 px-1 text-xs font-semibold text-secondary">
+        <div className="flex items-center justify-between mb-2.5 px-1 text-[13px] font-semibold text-foreground/80">
           <span>{i18nService.t('coworkGuessYouNeed')}</span>
           <button
             type="button"
             onClick={handleRefresh}
-            className="text-xs font-semibold text-primary hover:opacity-80 transition-opacity cursor-pointer flex items-center gap-1"
+            className="text-[12px] font-medium text-primary hover:underline cursor-pointer flex items-center gap-1"
           >
             {i18nService.t('coworkRefreshRecommendations')}
           </button>
@@ -118,7 +118,7 @@ const QuickActionBar: React.FC<QuickActionBarProps> = ({
             type="button"
             onClick={() => handleScroll(-1)}
             aria-label="Previous"
-            className="w-7 h-7 rounded-full border border-border bg-surface text-foreground flex items-center justify-center cursor-pointer transition-all duration-150 hover:bg-surface-raised hover:border-primary/50 hover:text-primary shadow-subtle z-10 shrink-0 mr-2 text-base leading-none"
+            className="w-[30px] h-[30px] rounded-full border border-[var(--hc-border-card)] bg-surface text-secondary flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-primary/10 hover:border-primary/40 hover:text-primary shrink-0 mr-2 text-base leading-none"
           >
             ‹
           </button>
@@ -136,10 +136,10 @@ const QuickActionBar: React.FC<QuickActionBarProps> = ({
                 <div
                   key={`${item.action.id}-${item.prompt.id}`}
                   onClick={() => handleCardClick(item)}
-                  className={`group flex-[0_0_240px] sm:flex-[0_0_250px] bg-surface border rounded-2xl p-3.5 snap-start cursor-pointer transition-all duration-200 flex flex-row items-center gap-3.5 relative select-none hover:-translate-y-0.5 hover:shadow-card ${
+                  className={`group flex-[0_0_240px] sm:flex-[0_0_250px] bg-surface border rounded-[12px] p-3.5 snap-start cursor-pointer transition-all duration-150 flex flex-row items-center gap-3 relative select-none hover:shadow-[var(--hc-shadow-card)] ${
                     isSelected
-                      ? 'border-primary bg-primary/5 shadow-subtle ring-1 ring-primary/40'
-                      : 'border-border hover:border-primary/50 hover:bg-surface-raised/40'
+                      ? 'border-primary bg-primary/[0.06] ring-1 ring-primary/30'
+                      : 'border-[var(--hc-border-card)] hover:border-primary/35'
                   }`}
                 >
                   {/* 选中右上角勾标 */}
@@ -151,29 +151,29 @@ const QuickActionBar: React.FC<QuickActionBarProps> = ({
 
                   {/* 图标 */}
                   <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 transition-transform group-hover:scale-105"
+                    className="w-9 h-9 rounded-[10px] flex items-center justify-center text-lg shrink-0 transition-transform group-hover:scale-105"
                     style={{
                       backgroundColor: item.action.color
-                        ? `color-mix(in srgb, ${item.action.color} 15%, transparent)`
-                        : 'var(--lobster-surface-raised)',
+                        ? `color-mix(in srgb, ${item.action.color} 12%, transparent)`
+                        : 'var(--lobster-primary-muted)',
                       color: item.action.color || 'var(--lobster-primary)',
                     }}
                   >
                     {item.prompt.icon ? (
                       <span>{item.prompt.icon}</span>
                     ) : IconComponent ? (
-                      <IconComponent className="w-6 h-6" />
+                      <IconComponent className="w-[17px] h-[17px]" />
                     ) : (
                       <span>🧩</span>
                     )}
                   </div>
 
                   {/* 信息 */}
-                  <div className="flex-1 min-w-0 flex flex-col gap-1">
-                    <div className="text-[13.5px] font-bold text-foreground leading-snug truncate group-hover:text-primary transition-colors">
+                  <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                    <div className="text-[13.5px] font-semibold text-foreground leading-snug truncate group-hover:text-primary transition-colors">
                       {item.prompt.label}
                     </div>
-                    <div className="text-xs text-secondary leading-relaxed line-clamp-2">
+                    <div className="text-[12px] text-secondary leading-relaxed line-clamp-2">
                       {item.prompt.description || item.prompt.prompt}
                     </div>
                   </div>
@@ -187,7 +187,7 @@ const QuickActionBar: React.FC<QuickActionBarProps> = ({
             type="button"
             onClick={() => handleScroll(1)}
             aria-label="Next"
-            className="w-7 h-7 rounded-full border border-border bg-surface text-foreground flex items-center justify-center cursor-pointer transition-all duration-150 hover:bg-surface-raised hover:border-primary/50 hover:text-primary shadow-subtle z-10 shrink-0 ml-2 text-base leading-none"
+            className="w-[30px] h-[30px] rounded-full border border-[var(--hc-border-card)] bg-surface text-secondary flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-primary/10 hover:border-primary/40 hover:text-primary shrink-0 ml-2 text-base leading-none"
           >
             ›
           </button>

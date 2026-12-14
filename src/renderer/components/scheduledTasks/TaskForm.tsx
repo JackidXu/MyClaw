@@ -1776,7 +1776,7 @@ const TaskForm: React.FC<TaskFormProps> = ({
             type="button"
             onClick={() => void handleSubmit()}
             disabled={submitting}
-            className="px-4 py-1.5 text-[14px] font-semibold leading-5 bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
+            className="hc-btn hc-btn-dark px-4 py-1.5 text-[14px] leading-5 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting
               ? i18nService.t('saving')
@@ -1813,8 +1813,8 @@ const TaskForm: React.FC<TaskFormProps> = ({
       <Modal
         isOpen
         onClose={() => setPayloadEditorOpen(false)}
-        overlayClassName="fixed inset-0 z-[60] flex items-center justify-center bg-black/10 dark:bg-black/50 p-6"
-        className="flex h-[min(720px,calc(100vh-48px))] w-[min(960px,calc(100vw-48px))] flex-col overflow-hidden rounded-xl border border-surface bg-surface shadow-[0_12px_40px_rgba(0,0,0,0.16)]"
+        overlayClassName="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-6"
+        className="flex h-[min(720px,calc(100vh-48px))] w-[min(960px,calc(100vw-48px))] flex-col overflow-hidden rounded-[16px] border border-[var(--hc-border-card)] bg-surface shadow-[var(--hc-shadow-modal)]"
       >
         <div className="flex shrink-0 items-start justify-between gap-3 px-5 py-4">
           <div className="min-w-0">

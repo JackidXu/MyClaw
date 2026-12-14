@@ -969,37 +969,37 @@ const CoworkView: React.FC<CoworkViewProps> = ({
 
           {/* Main content */}
           <div className="relative z-10 flex-1 overflow-y-auto min-h-0">
-            <div className="relative flex min-h-full w-full min-w-[320px] flex-col items-center px-4 pt-2 pb-6">
+            <div className="hc-view-enter relative flex min-h-full w-full min-w-[320px] flex-col items-center px-6 pt-2 pb-8">
               {/* Flexible spacers keep the welcome block compact and visible without clipping */}
               <div aria-hidden="true" className="w-full min-h-[8px] flex-[0.3_0_0px]" />
               {/* Welcome Section - staggered entrance animation */}
-              <div data-skin-home-copy="true" className="w-full max-w-3xl text-center">
+              <div data-skin-home-copy="true" className="w-full max-w-[840px] text-center">
                 {activeExpert ? (
                   <div className="flex flex-col items-center animate-fade-in-up">
                     <AgentAvatarIcon
                       avatar={activeExpert.avatar}
-                      className="mx-auto h-14 w-14 rounded-full shadow-md mb-2.5 ring-2 ring-background ring-offset-2"
+                      className="mx-auto h-[58px] w-[58px] rounded-[17px] shadow-[0_6px_18px_rgba(59,130,246,0.22)] mb-3.5 ring-2 ring-background"
                     />
-                    <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                    <h2 className="text-[25px] font-semibold tracking-[-0.015em] text-foreground leading-tight">
                       {activeExpert.name}
                     </h2>
-                    <p className="mt-1.5 text-sm text-secondary max-w-xl mx-auto line-clamp-2 leading-relaxed">
+                    <p className="mt-2.5 text-[13.5px] text-secondary max-w-xl mx-auto line-clamp-2 leading-relaxed">
                       {activeExpert.description}
                     </p>
                   </div>
                 ) : (
                   <>
                     <HomeSkinEmblem
-                      className="mx-auto h-11 w-11 animate-fade-in-up"
+                      className="mx-auto h-[58px] w-[58px] rounded-[17px] shadow-[0_6px_18px_rgba(59,130,246,0.22)] animate-fade-in-up"
                     />
                     <h2
-                      className="mt-3 text-2xl font-semibold leading-[var(--lobster-leading-2xl)] tracking-normal text-foreground animate-fade-in-up"
+                      className="mt-[18px] text-[25px] font-semibold leading-tight tracking-[-0.015em] text-foreground animate-fade-in-up"
                       style={{ animationDelay: '70ms', animationFillMode: 'both' }}
                     >
                       {i18nService.t(resolveHomeGreetingKey())}
                     </h2>
                     <p
-                      className="mt-1.5 text-[length:var(--lobster-text-promptLarge)] font-normal leading-[var(--lobster-leading-promptLarge)] text-secondary animate-fade-in-up"
+                      className="mt-2.5 text-[13.5px] font-normal leading-relaxed text-secondary animate-fade-in-up"
                       style={{ animationDelay: '120ms', animationFillMode: 'both' }}
                     >
                       {i18nService.t('coworkHomeTagline')}
@@ -1010,7 +1010,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
 
               {/* Quick Actions / Recommendations (位于标语和输入框之间) */}
               <div
-                className="relative z-20 mt-4 w-full max-w-3xl animate-fade-in-up"
+                className="relative z-20 mt-6 w-full max-w-[840px] animate-fade-in-up"
                 style={{ animationDelay: '150ms', animationFillMode: 'both' }}
               >
                 <QuickActionBar
@@ -1025,7 +1025,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
 
               {/* Prompt Input Area - Large version with folder selector */}
               <div
-                className="relative z-30 mt-4 w-full max-w-3xl animate-fade-in-up"
+                className="relative z-30 mt-5 w-full max-w-[840px] animate-fade-in-up"
                 style={{ animationDelay: '180ms', animationFillMode: 'both' }}
               >
                 <CoworkPromptInput

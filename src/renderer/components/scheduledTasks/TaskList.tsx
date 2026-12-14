@@ -214,7 +214,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onRequestDelete }) => {
     <div
       role="button"
       tabIndex={0}
-      className="group flex cursor-pointer flex-col rounded-xl border border-border bg-surface p-4 shadow-subtle transition hover:border-secondary/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500/40"
+      className="group flex cursor-pointer flex-col rounded-[14px] border border-[var(--hc-border-card)] bg-surface p-4 transition-all hover:border-[var(--hc-border-control)] hover:shadow-[var(--hc-shadow-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500/40"
       onClick={handleSelectTask}
       onKeyDown={handleCardKeyDown}
     >
@@ -406,10 +406,10 @@ const TemplateGallery: React.FC<TemplateGalleryProps> = ({
         return (
           <div
             key={category.key}
-            className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-subtle"
+            className="flex flex-col gap-3 rounded-[14px] border border-[var(--hc-border-card)] bg-surface p-4"
           >
             {/* 分类标题 */}
-            <div className="border-b border-dashed border-border pb-2.5 text-sm font-semibold text-foreground">
+            <div className="border-b border-[var(--hc-border-divider)] pb-2.5 text-sm font-semibold text-foreground">
               {i18nService.t(category.titleKey)}
             </div>
             {/* 分类下的模版卡片列表 */}
@@ -418,14 +418,14 @@ const TemplateGallery: React.FC<TemplateGalleryProps> = ({
                 <div
                   key={template.id}
                   onClick={() => onCreateFromTemplate(template)}
-                  className="group flex cursor-pointer flex-col gap-2 rounded-xl border border-border bg-surface-raised/60 p-3.5 transition hover:border-primary/50 hover:bg-surface-raised hover:shadow-card"
+                  className="group flex cursor-pointer flex-col gap-2 rounded-[12px] border border-[var(--hc-border-divider)] bg-surface p-3.5 transition-all hover:border-[var(--hc-border-control)] hover:shadow-[var(--hc-shadow-hover)]"
                 >
-                  <div className="text-sm font-bold text-foreground">
+                  <div className="text-sm font-semibold text-foreground">
                     {i18nService.t(template.titleKey)}
                   </div>
 
                   <div className="flex items-center">
-                    <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                       {i18nService.t(template.scheduleBadgeKey)}
                     </span>
                   </div>
@@ -440,7 +440,7 @@ const TemplateGallery: React.FC<TemplateGalleryProps> = ({
                       e.stopPropagation();
                       onCreateFromTemplate(template);
                     }}
-                    className="mt-1 w-full rounded-lg border border-border bg-surface py-1.5 text-xs font-semibold text-foreground shadow-sm transition hover:border-primary hover:bg-primary hover:text-white"
+                    className="hc-btn hc-btn-dark mt-1 w-full py-1.5 text-xs"
                   >
                     {i18nService.t('scheduledTasksTemplateAdoptBtn')}
                   </button>
@@ -457,7 +457,7 @@ const TemplateGallery: React.FC<TemplateGalleryProps> = ({
       <button
         type="button"
         onClick={onCreateBlank}
-        className="group flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border p-3 text-center transition hover:border-primary/50 hover:bg-surface"
+        className="group flex w-full items-center justify-center gap-2 rounded-[12px] border border-dashed border-[var(--hc-border-control)] p-3 text-center transition hover:border-foreground/40 hover:bg-surface"
       >
         <PlusIcon className="h-4 w-4 text-secondary group-hover:text-primary" />
         <span className="text-xs font-semibold text-foreground">

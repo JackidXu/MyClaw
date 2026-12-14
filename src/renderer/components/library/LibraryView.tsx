@@ -1605,9 +1605,10 @@ const LibraryView: React.FC<LibraryViewProps> = ({
   return (
     <div
       data-skin-management-page="true"
+      data-hc-accent="coral"
       className="relative z-10 flex h-full min-h-0 flex-col bg-background text-foreground"
     >
-      <div className="draggable flex h-12 shrink-0 items-center justify-between border-b border-border px-4">
+      <div className="draggable flex h-12 shrink-0 items-center justify-between border-b border-[var(--hc-border-divider)] px-4">
         <div className="flex items-center space-x-3 h-8">
           {isSidebarCollapsed && !isWindows && (
             <div className={`non-draggable flex items-center gap-1 ${isMac ? 'pl-[68px]' : ''}`}>
@@ -1661,7 +1662,7 @@ const LibraryView: React.FC<LibraryViewProps> = ({
                   value={keywordInput}
                   onChange={event => setKeywordInput(event.target.value)}
                   placeholder={i18nService.t('librarySearchPlaceholder')}
-                  className="h-9 w-full rounded-xl border border-border bg-surface pl-9 pr-9 text-xs text-foreground outline-none placeholder:text-tertiary focus:ring-2 focus:ring-primary/30"
+                  className="h-9 w-full rounded-[9px] border border-[var(--hc-border-control)] bg-surface-raised/60 pl-9 pr-9 text-xs text-foreground outline-none placeholder:text-tertiary focus:bg-surface focus:border-[var(--hc-coral)] transition-colors"
                 />
                 {keywordInput.length > 0 && (
                   <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
@@ -1691,11 +1692,11 @@ const LibraryView: React.FC<LibraryViewProps> = ({
                 position={TooltipPosition.Bottom}
                 delay={250}
               >
-                <button type="button" onClick={handleFavoritesOnlyToggle} aria-pressed={favoritesOnly} aria-label={i18nService.t('libraryFavorites')} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border ${favoritesOnly ? 'bg-amber-500/10 text-amber-500' : 'text-secondary hover:bg-surface-raised'}`}>
+                <button type="button" onClick={handleFavoritesOnlyToggle} aria-pressed={favoritesOnly} aria-label={i18nService.t('libraryFavorites')} className={`inline-flex h-9 w-9 items-center justify-center rounded-[9px] border transition-colors ${favoritesOnly ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] text-[var(--hc-coral)]' : 'border-[var(--hc-border-control)] text-secondary hover:bg-[var(--hc-surface-hover)]'}`}>
                   {favoritesOnly ? <StarSolidIcon className="h-4 w-4" /> : <StarIcon className="h-4 w-4" />}
                 </button>
               </Tooltip>
-              <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+              <div className="inline-flex rounded-[9px] border border-[var(--hc-border-control)] bg-surface-raised/60 p-0.5">
                 <Tooltip
                   content={i18nService.t('libraryGridView')}
                   position={TooltipPosition.Bottom}
@@ -1761,7 +1762,7 @@ const LibraryView: React.FC<LibraryViewProps> = ({
             ) : localDisplayError && !hasResolvedSnapshot ? (
               <div aria-hidden="true" className="mt-6 min-h-64" />
             ) : dateGroups.length === 0 ? (
-              <div className="mt-12 rounded-2xl border border-dashed border-border py-16 text-center">
+              <div className="mt-12 rounded-[14px] border border-dashed border-[var(--hc-border-control)] py-16 text-center">
                 <DocumentIcon className="mx-auto h-8 w-8 text-tertiary" />
                 <h2 className={`${MANAGEMENT_TITLE_TEXT} mt-3 font-semibold text-foreground`}>
                   {i18nService.t(hasActiveLocalFilter

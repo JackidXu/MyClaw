@@ -245,10 +245,10 @@ export const EnterpriseSection: React.FC = () => {
       {/* 模块外部标题栏与添加按钮 */}
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
         <div className="flex items-baseline gap-2.5 flex-wrap">
-          <h2 className="text-base font-bold text-foreground">
+          <h2 className="text-[15.5px] font-semibold text-foreground tracking-[-0.1px]">
             席位与员工绑定
           </h2>
-          <span className="text-xs text-secondary">
+          <span className="text-[12px] text-secondary">
             平时不用动 · 要绑人、调额度时打开 · 绑定后全量开放，单条隐私去「认知与隐私」单独管
           </span>
         </div>
@@ -257,10 +257,10 @@ export const EnterpriseSection: React.FC = () => {
           type="button"
           disabled={isLimitReached}
           onClick={handleOpenAddModal}
-          className={`self-end sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg transition shadow-2xs ${
+          className={`self-end sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-[9px] transition ${
             isLimitReached
-              ? 'bg-surface-raised text-secondary border border-border/70 cursor-not-allowed opacity-60'
-              : 'text-white bg-primary hover:bg-primary/90 active:scale-[0.98]'
+              ? 'bg-surface-raised text-secondary border border-[var(--hc-border-divider)] cursor-not-allowed opacity-60'
+              : 'hc-btn hc-btn-coral-hover'
           }`}
           title={isLimitReached ? `已达到最大员工数限制（${maxStaffLimit}人）` : '添加新员工'}
         >
@@ -269,20 +269,20 @@ export const EnterpriseSection: React.FC = () => {
         </button>
       </div>
 
-      <div className="rounded-2xl border border-border/80 bg-surface p-5 md:p-6 shadow-sm space-y-5">
+      <div className="hc-card p-5 md:p-6 space-y-5">
       {/* 原型提示条：绑定 ＝ 全量开放 */}
-      <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs">
-        <div className="w-4 h-4 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
-          <CheckIcon className="w-3 h-3 text-emerald-600 dark:text-emerald-300 stroke-[2.5]" />
+      <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] bg-[#22C55E]/10 border border-[#22C55E]/25 text-[#16A34A] dark:text-emerald-400 text-xs">
+        <div className="w-4 h-4 rounded-full bg-[#22C55E]/20 flex items-center justify-center shrink-0">
+          <CheckIcon className="w-3 h-3 text-[#16A34A] dark:text-emerald-300 stroke-[2.5]" />
         </div>
         <p className="leading-snug">
-          <strong className="font-semibold text-emerald-800 dark:text-emerald-300">绑定 ＝ 全量开放。</strong>
+          <strong className="font-semibold text-[#15803D] dark:text-emerald-300">绑定 ＝ 全量开放。</strong>
           <span className="opacity-90 ml-1">想藏住某条，去「认知与隐私」单独设。</span>
         </p>
       </div>
 
       {sectionErrorMessage && (
-        <div className="p-3 text-xs rounded-xl bg-destructive/10 text-destructive border border-destructive/20 flex items-center justify-between">
+        <div className="p-3 text-xs rounded-[10px] bg-destructive/10 text-destructive border border-destructive/20 flex items-center justify-between">
           <span>{sectionErrorMessage}</span>
           <button type="button" onClick={() => setSectionErrorMessage(null)} className="text-destructive font-bold text-sm">×</button>
         </div>
@@ -290,36 +290,36 @@ export const EnterpriseSection: React.FC = () => {
 
       {/* 顶部概览指标栏（含企业名称，统一高度与基准线） */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-surface border border-border/80 rounded-xl p-3.5 shadow-2xs">
+        <div className="hc-card-sm bg-surface border-[var(--hc-border-divider)] p-3.5">
           <div className="text-[11px] text-secondary font-medium mb-1">企业名称</div>
           <div className="h-6 flex items-baseline">
-            <span className="text-sm font-bold text-foreground truncate" title={enterpriseInfo?.name || enterpriseName}>
+            <span className="text-sm font-semibold text-foreground truncate" title={enterpriseInfo?.name || enterpriseName}>
               {enterpriseInfo?.name || enterpriseName}
             </span>
           </div>
         </div>
 
-        <div className="bg-surface border border-border/80 rounded-xl p-3.5 shadow-2xs">
+        <div className="hc-card-sm bg-surface border-[var(--hc-border-divider)] p-3.5">
           <div className="text-[11px] text-secondary font-medium mb-1">成员席位配额</div>
-          <div className="h-6 flex items-baseline gap-1">
-            <span className="text-sm font-bold text-foreground font-mono">{currentCount}</span>
+          <div className="h-6 flex items-baseline gap-1 tabular-nums">
+            <span className="text-sm font-semibold text-foreground font-mono">{currentCount}</span>
             <span className="text-xs text-secondary font-normal font-mono">/ {maxStaffLimit} 人</span>
           </div>
         </div>
 
-        <div className="bg-surface border border-border/80 rounded-xl p-3.5 shadow-2xs">
+        <div className="hc-card-sm bg-surface border-[var(--hc-border-divider)] p-3.5">
           <div className="text-[11px] text-secondary font-medium mb-1">企业账号有效期</div>
           <div className="h-6 flex items-baseline">
-            <span className="text-xs font-semibold text-foreground font-mono truncate">
+            <span className="text-xs font-semibold text-foreground font-mono truncate tabular-nums">
               {enterpriseInfo?.accountExpireAt || '未生效'}
             </span>
           </div>
         </div>
 
-        <div className="bg-surface border border-border/80 rounded-xl p-3.5 shadow-2xs">
+        <div className="hc-card-sm bg-surface border-[var(--hc-border-divider)] p-3.5">
           <div className="text-[11px] text-secondary font-medium mb-1">第二大脑有效期</div>
           <div className="h-6 flex items-baseline">
-            <span className="text-xs font-semibold text-foreground font-mono truncate">
+            <span className="text-xs font-semibold text-foreground font-mono truncate tabular-nums">
               {enterpriseInfo?.secondBrainExpireAt || '未生效'}
             </span>
           </div>
@@ -330,21 +330,21 @@ export const EnterpriseSection: React.FC = () => {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="text-xs font-bold text-foreground">席位与员工列表</h3>
+            <h3 className="text-xs font-semibold text-foreground">席位与员工列表</h3>
           </div>
         </div>
 
-        <div className="border border-border/70 rounded-xl overflow-hidden bg-surface shadow-2xs">
+        <div className="border border-[var(--hc-border-divider)] rounded-[12px] overflow-hidden bg-surface">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-surface-raised/50 border-b border-border/70 text-secondary font-medium">
+              <tr className="bg-surface-raised/50 border-b border-[var(--hc-border-divider)] text-secondary font-medium">
                 <th className="py-2.5 px-4 font-medium">席位</th>
                 <th className="py-2.5 px-4 font-medium">算力额度</th>
                 <th className="py-2.5 px-4 font-medium">状态 / 添加时间</th>
                 <th className="py-2.5 px-4 text-right font-medium">操作</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/40">
+            <tbody className="divide-y divide-[var(--hc-border-divider)]">
               {loading ? (
                 <tr>
                   <td colSpan={4} className="py-12 text-center text-secondary">
@@ -359,11 +359,11 @@ export const EnterpriseSection: React.FC = () => {
                 </tr>
               ) : (
                 members.map((m) => (
-                  <tr key={m.userId} className="hover:bg-surface-raised/40 transition-colors">
+                  <tr key={m.userId} className="hover:bg-[var(--hc-surface-hover)]/60 transition-colors">
                     {/* 员工席位 */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-foreground/10 text-foreground font-semibold text-xs flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#6e6e76]/12 text-[#6e6e76] dark:text-secondary font-semibold text-xs flex items-center justify-center shrink-0">
                           {m.displayName ? m.displayName.slice(0, 1) : m.username ? m.username.slice(0, 1) : <UserIcon className="w-3.5 h-3.5" />}
                         </div>
                         <div>
@@ -376,11 +376,11 @@ export const EnterpriseSection: React.FC = () => {
                     {/* 算力额度 */}
                     <td className="py-3 px-4">
                       {m.isUnlimitedQuota ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-raised text-secondary border border-border/60">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-raised text-secondary border border-[var(--hc-border-divider)]">
                           无限制
                         </span>
                       ) : (
-                        <div className="text-[11px] space-y-0.5">
+                        <div className="text-[11px] space-y-0.5 tabular-nums">
                           <div>
                             <span className="text-secondary">剩余: </span>
                             <span className="font-semibold text-foreground font-mono">
@@ -394,10 +394,10 @@ export const EnterpriseSection: React.FC = () => {
                     {/* 状态与添加时间 */}
                     <td className="py-3 px-4">
                       <div className="space-y-1">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#22C55E]/10 text-[#16A34A] dark:text-emerald-400 border border-[#22C55E]/20">
                           使用中
                         </span>
-                        <div className="text-secondary text-[11px] font-mono">
+                        <div className="text-secondary text-[11px] font-mono tabular-nums">
                           {formatCreatedAt(m.createdAt)}
                         </div>
                       </div>
@@ -409,7 +409,7 @@ export const EnterpriseSection: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenQuotaModal(m)}
-                          className="px-2.5 py-1 text-[11px] font-medium text-foreground bg-surface hover:bg-surface-raised border border-border/80 hover:border-primary/40 rounded-lg transition"
+                          className="hc-btn hc-btn-coral-hover px-2.5 py-1 text-[11px]"
                           title="调整算力额度"
                         >
                           调额度
@@ -418,7 +418,7 @@ export const EnterpriseSection: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setDeletingMember(m)}
-                          className="px-2.5 py-1 text-[11px] font-medium text-secondary hover:text-destructive hover:bg-destructive/10 border border-border/70 hover:border-destructive/30 rounded-lg transition"
+                          className="hc-btn hc-btn-coral-hover px-2.5 py-1 text-[11px]"
                           title="解绑并移除员工"
                         >
                           解绑
@@ -431,10 +431,10 @@ export const EnterpriseSection: React.FC = () => {
 
               {/* 原型空席位占位行（当还有剩余席位时展示） */}
               {!loading && !isLimitReached && (
-                <tr className="hover:bg-surface-raised/20 transition-colors bg-surface-raised/10">
+                <tr className="hover:bg-[var(--hc-surface-hover)]/40 transition-colors bg-surface-raised/15">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full border border-dashed border-border/80 flex items-center justify-center text-secondary shrink-0">
+                      <div className="w-8 h-8 rounded-full border border-dashed border-[var(--hc-border-control)] flex items-center justify-center text-secondary shrink-0">
                         <PlusIcon className="w-4 h-4" />
                       </div>
                       <div>
@@ -449,7 +449,7 @@ export const EnterpriseSection: React.FC = () => {
                     待设
                   </td>
                   <td className="py-3 px-4">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-raised text-secondary border border-border/60">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-raised text-secondary border border-[var(--hc-border-divider)]">
                       未启用
                     </span>
                   </td>
@@ -457,7 +457,7 @@ export const EnterpriseSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleOpenAddModal}
-                      className="px-3 py-1 text-[11px] font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition shadow-2xs active:scale-[0.98]"
+                      className="hc-btn hc-btn-coral-hover px-3 py-1 text-[11px]"
                     >
                       邀请同事
                     </button>
@@ -479,17 +479,17 @@ export const EnterpriseSection: React.FC = () => {
         <Modal
           isOpen
           onClose={handleCloseAddModal}
-          className="w-[480px] max-w-[92vw] my-auto rounded-2xl bg-surface border border-border/80 shadow-2xl p-5 space-y-4 animate-fade-in"
+          className="w-[480px] max-w-[92vw] my-auto rounded-[16px] bg-surface border border-[var(--hc-border-card)] shadow-[var(--hc-shadow-modal)] p-5 space-y-4 animate-fade-in"
         >
-          <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+          <div className="flex items-center justify-between border-b border-[var(--hc-border-divider)] pb-2.5">
             <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-              <UserPlusIcon className="w-4 h-4 text-primary" />
+              <UserPlusIcon className="w-4 h-4 text-[var(--hc-coral)]" />
               <span>添加新员工席位</span>
             </div>
             <button
               type="button"
               onClick={handleCloseAddModal}
-              className="text-secondary hover:text-foreground"
+              className="text-secondary hover:text-foreground cursor-pointer"
             >
               <XMarkIcon className="w-4 h-4" />
             </button>
@@ -500,7 +500,7 @@ export const EnterpriseSection: React.FC = () => {
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-foreground">员工用户名 / 账号</label>
                 <span className="text-[11px] text-secondary">
-                  推荐命名：<span className="text-primary font-mono">{enterpriseName}-姓名</span>
+                  推荐命名：<span className="text-[var(--hc-coral)] font-mono">{enterpriseName}-姓名</span>
                 </span>
               </div>
               <input
@@ -513,10 +513,10 @@ export const EnterpriseSection: React.FC = () => {
                   if (addErrorMessage) setAddErrorMessage(null);
                 }}
                 placeholder={suggestedPlaceholder}
-                className={`w-full px-3 py-2 text-xs rounded-lg border bg-surface text-foreground focus:outline-none transition ${
+                className={`w-full px-3 py-2 text-xs rounded-[9px] border bg-surface text-foreground focus:outline-none transition ${
                   addErrorMessage
                     ? 'border-destructive ring-1 ring-destructive/20'
-                    : 'border-border focus:border-primary focus:ring-2 focus:ring-primary/20'
+                    : 'border-[var(--hc-border-control)] focus:border-[var(--hc-coral)] focus:ring-2 focus:ring-[var(--hc-coral)]/15'
                 }`}
               />
               {addErrorMessage && (
@@ -536,10 +536,10 @@ export const EnterpriseSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setQuotaMode('unlimited')}
-                  className={`px-3 py-2 text-xs rounded-lg border text-left transition flex items-center justify-between ${
+                  className={`px-3 py-2 text-xs rounded-[9px] border text-left transition flex items-center justify-between cursor-pointer ${
                     quotaMode === 'unlimited'
-                      ? 'border-primary bg-primary/10 text-primary font-medium'
-                      : 'border-border/60 bg-surface hover:border-border text-foreground'
+                      ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)] font-semibold'
+                      : 'border-[var(--hc-border-divider)] bg-surface hover:border-[var(--hc-border-control)] text-foreground'
                   }`}
                 >
                   <span>无限制</span>
@@ -548,10 +548,10 @@ export const EnterpriseSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setQuotaMode('custom')}
-                  className={`px-3 py-2 text-xs rounded-lg border text-left transition flex items-center justify-between ${
+                  className={`px-3 py-2 text-xs rounded-[9px] border text-left transition flex items-center justify-between cursor-pointer ${
                     quotaMode === 'custom'
-                      ? 'border-primary bg-primary/10 text-primary font-medium'
-                      : 'border-border/60 bg-surface hover:border-border text-foreground'
+                      ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)] font-semibold'
+                      : 'border-[var(--hc-border-divider)] bg-surface hover:border-[var(--hc-border-control)] text-foreground'
                   }`}
                 >
                   <span>限制额度</span>
@@ -568,25 +568,25 @@ export const EnterpriseSection: React.FC = () => {
                     value={customQuotaAmount}
                     onChange={(e) => setCustomQuotaAmount(e.target.value)}
                     placeholder="例如: 2000"
-                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:border-primary"
+                    className="flex-1 px-3 py-1.5 text-xs rounded-[9px] border border-[var(--hc-border-control)] bg-surface text-foreground focus:outline-none focus:border-[var(--hc-coral)]"
                   />
                   <span className="text-xs text-secondary shrink-0">点算力</span>
                 </div>
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/40">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--hc-border-divider)]">
               <button
                 type="button"
                 onClick={handleCloseAddModal}
-                className="px-3.5 py-1.5 text-xs text-secondary hover:text-foreground rounded-lg transition"
+                className="hc-btn hc-btn-coral-hover px-3.5 py-1.5 text-xs"
               >
                 取消
               </button>
               <button
                 type="submit"
                 disabled={adding || !newUsername.trim()}
-                className="px-4 py-1.5 text-xs font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition shadow-2xs disabled:opacity-50 active:scale-[0.98]"
+                className="hc-btn hc-btn-primary px-4 py-1.5 text-xs disabled:opacity-50"
               >
                 {adding ? '正在创建...' : '确认添加'}
               </button>
@@ -600,11 +600,11 @@ export const EnterpriseSection: React.FC = () => {
         <Modal
           isOpen
           onClose={() => setEditingQuotaMember(null)}
-          className="w-[420px] max-w-[92vw] my-auto rounded-2xl bg-surface border border-border/80 shadow-2xl p-5 space-y-4 animate-fade-in"
+          className="w-[420px] max-w-[92vw] my-auto rounded-[16px] bg-surface border border-[var(--hc-border-card)] shadow-[var(--hc-shadow-modal)] p-5 space-y-4 animate-fade-in"
         >
-          <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+          <div className="flex items-center justify-between border-b border-[var(--hc-border-divider)] pb-2.5">
             <div className="flex items-center gap-2">
-              <AdjustmentsHorizontalIcon className="w-4 h-4 text-primary" />
+              <AdjustmentsHorizontalIcon className="w-4 h-4 text-[var(--hc-coral)]" />
               <h4 className="text-sm font-semibold text-foreground">
                 调整额度 - {editingQuotaMember.displayName || editingQuotaMember.username}
               </h4>
@@ -612,7 +612,7 @@ export const EnterpriseSection: React.FC = () => {
             <button
               type="button"
               onClick={() => setEditingQuotaMember(null)}
-              className="text-secondary hover:text-foreground"
+              className="text-secondary hover:text-foreground cursor-pointer"
             >
               <XMarkIcon className="w-4 h-4" />
             </button>
@@ -623,10 +623,10 @@ export const EnterpriseSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setEditQuotaMode('unlimited')}
-                className={`px-3 py-2 text-xs rounded-lg border text-left transition flex items-center justify-between ${
+                className={`px-3 py-2 text-xs rounded-[9px] border text-left transition flex items-center justify-between cursor-pointer ${
                   editQuotaMode === 'unlimited'
-                    ? 'border-primary bg-primary/10 text-primary font-medium'
-                    : 'border-border/60 bg-surface hover:border-border text-foreground'
+                    ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)] font-semibold'
+                    : 'border-[var(--hc-border-divider)] bg-surface hover:border-[var(--hc-border-control)] text-foreground'
                 }`}
               >
                 <span>无限制</span>
@@ -635,10 +635,10 @@ export const EnterpriseSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setEditQuotaMode('custom')}
-                className={`px-3 py-2 text-xs rounded-lg border text-left transition flex items-center justify-between ${
+                className={`px-3 py-2 text-xs rounded-[9px] border text-left transition flex items-center justify-between cursor-pointer ${
                   editQuotaMode === 'custom'
-                    ? 'border-primary bg-primary/10 text-primary font-medium'
-                    : 'border-border/60 bg-surface hover:border-border text-foreground'
+                    ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)] font-semibold'
+                    : 'border-[var(--hc-border-divider)] bg-surface hover:border-[var(--hc-border-control)] text-foreground'
                 }`}
               >
                 <span>限制额度</span>
@@ -657,7 +657,7 @@ export const EnterpriseSection: React.FC = () => {
                     value={editCustomAmount}
                     onChange={(e) => setEditCustomAmount(e.target.value)}
                     placeholder="例如: 2000"
-                    className="flex-1 px-3 py-2 text-xs rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:border-primary"
+                    className="flex-1 px-3 py-2 text-xs rounded-[9px] border border-[var(--hc-border-control)] bg-surface text-foreground focus:outline-none focus:border-[var(--hc-coral)]"
                   />
                   <span className="text-xs text-secondary shrink-0">点算力</span>
                 </div>
@@ -668,18 +668,18 @@ export const EnterpriseSection: React.FC = () => {
               <div className="text-xs font-medium text-destructive">⚠️ {quotaErrorMessage}</div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/40">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--hc-border-divider)]">
               <button
                 type="button"
                 onClick={() => setEditingQuotaMember(null)}
-                className="px-3.5 py-1.5 text-xs text-secondary hover:text-foreground rounded-lg transition"
+                className="hc-btn hc-btn-coral-hover px-3.5 py-1.5 text-xs"
               >
                 取消
               </button>
               <button
                 type="submit"
                 disabled={savingQuota}
-                className="px-4 py-1.5 text-xs font-medium text-white bg-primary rounded-lg hover:bg-primary/90 transition shadow-2xs disabled:opacity-50"
+                className="hc-btn hc-btn-primary px-4 py-1.5 text-xs disabled:opacity-50"
               >
                 {savingQuota ? '保存中...' : '保存额度'}
               </button>
@@ -693,15 +693,15 @@ export const EnterpriseSection: React.FC = () => {
         <Modal
           isOpen
           onClose={() => !deleting && setDeletingMember(null)}
-          className="w-[400px] max-w-[92vw] my-auto rounded-2xl bg-surface border border-border/80 shadow-2xl p-5 space-y-4 animate-fade-in"
+          className="w-[400px] max-w-[92vw] my-auto rounded-[16px] bg-surface border border-[var(--hc-border-card)] shadow-[var(--hc-shadow-modal)] p-5 space-y-4 animate-fade-in"
         >
-          <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+          <div className="flex items-center justify-between border-b border-[var(--hc-border-divider)] pb-2.5">
             <h4 className="text-sm font-semibold text-foreground">确认解绑员工</h4>
             <button
               type="button"
               disabled={deleting}
               onClick={() => setDeletingMember(null)}
-              className="text-secondary hover:text-foreground"
+              className="text-secondary hover:text-foreground cursor-pointer"
             >
               <XMarkIcon className="w-4 h-4" />
             </button>
@@ -709,19 +709,19 @@ export const EnterpriseSection: React.FC = () => {
 
           <div className="space-y-2 text-xs">
             <p className="text-foreground">
-              确定要解绑员工 <span className="font-bold text-primary">{deletingMember.displayName || deletingMember.username}</span> 吗？
+              确定要解绑员工 <span className="font-semibold text-[var(--hc-coral)]">{deletingMember.displayName || deletingMember.username}</span> 吗？
             </p>
             <p className="text-secondary text-[11px] leading-relaxed">
               解绑后将立即作废该员工的专属访问凭据与 API Key，并释放回收席位供其他成员绑定。
             </p>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/40">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--hc-border-divider)]">
             <button
               type="button"
               disabled={deleting}
               onClick={() => setDeletingMember(null)}
-              className="px-3.5 py-1.5 text-xs text-secondary hover:text-foreground rounded-lg transition"
+              className="hc-btn hc-btn-coral-hover px-3.5 py-1.5 text-xs"
             >
               取消
             </button>
@@ -729,7 +729,7 @@ export const EnterpriseSection: React.FC = () => {
               type="button"
               disabled={deleting}
               onClick={handleConfirmDeleteStaff}
-              className="px-4 py-1.5 text-xs font-medium text-white bg-destructive hover:bg-destructive/90 rounded-lg transition shadow-2xs disabled:opacity-50"
+              className="px-4 py-1.5 text-xs font-medium text-white bg-destructive hover:bg-destructive/90 rounded-[9px] transition disabled:opacity-50 cursor-pointer"
             >
               {deleting ? '解绑中...' : '确认解绑'}
             </button>

@@ -876,17 +876,17 @@ export const RecordingCardWorkspace: React.FC<RecordingCardWorkspaceProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[1240px] mx-auto p-4 space-y-3 select-none flex flex-col h-full min-h-0 overflow-hidden">
+    <div className="w-full max-w-[1240px] mx-auto p-4 space-y-3 select-none flex flex-col h-full min-h-0 overflow-hidden hc-view-enter">
       {/* 顶部安全提示条 (.rc-local) */}
-      <div className="bg-[#fafafb] border border-[#ebebee] rounded-[10px] p-[10px_14px] flex items-center gap-2.5 text-[12.5px] text-[#505055] leading-[1.6] shrink-0">
-        <span className="w-[26px] h-[26px] rounded-[8px] bg-[#fff4ee] text-[#e2531f] flex items-center justify-center shrink-0">
+      <div className="bg-surface-raised/60 border border-[var(--hc-border-divider)] rounded-[10px] p-[10px_14px] flex items-center gap-2.5 text-[12.5px] text-secondary leading-[1.6] shrink-0">
+        <span className="w-[26px] h-[26px] rounded-[8px] bg-[var(--hc-coral-soft)] text-[var(--hc-coral)] flex items-center justify-center shrink-0">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <rect x="4" y="10.5" width="16" height="10" rx="2" />
             <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" />
           </svg>
         </span>
         <span>
-          <b className="font-semibold text-[#1c1c1e]">{i18nService.t('recordingCardTopSecurityNoticeBold')}</b>
+          <b className="font-semibold text-foreground">{i18nService.t('recordingCardTopSecurityNoticeBold')}</b>
           {i18nService.t('recordingCardTopSecurityNoticeNormal')}
         </span>
       </div>
@@ -901,7 +901,7 @@ export const RecordingCardWorkspace: React.FC<RecordingCardWorkspaceProps> = ({
       </div>
 
       {/* 三栏工作台主体容器 (.rcw) */}
-      <div className="flex-1 min-h-0 flex border border-[#ebebee] rounded-[12px] bg-white overflow-hidden shadow-[0_1px_3px_rgba(28,28,30,0.03)]">
+      <div className="flex-1 min-h-0 flex border border-[var(--hc-border-card)] rounded-[14px] bg-surface overflow-hidden shadow-[var(--hc-shadow-card)]">
         {/* 左栏：录音列表 (.rcw-list) */}
         <RecordingListColumn
           items={recordings}

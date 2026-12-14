@@ -99,13 +99,13 @@ const SIDEBAR_LOGIN_PROMO_TIP_FADE_MS = 220;
 const normalizeAgentId = (agentId?: string | null) => agentId?.trim() || AgentId.Main;
 
 const sidebarNavItemClassName =
-  '-ml-[6px] w-[calc(100%+12px)] inline-flex h-[34px] items-center gap-2 rounded-lg pl-3 pr-2.5 text-left text-[13px] font-normal text-foreground/85 transition-all duration-150 hover:bg-foreground/[0.04] hover:text-foreground dark:hover:bg-white/[0.05]';
+  '-ml-[6px] w-[calc(100%+12px)] inline-flex h-[34px] items-center gap-2.5 rounded-[9px] pl-3 pr-2.5 text-left text-[13px] font-normal text-foreground/80 transition-[background-color,color] duration-150 hover:bg-[var(--hc-surface-hover)] hover:text-foreground';
 const activeSidebarNavItemClassName =
-  '-ml-[6px] w-[calc(100%+12px)] inline-flex h-[34px] items-center gap-2 rounded-lg pl-3 pr-2.5 text-left text-[13px] font-medium text-foreground bg-foreground/[0.07] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.04)] dark:bg-white/[0.08] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] transition-all duration-150';
-const sidebarCreateIconClassName = 'h-4 w-4 shrink-0 text-foreground/80';
-const sidebarNavIconClassName = 'h-[18px] w-[18px] shrink-0 text-foreground/75';
+  '-ml-[6px] w-[calc(100%+12px)] inline-flex h-[34px] items-center gap-2.5 rounded-[9px] pl-3 pr-2.5 text-left text-[13px] font-medium text-foreground bg-primary/10 hover:bg-primary/10 transition-[background-color,color] duration-150';
+const sidebarCreateIconClassName = 'h-[17px] w-[17px] shrink-0 transition-colors';
+const sidebarNavIconClassName = 'h-[17px] w-[17px] shrink-0 transition-colors';
 const sidebarBottomIconButtonClassName =
-  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04]';
+  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-[var(--hc-surface-hover)] hover:text-foreground';
 
 type SidebarAnalyticsSource = 'home_sidebar' | 'home_agent_sidebar';
 
@@ -879,7 +879,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       data-skin-sidebar="true"
-      className={`relative shrink-0 overflow-hidden bg-surface-raised ${
+      className={`relative shrink-0 overflow-hidden bg-surface-raised border-r border-border ${
         isResizing ? '' : 'sidebar-transition'
       }`}
       style={{ width: isCollapsed ? 0 : sidebarWidth }}
@@ -937,42 +937,44 @@ const Sidebar: React.FC<SidebarProps> = ({
           </div>
         )}
         {showHeaderRow && (
-          <div className="px-4 pt-2.5 pb-1 flex items-center justify-between select-none">
-            <span className="text-[11px] font-semibold tracking-wide text-foreground/80 flex items-center gap-1.5">
+          <div className="px-3.5 pt-2 pb-1.5 flex items-center gap-2 leading-none select-none min-w-0">
+            <span className="text-[14px] font-semibold tracking-tight text-foreground flex items-center gap-1.5 min-w-0">
               {userRole === 'owner' ? (
                 <>
-                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 text-primary">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 text-primary shrink-0">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
                       <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
                       <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
                       <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
                     </svg>
                   </span>
-                  <span>{i18nService.t('sidebarAppBossWorkbench')}</span>
+                  <span className="truncate">{i18nService.t('sidebarAppBossWorkbench')}</span>
                 </>
               ) : userRole === 'staff' ? (
                 <>
-                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 text-primary">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 text-primary shrink-0">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
                       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                       <circle cx="9" cy="7" r="4" />
                     </svg>
                   </span>
-                  <span>{i18nService.t('sidebarAppStaffWorkbench')}</span>
+                  <span className="truncate">{i18nService.t('sidebarAppStaffWorkbench')}</span>
                 </>
               ) : (
-                <span>{i18nService.t('sidebarAppGrowthAssistant')}</span>
+                <span className="truncate text-[13px] font-medium text-secondary">{i18nService.t('sidebarAppGrowthAssistant')}</span>
               )}
             </span>
 
             {userRole !== 'individual' && (
-              <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-gradient-to-r from-primary/15 to-primary/5 text-primary border border-primary/20 shadow-2xs">
-                企业版
+              <span className="ml-auto shrink-0 flex p-[2px] rounded-full bg-surface/80 dark:bg-white/[0.06]">
+                <span className="text-[10.5px] font-medium px-2.5 py-[3px] rounded-full bg-primary/10 text-primary border border-primary/20 leading-none tracking-[0.02em]">
+                  企业版
+                </span>
               </span>
             )}
           </div>
         )}
-        <div className="mt-1 space-y-1 px-2.5">
+        <div className="mt-1 space-y-0.5 px-2.5">
           <button
             type="button"
             data-onboarding-target="new-task"
@@ -983,9 +985,9 @@ const Sidebar: React.FC<SidebarProps> = ({
             className={isNewTaskViewActive ? activeSidebarNavItemClassName : sidebarNavItemClassName}
             aria-current={isNewTaskViewActive ? 'page' : undefined}
           >
-            <ComposeIcon className={sidebarCreateIconClassName} />
+            <ComposeIcon className={`${sidebarCreateIconClassName} ${isNewTaskViewActive ? 'text-primary' : 'text-secondary'}`} />
             <span>{i18nService.t('newChat')}</span>
-            <span className="ml-auto inline-flex items-center text-[10.5px] font-medium text-secondary/40">
+            <span className="ml-auto inline-flex items-center text-[10.5px] font-normal text-muted">
               ⌘N
             </span>
           </button>
@@ -999,12 +1001,18 @@ const Sidebar: React.FC<SidebarProps> = ({
               className={activeView === 'secondBrain' ? activeSidebarNavItemClassName : sidebarNavItemClassName}
               aria-current={activeView === 'secondBrain' ? 'page' : undefined}
             >
-              <BrainIcon className="h-4 w-4 shrink-0" />
+              <BrainIcon className={`h-[17px] w-[17px] shrink-0 transition-colors ${activeView === 'secondBrain' ? 'text-primary' : 'text-secondary'}`} />
               <span className="min-w-0 truncate">{i18nService.t('sidebarSecondBrain')}</span>
               {pendingCognitionCount > 0 && (
-                <span className="ml-auto flex items-center gap-1.5 shrink-0 text-[11px] font-medium text-amber-500 dark:text-amber-400">
-                  <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0" />
-                  <span>{i18nService.t('sidebarNewCountBadge', { count: pendingCognitionCount })}</span>
+                <span
+                  title={i18nService.t('sidebarNewCountBadge', { count: pendingCognitionCount })}
+                  className={`ml-auto min-w-[19px] h-[19px] rounded-[10px] text-[10.5px] font-bold inline-flex items-center justify-center px-1.5 leading-none shrink-0 ${
+                    activeView === 'secondBrain'
+                      ? 'bg-white text-[var(--hc-coral-deep)] shadow-none'
+                      : 'bg-gradient-to-br from-[#FF8354] to-[#EF4E0A] text-white shadow-[0_1px_4px_rgba(239,78,10,0.35)] hc-navdot-pulse'
+                  }`}
+                >
+                  {pendingCognitionCount}
                 </span>
               )}
             </button>
@@ -1019,7 +1027,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             className={activeView === MainView.ScheduledTasks ? activeSidebarNavItemClassName : sidebarNavItemClassName}
             aria-current={activeView === MainView.ScheduledTasks ? 'page' : undefined}
           >
-            <SidebarAutomationIcon className={sidebarNavIconClassName} />
+            <SidebarAutomationIcon className={`${sidebarNavIconClassName} ${activeView === MainView.ScheduledTasks ? 'text-primary' : 'text-secondary'}`} />
             {i18nService.t('scheduledTasks')}
           </button>
 
@@ -1040,27 +1048,27 @@ const Sidebar: React.FC<SidebarProps> = ({
               }
               aria-expanded={isTeamMenuExpanded}
             >
-              <SidebarKitsIcon className="h-4 w-4 shrink-0" />
+              <SidebarKitsIcon className={`h-[17px] w-[17px] shrink-0 transition-colors ${isTeamGroupActive && !isTeamMenuExpanded ? 'text-primary' : 'text-secondary'}`} />
               <span className="min-w-0 truncate flex-1 text-left">{i18nService.t('sidebarAiTeam')}</span>
               <ChevronDownIcon
-                className={`h-3.5 w-3.5 text-secondary/70 transition-transform duration-200 shrink-0 ${
+                className={`h-3 w-3 text-secondary/75 transition-transform duration-150 shrink-0 ${
                   isTeamMenuExpanded ? 'rotate-180' : ''
                 }`}
               />
             </button>
 
             {isTeamMenuExpanded && (
-              <div className="ml-2.5 pl-3 border-l border-border/70 flex flex-col gap-0.5 py-0.5">
+              <div className="ml-[15px] pl-2.5 border-l border-[var(--hc-border-divider)] flex flex-col gap-0.5 py-0.5">
                 <button
                   type="button"
                   onClick={() => {
                     setIsSearchOpen(false);
                     onShowExperts('experts');
                   }}
-                  className={`w-full inline-flex h-[30px] items-center gap-2 rounded-md px-2 text-left text-[12.5px] transition-colors ${
+                  className={`w-full inline-flex h-[30px] items-center gap-2 rounded-[7px] px-2.5 text-left text-[12.5px] transition-colors ${
                     activeView === 'experts' && (expertActiveTab === 'experts' || expertActiveTab === 'teams' || !expertActiveTab)
-                      ? 'font-medium text-foreground bg-foreground/[0.07] dark:bg-white/[0.08]'
-                      : 'text-foreground/75 hover:bg-foreground/[0.04] hover:text-foreground dark:hover:bg-white/[0.05]'
+                      ? 'font-semibold text-foreground bg-foreground/[0.06] dark:bg-white/[0.08]'
+                      : 'text-foreground/75 hover:bg-[var(--hc-surface-hover)] hover:text-foreground'
                   }`}
                   aria-current={activeView === 'experts' && (expertActiveTab === 'experts' || expertActiveTab === 'teams' || !expertActiveTab) ? 'page' : undefined}
                 >
@@ -1073,10 +1081,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                     setIsSearchOpen(false);
                     onShowExperts('skills');
                   }}
-                  className={`w-full inline-flex h-[30px] items-center gap-2 rounded-md px-2 text-left text-[12.5px] transition-colors ${
+                  className={`w-full inline-flex h-[30px] items-center gap-2 rounded-[7px] px-2.5 text-left text-[12.5px] transition-colors ${
                     (activeView === 'experts' && expertActiveTab === 'skills') || activeView === 'skills'
-                      ? 'font-medium text-foreground bg-foreground/[0.07] dark:bg-white/[0.08]'
-                      : 'text-foreground/75 hover:bg-foreground/[0.04] hover:text-foreground dark:hover:bg-white/[0.05]'
+                      ? 'font-semibold text-foreground bg-foreground/[0.06] dark:bg-white/[0.08]'
+                      : 'text-foreground/75 hover:bg-[var(--hc-surface-hover)] hover:text-foreground'
                   }`}
                   aria-current={(activeView === 'experts' && expertActiveTab === 'skills') || activeView === 'skills' ? 'page' : undefined}
                 >
@@ -1089,10 +1097,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                     setIsSearchOpen(false);
                     onShowExperts('mcp');
                   }}
-                  className={`w-full inline-flex h-[30px] items-center gap-2 rounded-md px-2 text-left text-[12.5px] transition-colors ${
+                  className={`w-full inline-flex h-[30px] items-center gap-2 rounded-[7px] px-2.5 text-left text-[12.5px] transition-colors ${
                     (activeView === 'experts' && expertActiveTab === 'mcp') || activeView === 'mcp'
-                      ? 'font-medium text-foreground bg-foreground/[0.07] dark:bg-white/[0.08]'
-                      : 'text-foreground/75 hover:bg-foreground/[0.04] hover:text-foreground dark:hover:bg-white/[0.05]'
+                      ? 'font-semibold text-foreground bg-foreground/[0.06] dark:bg-white/[0.08]'
+                      : 'text-foreground/75 hover:bg-[var(--hc-surface-hover)] hover:text-foreground'
                   }`}
                   aria-current={(activeView === 'experts' && expertActiveTab === 'mcp') || activeView === 'mcp' ? 'page' : undefined}
                 >
@@ -1112,7 +1120,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               className={activeView === 'sites' ? activeSidebarNavItemClassName : sidebarNavItemClassName}
               aria-current={activeView === 'sites' ? 'page' : undefined}
             >
-              <SidebarSitesIcon className="h-4 w-4 shrink-0" />
+              <SidebarSitesIcon className={`h-[17px] w-[17px] shrink-0 transition-colors ${activeView === 'sites' ? 'text-primary' : 'text-secondary'}`} />
               {i18nService.t('sitesTitle')}
             </button>
           )}
@@ -1134,19 +1142,19 @@ const Sidebar: React.FC<SidebarProps> = ({
                 }
                 aria-expanded={isLibraryMenuExpanded}
               >
-                <SidebarLibraryIcon className="h-4 w-4 shrink-0" />
+                <SidebarLibraryIcon className={`h-[17px] w-[17px] shrink-0 transition-colors ${isLibraryGroupActive && !isLibraryMenuExpanded ? 'text-primary' : 'text-secondary'}`} />
                 <span className="min-w-0 truncate flex-1 text-left">
                   {i18nService.t('librarySidebarTitle')}
                 </span>
                 <ChevronDownIcon
-                  className={`h-3.5 w-3.5 text-secondary/70 transition-transform duration-200 shrink-0 ${
+                  className={`h-3 w-3 text-secondary/75 transition-transform duration-150 shrink-0 ${
                     isLibraryMenuExpanded ? 'rotate-180' : ''
                   }`}
                 />
               </button>
 
               {isLibraryMenuExpanded && (
-                <div className="ml-2.5 pl-3 border-l border-border/70 flex flex-col gap-0.5 py-0.5">
+                <div className="ml-[15px] pl-2.5 border-l border-[var(--hc-border-divider)] flex flex-col gap-0.5 py-0.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -1154,10 +1162,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                       setIsSearchOpen(false);
                       onShowLibrary();
                     }}
-                    className={`w-full inline-flex h-[30px] items-center gap-2 rounded-md px-2 text-left text-[12.5px] transition-colors ${
+                    className={`w-full inline-flex h-[30px] items-center gap-2 rounded-[7px] px-2.5 text-left text-[12.5px] transition-colors ${
                       activeView === 'library'
-                        ? 'font-medium text-foreground bg-foreground/[0.07] dark:bg-white/[0.08]'
-                        : 'text-foreground/75 hover:bg-foreground/[0.04] hover:text-foreground dark:hover:bg-white/[0.05]'
+                        ? 'font-semibold text-foreground bg-foreground/[0.06] dark:bg-white/[0.08]'
+                        : 'text-foreground/75 hover:bg-[var(--hc-surface-hover)] hover:text-foreground'
                     }`}
                     aria-current={activeView === 'library' ? 'page' : undefined}
                   >
@@ -1172,15 +1180,15 @@ const Sidebar: React.FC<SidebarProps> = ({
                         setIsSearchOpen(false);
                         onShowRecordingCard();
                       }}
-                      className={`w-full inline-flex h-[30px] items-center justify-between rounded-md px-2 text-left text-[12.5px] transition-colors ${
+                      className={`w-full inline-flex h-[30px] items-center justify-between rounded-[7px] px-2.5 text-left text-[12.5px] transition-colors ${
                         activeView === 'recordingCard'
-                          ? 'font-medium text-foreground bg-foreground/[0.07] dark:bg-white/[0.08]'
-                          : 'text-foreground/75 hover:bg-foreground/[0.04] hover:text-foreground dark:hover:bg-white/[0.05]'
+                          ? 'font-semibold text-foreground bg-foreground/[0.06] dark:bg-white/[0.08]'
+                          : 'text-foreground/75 hover:bg-[var(--hc-surface-hover)] hover:text-foreground'
                       }`}
                       aria-current={activeView === 'recordingCard' ? 'page' : undefined}
                     >
                       <span className="truncate">{i18nService.t('sidebarRecordingCard')}</span>
-                      <span className="text-[9px] font-bold text-white bg-amber-500 px-1.5 py-0.5 rounded-full leading-none shrink-0 scale-90">
+                      <span className="text-[9px] font-semibold text-white bg-[var(--hc-coral)] px-1.5 py-0.5 rounded-[4px] leading-none shrink-0">
                         NEW
                       </span>
                     </button>
@@ -1300,12 +1308,12 @@ const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
       ) : (
-        <div 
+        <div
           ref={userCardContainerRef}
-          className="relative px-3 pb-3 pt-2 border-t border-border/40"
+          className="relative px-3 pb-3 pt-2 border-t border-[var(--hc-border-divider)]"
         >
           {/* 用户卡片 */}
-          <div 
+          <div
             onClick={() => {
               const willOpen = !showUserMenu;
               setShowUserMenu(willOpen);
@@ -1313,25 +1321,25 @@ const Sidebar: React.FC<SidebarProps> = ({
                 void handleRefreshUserProfile();
               }
             }}
-            className="flex items-center gap-2.5 p-2 rounded-xl bg-surface/50 hover:bg-surface-raised transition-all duration-200 shadow-sm border border-border/10 cursor-pointer select-none"
+            className="flex items-center gap-2.5 px-2 py-1.5 rounded-[10px] hover:bg-[var(--hc-surface-hover)] transition-colors duration-150 cursor-pointer select-none"
           >
             {/* 头像 */}
-            <div 
-              className={`w-8 h-8 rounded-lg flex items-center justify-center shadow-xs select-none shrink-0 overflow-hidden ${
+            <div
+              className={`w-[29px] h-[29px] rounded-full flex items-center justify-center select-none shrink-0 overflow-hidden ${
                 isImageAvatar(userAvatar)
-                  ? 'bg-transparent border border-border/40'
-                  : 'bg-surface-raised border border-border/40'
+                  ? 'bg-transparent border border-[var(--hc-border-card)]'
+                  : 'bg-[#6e6e76] text-white'
               }`}
             >
               {renderAvatar(userAvatar, userNickname)}
             </div>
             {/* 昵称与账号名双行展示 */}
             <div className="flex-1 min-w-0 leading-tight">
-              <div className="text-[13px] font-semibold text-foreground/90 truncate">
+              <div className="text-[12.5px] font-semibold text-foreground truncate">
                 {userNickname || <span className="text-secondary font-normal">{i18nService.t('sidebarNoNickname')}</span>}
               </div>
               {accountUsername && (
-                <div className="text-[11px] text-secondary truncate mt-0.5" title={accountUsername}>
+                <div className="text-[10.5px] text-muted truncate mt-0.5" title={accountUsername}>
                   @{accountUsername}
                 </div>
               )}
@@ -1339,36 +1347,39 @@ const Sidebar: React.FC<SidebarProps> = ({
             <div className="ml-auto flex shrink-0 items-center justify-end">
               <button
                 type="button"
-                onClick={() => onShowSettings()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onShowSettings();
+                }}
                 className={sidebarBottomIconButtonClassName}
                 aria-label={i18nService.t('settings')}
               >
-                <Cog6ToothIcon className="h-[18px] w-[18px] shrink-0" />
+                <Cog6ToothIcon className="h-[17px] w-[17px] shrink-0" />
               </button>
             </div>
           </div>
 
           {/* 个人中心弹窗 */}
           {showUserMenu && (
-            <div className="absolute bottom-[calc(100%+8px)] left-2 right-2 z-50 rounded-2xl border border-border/80 bg-surface shadow-2xl overflow-hidden flex flex-col animate-fade-in text-[13px]">
+            <div className="absolute bottom-[calc(100%+8px)] left-2.5 right-2.5 z-50 rounded-[14px] border border-[var(--hc-border-card)] bg-surface shadow-[0_14px_44px_rgba(0,0,0,0.14)] overflow-hidden flex flex-col animate-fade-in text-[13px] p-2">
               {/* Profile Head: 头像、昵称、账号与算力点数 */}
-              <div className="flex items-center gap-2.5 p-3.5 border-b border-border/50">
+              <div className="flex items-center gap-2.5 px-2.5 pt-2 pb-3 border-b border-[var(--hc-border-divider)]">
                 <div 
                   onClick={handleAvatarDebugClick}
-                  className={`w-9 h-9 rounded-lg flex items-center justify-center shadow-xs select-none shrink-0 overflow-hidden text-sm font-bold cursor-pointer ${
+                  className={`w-10 h-10 rounded-full flex items-center justify-center select-none shrink-0 overflow-hidden text-sm font-semibold cursor-pointer ${
                     isImageAvatar(userAvatar)
-                      ? 'bg-transparent border border-border/40'
-                      : 'bg-surface-raised border border-border/40'
+                      ? 'bg-transparent border border-[var(--hc-border-card)]'
+                      : 'bg-[#6e6e76] text-white'
                   }`}
                 >
                   {renderAvatar(userAvatar, userNickname)}
                 </div>
                 <div className="flex-1 min-w-0 leading-tight">
-                  <div className="font-bold text-foreground truncate text-sm">
+                  <div className="font-semibold text-foreground truncate text-[13.5px]">
                     {userNickname || <span className="text-secondary font-normal">{i18nService.t('sidebarNoNickname')}</span>}
                   </div>
                   {accountUsername && (
-                    <div className="text-xs text-secondary truncate mt-0.5" title={accountUsername}>
+                    <div className="text-[11px] text-muted truncate mt-0.5" title={accountUsername}>
                       @{accountUsername}
                     </div>
                   )}
@@ -1376,16 +1387,16 @@ const Sidebar: React.FC<SidebarProps> = ({
                 {/* 算力点数展示徽章 (员工账号不展示点数) */}
                 {userRole !== 'staff' && (
                   <div 
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-raised border border-border/60 text-foreground font-semibold text-xs shrink-0 select-none"
+                    className="inline-flex items-center gap-1 px-2.5 py-[3px] rounded-full bg-primary/10 border border-primary/25 text-primary-hover font-semibold text-[11.5px] tabular-nums shrink-0 select-none"
                   >
                     {balanceLoading ? (
-                      <svg className="animate-spin h-3.5 w-3.5 text-amber-500 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <svg className="animate-spin h-3 w-3 text-primary shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
                     ) : (
-                      <svg className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                      <svg className="w-3 h-3 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" />
                       </svg>
                     )}
                     <span>{balance !== null ? balance.toLocaleString() : '--'}</span>
@@ -1516,7 +1527,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               </div>
 
               {/* Profile Foot: 退出登录 */}
-              <div className="p-2.5 bg-surface-raised/60 border-t border-border/40">
+              <div className="pt-1.5 mt-1 border-t border-[var(--hc-border-divider)]">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -1524,9 +1535,9 @@ const Sidebar: React.FC<SidebarProps> = ({
                     setShowUserMenu(false);
                     setShowConfirmDeactivate(true);
                   }}
-                  className="w-full py-2 px-3 flex items-center justify-center gap-2 rounded-xl bg-surface hover:bg-surface-raised text-foreground/90 font-medium border border-border/60 shadow-xs transition-all active:scale-[0.98]"
+                  className="w-full py-2 px-3 flex items-center justify-center gap-2 rounded-[10px] bg-surface hover:bg-[var(--hc-surface-hover)] text-foreground/85 hover:text-foreground border border-[var(--hc-border-control)] transition-colors"
                 >
-                  <svg className="w-4 h-4 text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-[15px] h-[15px] text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                     <polyline points="16 17 21 12 16 7" />
                     <line x1="21" y1="12" x2="9" y2="12" />

@@ -234,9 +234,9 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-background h-full overflow-hidden">
+    <div data-hc-accent="coral" className="flex-1 flex flex-col bg-background h-full overflow-hidden">
       {/* 头部导航标题/页签 */}
-      <div className="draggable flex h-12 items-center justify-between px-4 border-b border-border shrink-0">
+      <div className="draggable flex h-12 items-center justify-between px-4 border-b border-[var(--hc-border-divider)] shrink-0">
         <div className="flex items-center space-x-3 h-8">
           {isSidebarCollapsed && !isWindows && (
             <div className={`non-draggable flex items-center gap-1 ${isMac ? 'pl-[68px]' : ''}`}>
@@ -273,21 +273,10 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
 
         {/* 右上角搜索框和创建按钮 */}
         {(activeTab === 'teams' || activeTab === 'experts') && (
-          <div className="non-draggable flex items-center space-x-3">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder={
-                  activeTab === 'teams' || expertSubTab === 'teams'
-                    ? i18nService.t('expertsSearchTeamsPlaceholder')
-                    : i18nService.t('expertsSearchExpertsPlaceholder')
-                }
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-64 pl-8 pr-3 py-1.5 rounded-lg border border-border bg-surface text-xs focus:outline-none focus:ring-1 focus:ring-primary/40 focus:border-primary"
-              />
+          <div className="non-draggable flex items-center space-x-2.5">
+            <div className="hc-search relative w-64 !h-[34px] !py-0">
               <svg
-                className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-secondary"
+                className="h-3.5 w-3.5 text-secondary shrink-0"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -299,14 +288,25 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
                   d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                 />
               </svg>
+              <input
+                type="text"
+                placeholder={
+                  activeTab === 'teams' || expertSubTab === 'teams'
+                    ? i18nService.t('expertsSearchTeamsPlaceholder')
+                    : i18nService.t('expertsSearchExpertsPlaceholder')
+                }
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-transparent text-xs text-foreground placeholder:text-secondary/75 focus:outline-none"
+              />
             </div>
             {activeTab === 'experts' && expertSubTab === 'custom' && (
               <button
                 type="button"
                 onClick={() => setIsCreateOpen(true)}
-                className="flex items-center space-x-1.5 px-3 py-1.5 bg-surface hover:bg-secondary/10 text-foreground border border-border text-xs font-semibold rounded-lg shadow-xs transition-all duration-200 cursor-pointer"
+                className="hc-btn hc-btn-coral-hover flex items-center gap-1.5 px-3 py-1.5 text-xs"
               >
-                <svg className="h-3.5 w-3.5 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
                 <span>{i18nService.t('expertsCreateExpert')}</span>
@@ -318,48 +318,42 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
 
       {/* 专家 Tab 内：内置 / 专家团 / 我的 子 Tab 栏 + 部门过滤 */}
       {activeTab === 'experts' && (
-        <div className="border-b border-border bg-surface shrink-0 py-2.5 px-6 flex flex-col gap-2.5">
-          <div className="flex bg-secondary/10 p-0.5 rounded-lg w-fit select-none">
+        <div className="border-b border-[var(--hc-border-divider)] bg-background shrink-0 py-2.5 px-6 flex flex-col gap-2.5">
+          <div className="hc-seg w-fit select-none">
             <button
               type="button"
               onClick={() => { setExpertSubTab('preset'); setSelectedDept(ALL_DEPT_KEY); }}
-              className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                expertSubTab === 'preset'
-                  ? 'bg-surface text-foreground shadow-xs'
-                  : 'text-secondary hover:text-foreground'
+              className={`hc-seg-btn tabular-nums ${
+                expertSubTab === 'preset' ? 'is-active' : ''
               }`}
             >
               {i18nService.t('expertSubTabPreset')}
               {presets.length > 0 && (
-                <span className="ml-1.5 text-[10px] text-secondary">{presets.length}</span>
+                <span className="ml-1.5 text-[10.5px] opacity-65">{presets.length}</span>
               )}
             </button>
             <button
               type="button"
               onClick={() => { setExpertSubTab('teams'); setSelectedDept(ALL_DEPT_KEY); }}
-              className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                expertSubTab === 'teams'
-                  ? 'bg-surface text-foreground shadow-xs'
-                  : 'text-secondary hover:text-foreground'
+              className={`hc-seg-btn tabular-nums ${
+                expertSubTab === 'teams' ? 'is-active' : ''
               }`}
             >
               {i18nService.t('expertTabTeams')}
               {expertTeams.length > 0 && (
-                <span className="ml-1.5 text-[10px] text-secondary">{expertTeams.length}</span>
+                <span className="ml-1.5 text-[10.5px] opacity-65">{expertTeams.length}</span>
               )}
             </button>
             <button
               type="button"
               onClick={() => { setExpertSubTab('custom'); setSelectedDept(ALL_DEPT_KEY); }}
-              className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                expertSubTab === 'custom'
-                  ? 'bg-surface text-foreground shadow-xs'
-                  : 'text-secondary hover:text-foreground'
+              className={`hc-seg-btn tabular-nums ${
+                expertSubTab === 'custom' ? 'is-active' : ''
               }`}
             >
               {i18nService.t('expertSubTabCustom')}
               {customExperts.length > 0 && (
-                <span className="ml-1.5 text-[10px] text-secondary">{customExperts.length}</span>
+                <span className="ml-1.5 text-[10.5px] opacity-65">{customExperts.length}</span>
               )}
             </button>
           </div>
@@ -367,7 +361,7 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
           {/* 部门/分类过滤标签（仅在自定义专家 Tab 展示） */}
           {expertSubTab === 'custom' && departments.length > 0 && (
             <div className="overflow-x-auto scrollbar-hidden">
-              <div className="flex space-x-2.5">
+              <div className="flex items-center gap-2">
                 {departments.map((dept) => {
                   const isSelected = selectedDept === dept;
                   return (
@@ -375,10 +369,8 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
                       key={dept}
                       type="button"
                       onClick={() => setSelectedDept(dept)}
-                      className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
-                        isSelected
-                          ? 'bg-primary text-primary-foreground shadow-xs'
-                          : 'bg-surface-raised hover:bg-secondary/10 text-secondary hover:text-foreground'
+                      className={`hc-chip whitespace-nowrap ${
+                        isSelected ? 'is-active' : ''
                       }`}
                     >
                       {dept === ALL_DEPT_KEY ? i18nService.t('expertsDeptAll') : dept}
@@ -394,19 +386,19 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
       {/* 主体渲染区 */}
       {activeTab === 'skills' ? (
         <div className="flex-1 overflow-y-auto min-h-0 [scrollbar-gutter:stable] bg-background">
-          <div className="mx-auto w-full max-w-[1120px] px-6 py-6">
+          <div className="mx-auto w-full max-w-[1120px] px-6 py-6 hc-view-enter">
             <SkillsManager />
           </div>
         </div>
       ) : activeTab === 'mcp' ? (
         <div className="flex-1 overflow-y-auto min-h-0 [scrollbar-gutter:stable] bg-background">
-          <div className="mx-auto w-full max-w-[1120px] px-6 py-6">
+          <div className="mx-auto w-full max-w-[1120px] px-6 py-6 hc-view-enter">
             <McpManager />
           </div>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto min-h-0 [scrollbar-gutter:stable] bg-surface-raised/40">
-          <div className="mx-auto w-full max-w-[1240px] px-6 py-6">
+        <div className="flex-1 overflow-y-auto min-h-0 [scrollbar-gutter:stable] bg-background">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-6 hc-view-enter">
             {loading ? (
               <div className="flex h-64 items-center justify-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
@@ -472,12 +464,12 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
                   {/* 新增专家虚线引导卡片 */}
                   <div
                     onClick={() => setIsCreateOpen(true)}
-                    className="flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 border-dashed border-border hover:border-primary/60 hover:bg-primary/5 transition-all min-h-[140px] cursor-pointer text-center group"
+                    className="flex flex-col items-center justify-center gap-2 p-6 rounded-[14px] border border-dashed border-[var(--hc-border-control)] hover:border-[var(--hc-coral)] hover:bg-[var(--hc-coral-soft)] transition-all min-h-[140px] cursor-pointer text-center group"
                   >
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-surface border border-border group-hover:border-primary group-hover:text-primary transition-colors text-secondary text-xl font-light">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-surface border border-[var(--hc-border-control)] group-hover:border-[var(--hc-coral)] group-hover:text-[var(--hc-coral)] transition-colors text-secondary text-xl font-light">
                       +
                     </div>
-                    <div className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                    <div className="text-sm font-semibold text-foreground group-hover:text-[var(--hc-coral)] transition-colors">
                       {i18nService.t('expertsAddExpertCard')}
                     </div>
                     <div className="text-xs text-secondary">{i18nService.t('expertsAddExpertCardDesc')}</div>
@@ -512,26 +504,26 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
           <Modal
             isOpen={true}
             onClose={() => setSelectedTeamDetail(null)}
-            className="w-[620px] max-w-[92vw] max-h-[86vh] bg-surface border border-border p-6 rounded-2xl shadow-xl overflow-y-auto animate-in fade-in zoom-in-95 duration-200"
+            className="w-[620px] max-w-[92vw] max-h-[86vh] bg-surface border border-[var(--hc-border-card)] p-6 rounded-[18px] shadow-[var(--hc-shadow-modal)] overflow-y-auto animate-in fade-in zoom-in-95 duration-200"
           >
-            <div className="flex items-start gap-4 pr-6 pb-5 border-b border-border/60">
+            <div className="flex items-start gap-4 pr-6 pb-5 border-b border-[var(--hc-border-divider)]">
               <AgentAvatarIcon
                 avatar={selectedTeamDetail.avatar}
-                className="h-16 w-16 rounded-full shadow-xs shrink-0 ring-2 ring-background ring-offset-2"
+                className="h-16 w-16 rounded-full shrink-0 ring-2 ring-background ring-offset-2"
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-foreground truncate">
+                  <h2 className="text-lg font-semibold text-foreground truncate">
                     {modalTeamName}
                   </h2>
-                  <span className="text-[10px] font-bold text-white bg-amber-500 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-semibold text-[var(--hc-coral)] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] px-2 py-0.5 rounded-full">
                     {i18nService.t('expertsTeamBadge')}
                   </span>
                 </div>
                 <div className="text-xs text-secondary mt-1">
                   {!!selectedTeamDetail.author && <>{i18nService.t('expertsAuthorPrefix', { author: selectedTeamDetail.author })}</>}
                   {selectedTeamDetail.usesCount && (
-                    <span className="ml-3">{i18nService.t('expertsUsesCount', { count: selectedTeamDetail.usesCount })}</span>
+                    <span className="ml-3 tabular-nums">{i18nService.t('expertsUsesCount', { count: selectedTeamDetail.usesCount })}</span>
                   )}
                 </div>
               </div>
@@ -539,10 +531,10 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
                 type="button"
                 onClick={() => handleStartWork(selectedTeamDetail)}
                 disabled={hiringId !== null}
-                className="px-5 py-2.5 rounded-xl bg-foreground text-background text-xs font-bold hover:opacity-90 active:scale-95 transition-all cursor-pointer shrink-0 disabled:opacity-50"
+                className="hc-btn hc-btn-dark px-5 py-2.5 text-xs shrink-0 disabled:opacity-50"
               >
                 {hiringId === selectedTeamDetail.id ? (
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-background border-t-transparent"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent"></div>
                 ) : (
                   i18nService.t('expertsSummonTeamModalButton')
                 )}
@@ -551,7 +543,7 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
 
             <div className="py-5 space-y-5">
               <div>
-                <div className="text-xs font-bold text-amber-600 tracking-wider uppercase mb-1.5">
+                <div className="text-xs font-semibold text-[var(--hc-coral)] tracking-wider uppercase mb-1.5">
                   {i18nService.t('expertsTeamSkillPosition')}
                 </div>
                 <p className="text-sm text-foreground/90 leading-relaxed text-justify">
@@ -565,7 +557,7 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
                 {selectedTeamDetail.tags.map((tag: string) => (
                   <span
                     key={tag}
-                    className="text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 px-2.5 py-0.5 rounded-lg"
+                    className="text-xs font-medium text-secondary bg-surface-raised border border-[var(--hc-border-divider)] px-2.5 py-0.5 rounded-md"
                   >
                     {tag}
                   </span>
@@ -576,21 +568,21 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
             {/* 1. 专家帮你做（参考原型先展示，点击直接带入问题进入对话） */}
             {selectedTeamDetail.helps && selectedTeamDetail.helps.length > 0 && (
               <div>
-                <div className="text-xs font-bold text-foreground border-l-2 border-amber-500 pl-2 mb-2">
+                <div className="text-xs font-semibold text-foreground border-l-2 border-[var(--hc-coral)] pl-2 mb-2">
                   {i18nService.t('expertsExpertHelpYou')}
                 </div>
                 <div className="space-y-2">
                   {selectedTeamDetail.helps.map((item: string, idx: number) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between p-3 rounded-xl bg-surface-raised border border-border hover:border-amber-500/50 hover:bg-amber-500/[0.04] transition-all cursor-pointer group"
+                      className="flex items-center justify-between p-3 rounded-[11px] bg-surface-raised/60 border border-[var(--hc-border-divider)] hover:border-[var(--hc-coral-border)] hover:bg-[var(--hc-coral-soft)] transition-all cursor-pointer group"
                       onClick={() => handleStartWork(selectedTeamDetail, item)}
                     >
                       <div className="flex items-center gap-2 text-xs text-foreground">
-                        <span className="text-amber-500">💬</span>
+                        <span className="text-[var(--hc-coral)]">💬</span>
                         <span>{item}</span>
                       </div>
-                      <span className="text-secondary group-hover:text-amber-600 transition-colors text-xs font-bold">
+                      <span className="text-secondary group-hover:text-[var(--hc-coral)] transition-colors text-xs font-semibold">
                         →
                       </span>
                     </div>
@@ -659,7 +651,7 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
       <Modal
         isOpen={!!agentToDelete}
         onClose={() => setAgentToDelete(null)}
-        className="w-[320px] bg-surface border border-border p-5 rounded-xl shadow-2xl flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200"
+        className="w-[340px] bg-surface border border-[var(--hc-border-card)] p-5 rounded-[16px] shadow-[var(--hc-shadow-modal)] flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200"
       >
         <div className="w-10 h-10 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center mb-3">
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -726,12 +718,12 @@ const HeroTeamCard: React.FC<{
   return (
     <div
       onClick={onClick}
-      className="group relative bg-surface border border-border hover:border-amber-500 rounded-2xl p-5 cursor-pointer transition-all duration-150 flex flex-col gap-3.5 shadow-xs hover:shadow-md will-change-transform"
+      className="group relative hc-card hc-card-hover p-5 cursor-pointer flex flex-col gap-3.5 will-change-transform"
     >
       {/* 头部标题与专家团Badge */}
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-base font-extrabold text-foreground tracking-wide">{teamName}</h3>
-        <span className="text-[10px] font-bold text-white bg-amber-500 px-2 py-0.5 rounded-full">
+        <h3 className="text-[15px] font-semibold text-foreground tracking-tight group-hover:text-[var(--hc-coral)] transition-colors">{teamName}</h3>
+        <span className="text-[10px] font-semibold text-[var(--hc-coral)] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] px-2 py-0.5 rounded-full">
           {i18nService.t('expertsTeamBadge')}
         </span>
       </div>
@@ -793,14 +785,14 @@ const HeroTeamCard: React.FC<{
 
       {/* 技能描述 */}
       <div className="px-0.5 flex-1">
-        <div className="text-[11px] font-bold text-amber-500 tracking-wider mb-1">{i18nService.t('expertsSkillDescriptionTitle')}</div>
+        <div className="text-[11px] font-semibold text-[var(--hc-coral)] tracking-wider mb-1">{i18nService.t('expertsSkillDescriptionTitle')}</div>
         <p className="text-xs text-secondary/90 leading-relaxed line-clamp-2 text-justify">
           {teamDesc}
         </p>
       </div>
 
       {/* 查看作者示例链接 */}
-      <div className="text-xs font-semibold text-amber-500 hover:opacity-80 transition-opacity px-0.5 flex items-center gap-1">
+      <div className="text-xs font-medium text-[var(--hc-coral)] hover:opacity-80 transition-opacity px-0.5 flex items-center gap-1">
         {i18nService.t('expertsViewAuthorResultLink')}
       </div>
 
@@ -812,10 +804,10 @@ const HeroTeamCard: React.FC<{
           onStartWork(team);
         }}
         disabled={hiringId !== null}
-        className="w-full mt-1 py-2.5 rounded-full bg-foreground text-background font-bold text-xs hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center shadow-xs disabled:opacity-50"
+        className="hc-btn hc-btn-dark w-full mt-1 py-2.5 text-xs flex items-center justify-center disabled:opacity-50"
       >
         {hiringId === team.id ? (
-          <div className="animate-spin rounded-full h-4 w-4 border-2 border-background border-t-transparent"></div>
+          <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent"></div>
         ) : (
           i18nService.t('expertsSummonTeamCardButton')
         )}
@@ -841,14 +833,14 @@ const PrototypeExpertCard: React.FC<{
 
   return (
     <div
-      className="group relative flex gap-4 bg-surface border border-border hover:border-amber-500/80 rounded-2xl p-4 transition-all duration-200 items-start shadow-xs hover:shadow-md will-change-transform"
+      className="group relative flex gap-4 hc-card hc-card-hover p-4 items-start will-change-transform"
     >
       {/* 左侧头像：纯净无边框 */}
       <div className="shrink-0 relative">
-        <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden flex items-center justify-center bg-slate-100 dark:bg-zinc-800">
+        <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[12px] overflow-hidden flex items-center justify-center bg-surface-raised">
           <AgentAvatarIcon
             avatar={expert.avatar}
-            className="w-full h-full rounded-2xl object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full rounded-[12px] object-cover group-hover:scale-105 transition-transform duration-300"
           />
         </div>
       </div>
@@ -858,15 +850,15 @@ const PrototypeExpertCard: React.FC<{
         <div>
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
-              <h4 className="text-sm sm:text-base font-bold text-foreground truncate" title={expert.name}>
+              <h4 className="text-sm sm:text-[15px] font-semibold text-foreground truncate" title={expert.name}>
                 {expert.name}
               </h4>
               {!isCustom ? (
-                <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-900 px-1.5 py-0.2 rounded-full shrink-0">
+                <span className="text-[10px] font-medium text-[var(--hc-coral)] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] px-1.5 py-0.5 rounded-full shrink-0">
                   {i18nService.t('expertsOfficialBadge')}
                 </span>
               ) : (
-                <span className="text-[10px] font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-1.5 py-0.2 rounded-full shrink-0">
+                <span className="text-[10px] font-medium text-primary bg-primary/10 border border-primary/25 px-1.5 py-0.5 rounded-full shrink-0">
                   {i18nService.t('expertsCustomBadge')}
                 </span>
               )}
@@ -880,7 +872,7 @@ const PrototypeExpertCard: React.FC<{
                 onStartWork(expert);
               }}
               disabled={hiringId !== null}
-              className="opacity-0 group-hover:opacity-100 transition-opacity px-3 py-1 rounded-full bg-foreground text-background text-xs font-semibold hover:opacity-90 active:scale-95 shrink-0 cursor-pointer disabled:opacity-50"
+              className="hc-btn hc-btn-primary opacity-0 group-hover:opacity-100 transition-opacity px-3 py-1 rounded-[7px] text-xs shrink-0 disabled:opacity-50"
             >
               {hiringId === expert.id ? '...' : (isSummoned ? i18nService.t('expertsChatAction') : i18nService.t('expertsSummonAction'))}
             </button>

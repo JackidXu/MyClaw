@@ -920,33 +920,33 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
   ) => {
     if (lastPage <= 1) return null;
     return (
-      <div className="flex items-center justify-center gap-3.5 pt-4 border-t border-border/70 text-xs select-none">
+      <div className="flex items-center justify-center gap-3.5 pt-4 border-t border-[var(--hc-border-divider)] text-xs select-none">
         <button
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="min-w-[76px] h-7 px-3 rounded-lg border border-border bg-surface hover:bg-surface-raised font-bold text-secondary hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="hc-btn hc-btn-coral-hover min-w-[76px] h-7 px-3 text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {i18nService.t('secondBrainPrevPage')}
         </button>
-        <div className="flex items-center gap-1 font-mono">
-          <span className="text-[#FF6B35] font-extrabold text-[15px]">{page}</span>
-          <span className="text-secondary/60 font-semibold">/</span>
-          <span className="text-secondary font-bold text-xs">{lastPage}</span>
+        <div className="flex items-center gap-1 font-mono tabular-nums">
+          <span className="text-[var(--hc-coral)] font-bold text-[15px]">{page}</span>
+          <span className="text-secondary/60 font-medium">/</span>
+          <span className="text-secondary font-semibold text-xs">{lastPage}</span>
         </div>
         <button
           type="button"
           disabled={page >= lastPage}
           onClick={() => onPageChange(page + 1)}
-          className="min-w-[76px] h-7 px-3 rounded-lg border border-border bg-surface hover:bg-surface-raised font-bold text-secondary hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="hc-btn hc-btn-coral-hover min-w-[76px] h-7 px-3 text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {i18nService.t('secondBrainNextPage')}
         </button>
         <span
-          className="text-secondary text-[11px] ml-1"
+          className="text-secondary text-[11px] ml-1 tabular-nums"
           dangerouslySetInnerHTML={{
             __html: i18nService.t('secondBrainTotalCount', {
-              count: `<b class="text-foreground font-bold">${total}</b>`,
+              count: `<b class="text-foreground font-semibold">${total}</b>`,
               unit: unitName,
             }),
           }}
@@ -956,7 +956,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
   };
 
   return (
-    <div data-skin-management-page="true" className="relative z-10 flex-1 flex flex-col bg-background h-full overflow-hidden">
+    <div data-skin-management-page="true" data-hc-accent="coral" className="relative z-10 flex-1 flex flex-col bg-background h-full overflow-hidden">
       {/* 顶部 Header */}
       <div className="draggable flex h-12 items-center justify-between px-4 border-b border-border shrink-0">
         <div className="flex items-center gap-2">
@@ -1017,36 +1017,39 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="mx-auto w-full max-w-[1120px] px-8 py-6 space-y-5">
+          <div className="mx-auto w-full max-w-[1040px] px-8 py-7 space-y-6 hc-view-enter">
 
-          {/* 1. 我的判断库（统领大卡片 .judge-lib） */}
-          <div className="rounded-2xl border border-border bg-gradient-to-b from-surface to-surface-raised/40 p-5 md:p-6 shadow-[0_4px_16px_rgba(0,0,0,0.04)] space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3.5 border-b border-dashed border-border/90">
+          {/* 1. 我的判断库（统领大卡片 .hero） */}
+          <div className="hc-card p-[22px_24px_20px] space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-[18px] border-b border-[var(--hc-border-divider)]">
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br from-[#9b59b6]/15 via-[#f5a623]/10 to-[#34a853]/15 border border-[#9b59b6]/25 flex items-center justify-center text-2xl shadow-2xs">
-                  🧠
+                <div className="w-[46px] h-[46px] shrink-0 rounded-[12px] bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white flex items-center justify-center hc-mark-halo">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M13 7 9 13h4l-1 4 4-6h-4l1-4Z" />
+                  </svg>
                 </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold text-[#FF6B35] bg-[#FF6B35]/10 border border-[#FF6B35]/20 px-1.5 py-0.2 rounded">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[10px] font-semibold text-[var(--hc-coral)] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] rounded-[4px] px-2 py-[1.5px] tracking-[1px]">
                       老板
                     </span>
-                    <h2 className="text-sm md:text-[15px] font-bold text-foreground">
+                    <h2 className="text-[16px] font-semibold text-foreground tracking-[-0.2px]">
                       {persona?.name ? i18nService.t('secondBrainUserPersonaTitle', { name: persona.name }) : i18nService.t('secondBrainBossPersonaTitle')}
                     </h2>
                     <button
                       type="button"
                       onClick={() => setShowPersonaModal(true)}
-                      className="text-[11.5px] text-secondary hover:text-foreground underline ml-2 font-normal cursor-pointer"
+                      className="text-[11.5px] text-secondary hover:text-[var(--hc-coral)] underline ml-1 font-normal cursor-pointer transition-colors"
                     >
                       {i18nService.t('secondBrainPersonaProfileBtn')}
                     </button>
                   </div>
                   <p
-                    className="text-xs text-secondary"
+                    className="text-[12px] text-secondary leading-snug"
                     dangerouslySetInnerHTML={{
                       __html: i18nService.t('secondBrainPersonaRequiredNotice', {
-                        count: `<b class="text-foreground font-bold">${stats?.adopted_count ?? 0}</b>`,
+                        count: `<b class="text-foreground font-semibold">${stats?.adopted_count ?? 0}</b>`,
                       }),
                     }}
                   />
@@ -1059,7 +1062,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     type="button"
                     disabled={uploading}
                     onClick={handleUploadClick}
-                    className="bg-[#FF6B35] hover:bg-[#e85c27] text-white border-0 rounded-lg px-4 py-2 text-xs font-bold shadow-[0_2px_8px_rgba(255,107,53,0.3)] transition-all whitespace-nowrap disabled:opacity-50 cursor-pointer"
+                    className="hc-btn hc-btn-primary text-[13px] px-[18px] py-[9px] rounded-[9px] font-semibold whitespace-nowrap disabled:opacity-50"
                   >
                     {uploading ? i18nService.t('secondBrainUploadingBtn') : i18nService.t('secondBrainUploadDocBtn')}
                   </button>
@@ -1070,39 +1073,39 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
               </div>
             </div>
 
-            {/* 4 个大字重指标格 (.jl-states) */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+            {/* 4 个大字重指标格 (.hstats) */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {/* 格子 1：持续学习 */}
-              <div className="bg-surface border border-border rounded-xl p-3.5 shadow-2xs transition hover:border-border/80">
+              <div className="hc-card-sm bg-surface border-[var(--hc-border-divider)] p-[14px_16px] transition-colors hover:border-[var(--hc-border-control)]">
                 <div className="text-[11px] text-secondary font-medium mb-1">{i18nService.t('secondBrainStatContinuousLearn')}</div>
-                <div className="text-[22px] font-extrabold text-foreground leading-tight flex items-baseline">
+                <div className="text-[24px] font-semibold text-foreground tracking-[-0.5px] tabular-nums leading-tight flex items-baseline">
                   {statsLoading ? '--' : stats?.learning_days ?? 0}
-                  <span className="text-xs font-semibold text-secondary ml-1">{i18nService.t('secondBrainStatContinuousLearnDays')}</span>
+                  <span className="text-xs font-medium text-secondary ml-1">{i18nService.t('secondBrainStatContinuousLearnDays')}</span>
                 </div>
                 <div
-                  className="text-[10.5px] text-secondary mt-1.5"
+                  className="text-[10.5px] text-secondary mt-1.5 tabular-nums"
                   dangerouslySetInnerHTML={{
                     __html: i18nService.t('secondBrainStatUsageToday', {
-                      count: `<b class="text-[#FF6B35] font-bold">${stats?.usage_count_today ?? 0}</b>`,
+                      count: `<b class="text-[var(--hc-coral)] font-semibold">${stats?.usage_count_today ?? 0}</b>`,
                     }),
                   }}
                 />
               </div>
 
               {/* 格子 2：学习资料 */}
-              <div className="bg-surface border border-border rounded-xl p-3.5 shadow-2xs transition hover:border-border/80">
+              <div className="hc-card-sm bg-surface border-[var(--hc-border-divider)] p-[14px_16px] transition-colors hover:border-[var(--hc-border-control)]">
                 <div className="text-[11px] text-secondary font-medium mb-1">{i18nService.t('secondBrainStatMaterials')}</div>
-                <div className="text-[22px] font-extrabold text-foreground leading-tight flex items-baseline">
+                <div className="text-[24px] font-semibold text-foreground tracking-[-0.5px] tabular-nums leading-tight flex items-baseline">
                   {statsLoading ? '--' : stats?.material_count ?? 0}
                   {i18nService.t('secondBrainStatMaterialsCount') && (
-                    <span className="text-xs font-semibold text-secondary ml-1">{i18nService.t('secondBrainStatMaterialsCount')}</span>
+                    <span className="text-xs font-medium text-secondary ml-1">{i18nService.t('secondBrainStatMaterialsCount')}</span>
                   )}
                 </div>
                 <div
-                  className="text-[10.5px] text-secondary mt-1.5"
+                  className="text-[10.5px] text-secondary mt-1.5 tabular-nums"
                   dangerouslySetInnerHTML={{
                     __html: i18nService.t('secondBrainStatUploads7d', {
-                      count: `<b class="text-foreground font-bold">${stats?.material_count_7d ?? 0}</b>`,
+                      count: `<b class="text-foreground font-semibold">${stats?.material_count_7d ?? 0}</b>`,
                     }),
                   }}
                 />
@@ -1114,18 +1117,18 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   const el = document.getElementById('sec-cognition-privacy');
                   el?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="bg-surface border border-border rounded-xl p-3.5 shadow-2xs transition hover:border-primary/50 cursor-pointer"
+                className="hc-card-sm bg-surface border-[var(--hc-border-divider)] p-[14px_16px] transition-colors hover:border-[var(--hc-border-control)] cursor-pointer"
               >
                 <div className="text-[11px] text-secondary font-medium mb-1">{i18nService.t('secondBrainStatAdoptedCognition')}</div>
-                <div className="text-[22px] font-extrabold text-foreground leading-tight flex items-baseline">
+                <div className="text-[24px] font-semibold text-foreground tracking-[-0.5px] tabular-nums leading-tight flex items-baseline">
                   {statsLoading ? '--' : stats?.adopted_count ?? 0}
-                  <span className="text-xs font-semibold text-secondary ml-1">{i18nService.t('secondBrainStatAdoptedItems')}</span>
+                  <span className="text-xs font-medium text-secondary ml-1">{i18nService.t('secondBrainStatAdoptedItems')}</span>
                 </div>
                 <div
-                  className="text-[10.5px] text-secondary mt-1.5"
+                  className="text-[10.5px] text-secondary mt-1.5 tabular-nums"
                   dangerouslySetInnerHTML={{
                     __html: i18nService.t('secondBrainStatYesterdayNew', {
-                      count: `<b class="text-[#2d8a5f] dark:text-emerald-400 font-bold">${stats?.adopted_count_yesterday ?? 0}</b>`,
+                      count: `<b class="text-[#22C55E] dark:text-emerald-400 font-semibold">${stats?.adopted_count_yesterday ?? 0}</b>`,
                     }),
                   }}
                 />
@@ -1137,14 +1140,14 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   const el = document.getElementById('s-pending');
                   el?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="bg-[#f5a623]/5 border border-[#f5a623]/30 rounded-xl p-3.5 shadow-2xs transition hover:border-[#f5a623]/60 cursor-pointer"
+                className="rounded-[12px] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] p-[14px_16px] transition-colors hover:border-[var(--hc-coral)] cursor-pointer"
               >
-                <div className="text-[11px] text-[#f5a623] font-medium mb-1">{i18nService.t('secondBrainStatPendingReview')}</div>
-                <div className="text-[22px] font-extrabold text-[#f5a623] leading-tight flex items-baseline">
+                <div className="text-[11px] text-[var(--hc-coral-deep)] font-medium mb-1">{i18nService.t('secondBrainStatPendingReview')}</div>
+                <div className="text-[24px] font-semibold text-[var(--hc-coral)] tracking-[-0.5px] tabular-nums leading-tight flex items-baseline">
                   {statsLoading ? '--' : stats?.pending_count ?? 0}
-                  <span className="text-xs font-semibold text-[#f5a623]/80 ml-1">{i18nService.t('secondBrainStatPendingItems')}</span>
+                  <span className="text-xs font-medium text-[var(--hc-coral)]/80 ml-1">{i18nService.t('secondBrainStatPendingItems')}</span>
                 </div>
-                <div className="text-[10.5px] text-[#f5a623] font-bold mt-1.5">
+                <div className="text-[10.5px] text-[var(--hc-coral-deep)] font-semibold mt-1.5">
                   {i18nService.t('secondBrainStatPendingAction')}
                 </div>
               </div>
@@ -1152,12 +1155,12 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           </div>
 
           {/* 2. 今日 AI 自动吸收（单行折叠 + 日历选天 + 点击展开） */}
-          <div className="rounded-2xl border border-border bg-surface shadow-[0_2px_8px_rgba(0,0,0,0.03)] overflow-hidden transition-all">
+          <div className="hc-card overflow-hidden transition-all">
             <div
               onClick={() => setIsUpgradeCollapsed(!isUpgradeCollapsed)}
-              className="flex items-center gap-2.5 px-4 py-3 cursor-pointer select-none hover:bg-surface-raised/60 transition-colors"
+              className="flex items-center gap-2.5 px-5 py-3.5 cursor-pointer select-none hover:bg-[var(--hc-surface-hover)] transition-colors"
             >
-              <div className="w-[26px] h-[26px] rounded-lg bg-[#FF6B35]/10 text-[#FF6B35] flex items-center justify-center shrink-0">
+              <div className="w-[26px] h-[26px] rounded-lg bg-[var(--hc-coral-soft)] text-[var(--hc-coral)] flex items-center justify-center shrink-0">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
                 </svg>
@@ -1167,7 +1170,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                 <b>今日 AI 自动吸收 {todayAdoptedList.length} 条</b> · 已自动沉淀到第二大脑，AI 拿不准的才会出现在下面等你拍板
               </span>
 
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary hover:text-foreground transition-colors ml-auto shrink-0 select-none">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-secondary hover:text-foreground transition-colors ml-auto shrink-0 select-none">
                 <span>{isUpgradeCollapsed ? '展开' : '收起'}</span>
                 <svg
                   className={`w-4 h-4 text-secondary/80 transition-transform duration-200 ${isUpgradeCollapsed ? '' : 'rotate-180'}`}
@@ -1185,7 +1188,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
 
             {/* 展开内容 */}
             {!isUpgradeCollapsed && (
-              <div className="border-t border-border px-4 py-3.5 bg-background/40 space-y-3">
+              <div className="border-t border-[var(--hc-border-divider)] px-5 py-4 bg-background/40 space-y-3">
                 {/* 7天日历栏 */}
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
                   {[0, 1, 2, 3, 4, 5, 6].map((offset) => {
@@ -1207,19 +1210,19 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                           setAbsorbPage(1);
                           loadTodayAdopted(offset);
                         }}
-                        className={`flex-1 min-w-[86px] rounded-lg border py-2 px-2.5 text-center transition-all cursor-pointer ${
+                        className={`flex-1 min-w-[86px] rounded-[10px] border py-2 px-2.5 text-center transition-all cursor-pointer tabular-nums ${
                           isSelected
-                            ? 'bg-[#FF6B35]/8 border-[#f3c8ab] text-[#e85c27] shadow-2xs'
-                            : 'bg-surface border-border text-secondary hover:border-[#c9c9ce] hover:bg-surface-raised'
+                            ? 'bg-[var(--hc-coral-soft)] border-[var(--hc-coral-border)] text-[var(--hc-coral-deep)]'
+                            : 'bg-surface border-[var(--hc-border-divider)] text-secondary hover:border-[var(--hc-border-control)] hover:bg-[var(--hc-surface-hover)]'
                         }`}
                       >
-                        <div className={`text-[10.5px] ${isSelected ? 'text-[#e85c27] font-semibold' : 'text-secondary/70'}`}>
+                        <div className={`text-[10.5px] ${isSelected ? 'text-[var(--hc-coral-deep)] font-semibold' : 'text-secondary/70'}`}>
                           {dayLabel}
                         </div>
-                        <div className={`text-[12px] font-medium mt-0.5 ${isSelected ? 'text-[#e85c27] font-bold' : 'text-foreground'}`}>
+                        <div className={`text-[12px] font-medium mt-0.5 ${isSelected ? 'text-[var(--hc-coral-deep)] font-semibold' : 'text-foreground'}`}>
                           {dateStr}
                         </div>
-                        <div className={`text-[11px] mt-1 ${isSelected ? 'text-[#e85c27] font-semibold' : 'text-secondary/80'}`}>
+                        <div className={`text-[11px] mt-1 ${isSelected ? 'text-[var(--hc-coral)] font-semibold' : 'text-secondary/80'}`}>
                           {count} 条
                         </div>
                       </button>
@@ -1249,13 +1252,13 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                       {currentAbsorbItems.map((item) => (
                         <div
                           key={item.node_id}
-                          className="bg-surface border border-border rounded-xl p-3.5 space-y-2 shadow-2xs"
+                          className="bg-surface border border-[var(--hc-border-divider)] rounded-[12px] p-3.5 space-y-2"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="text-[10.5px] font-semibold text-[#e85c27] bg-[#FF6B35]/10 rounded px-2 py-0.5">
+                            <span className="text-[10.5px] font-semibold text-[var(--hc-coral-deep)] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] rounded px-2 py-0.5">
                               + 新增
                             </span>
-                            <span className="text-[10.5px] text-secondary bg-surface-raised border border-border rounded px-2 py-0.5">
+                            <span className="text-[10.5px] text-secondary bg-surface-raised border border-[var(--hc-border-divider)] rounded px-2 py-0.5">
                               {getLayerLabel(item.layer)}
                             </span>
                             <span className="text-[10.5px] text-secondary/60 ml-auto tabular-nums">
@@ -1271,7 +1274,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                             </div>
                           )}
                           <div className="flex items-center gap-1.5 text-[11px] text-secondary/80 pt-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#2d8a5f] inline-block shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] inline-block shrink-0" />
                             <span>
                               {item.source_type === 1
                                 ? '来自文档 · 已写入第二大脑'
@@ -1286,12 +1289,12 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                       ))}
 
                       {todayAdoptedList.length > ABSORB_PAGE_SIZE && (
-                        <div className="flex items-center justify-between pt-3 border-t border-border/60 text-xs text-secondary">
+                        <div className="flex items-center justify-between pt-3 border-t border-[var(--hc-border-divider)] text-xs text-secondary tabular-nums">
                           <button
                             type="button"
                             disabled={currentAbsorbPage <= 1}
                             onClick={() => setAbsorbPage((p) => Math.max(1, p - 1))}
-                            className="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-raised disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                            className="hc-btn hc-btn-coral-hover px-3 py-1 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             ‹ 上一页
                           </button>
@@ -1302,7 +1305,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                             type="button"
                             disabled={currentAbsorbPage >= absorbTotalPages}
                             onClick={() => setAbsorbPage((p) => Math.min(absorbTotalPages, p + 1))}
-                            className="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-raised disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                            className="hc-btn hc-btn-coral-hover px-3 py-1 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             下一页 ›
                           </button>
@@ -1319,17 +1322,17 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           <div id="s-pending" className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
               <div className="flex items-baseline gap-2.5 flex-wrap">
-                <h2 className="text-base font-bold text-foreground">
+                <h2 className="text-[15.5px] font-semibold text-foreground tracking-[-0.1px]">
                   {i18nService.t('secondBrainPendingTitle')}
                 </h2>
-                <span className="text-xs text-secondary">
+                <span className="text-[12px] text-secondary">
                   {i18nService.t('secondBrainPendingSubtitle')}
                 </span>
               </div>
 
               {/* 右侧：剩 N 条 + 批量按钮 */}
-              <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
-                <span className="text-xs text-[#FF6B35] font-bold">
+              <div className="flex items-center gap-2.5 self-end sm:self-auto shrink-0">
+                <span className="text-[12.5px] font-semibold text-foreground/80 bg-surface-raised px-2.5 py-0.5 rounded-[6px] tabular-nums">
                   剩 {itemsTotal} 条
                 </span>
                 <button
@@ -1340,10 +1343,10 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     }
                     setIsBatchMode(!isBatchMode);
                   }}
-                  className={`text-xs px-3.5 py-1.5 rounded-lg border transition-all cursor-pointer font-medium ${
+                  className={`hc-btn text-xs px-3.5 py-1.5 ${
                     isBatchMode
-                      ? 'bg-[#FF6B35] text-white border-[#FF6B35] shadow-2xs font-semibold'
-                      : 'bg-surface hover:bg-surface-raised border-border text-foreground hover:border-[#c6c6cc]'
+                      ? 'bg-[var(--hc-coral)] text-white border-[var(--hc-coral)] hover:bg-[var(--hc-coral-hover)]'
+                      : 'hc-btn-coral-hover'
                   }`}
                 >
                   {isBatchMode ? '退出批量' : '批量'}
@@ -1351,14 +1354,14 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-4">
+            <div className="hc-card overflow-hidden">
             {/* 批量操作条 (batchbar) */}
             {isBatchMode && (
-              <div className="flex items-center gap-3 bg-[#FF6B35]/8 border border-[#f3c8ab] rounded-xl px-4 py-2.5 flex-wrap transition-all">
-                <span className="text-xs text-[#e85c27]">
-                  已选 <b className="font-bold text-sm text-[#e85c27]">{selectedNodeIds.size}</b> 条
+              <div className="flex items-center gap-3 bg-surface-raised/70 border-b border-[var(--hc-border-divider)] px-5 py-3 flex-wrap transition-all">
+                <span className="text-xs text-foreground font-medium tabular-nums">
+                  已选 <b className="font-semibold text-[var(--hc-coral)]">{selectedNodeIds.size}</b> 条
                 </span>
-                <span className="text-[11px] text-[#c08a66] hidden md:inline">
+                <span className="text-[11px] text-secondary hidden md:inline">
                   批量采纳＝全部写入第二大脑 · 批量驳回＝全部不收
                 </span>
                 <div className="flex-1" />
@@ -1367,7 +1370,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     type="button"
                     disabled={selectedNodeIds.size === 0 || batchActionType !== null}
                     onClick={handleBatchAdopt}
-                    className="bg-[#FF6B35] hover:bg-[#e85c27] text-white font-bold text-xs px-3 py-1.5 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
+                    className="hc-btn hc-btn-coral-hover text-xs px-3 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {batchActionType === 'adopt' ? i18nService.t('secondBrainPendingBatchAdopting') : '批量采纳'}
                   </button>
@@ -1375,14 +1378,14 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     type="button"
                     disabled={selectedNodeIds.size === 0 || batchActionType !== null}
                     onClick={handleBatchReject}
-                    className="border border-[#f3c8ab] bg-white dark:bg-surface hover:bg-surface-raised text-foreground font-medium text-xs px-3 py-1.5 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="hc-btn hc-btn-coral-hover text-xs px-3 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {batchActionType === 'reject' ? i18nService.t('secondBrainPendingBatchRejecting') : '批量驳回'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedNodeIds(new Set())}
-                    className="text-xs text-[#c08a66] hover:text-[#e85c27] px-2 py-1 transition-colors cursor-pointer"
+                    className="text-xs text-secondary hover:text-[var(--hc-coral)] px-2 py-1 transition-colors cursor-pointer"
                   >
                     取消选择
                   </button>
@@ -1392,15 +1395,15 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
 
             {/* 加载中 */}
             {itemsLoading && (
-              <div className="flex items-center justify-center py-10">
+              <div className="flex items-center justify-center py-12">
                 <span className="text-xs text-secondary/60">{i18nService.t('secondBrainTrendsLoading')}</span>
               </div>
             )}
 
             {/* 空状态 */}
             {!itemsLoading && items.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-10 text-center">
-                <div className="h-10 w-10 rounded-full bg-surface-raised border border-border flex items-center justify-center mb-2 text-secondary font-bold">
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div className="h-10 w-10 rounded-full bg-surface-raised border border-[var(--hc-border-divider)] flex items-center justify-center mb-2 text-secondary font-bold">
                   ✓
                 </div>
                 <p className="text-xs font-semibold text-foreground">{i18nService.t('secondBrainPendingEmptyTitle')}</p>
@@ -1410,7 +1413,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
 
             {/* 待审核列表 */}
             {!itemsLoading && items.length > 0 && (
-              <div className="space-y-3.5">
+              <div className="divide-y divide-[var(--hc-border-divider)]">
                 {items.map((item) => {
                   const isConflict = Boolean(item.replaces);
                   const isEditing = editingNodeId === item.node_id;
@@ -1420,11 +1423,9 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   return (
                     <div
                       key={item.node_id}
-                      className={`rounded-2xl border border-border ${
-                        isSelected ? 'bg-[#fffdfb] dark:bg-surface-raised/40' : 'bg-surface'
-                      } ${
-                        isConflict ? 'border-l-[3.5px] border-l-[#f53f3f]' : 'border-l-[3.5px] border-l-[#9b59b6]'
-                      } p-4 md:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-3.5 transition`}
+                      className={`px-5 py-[18px] transition-colors space-y-3 ${
+                        isSelected ? 'bg-[var(--hc-coral-soft)]/50' : 'hover:bg-[var(--hc-surface-hover)]/45'
+                      }`}
                     >
                       {/* 顶部标签与来源 */}
                       <div className="flex items-center justify-between gap-2 text-xs">
@@ -1436,18 +1437,18 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                 checked={isSelected}
                                 disabled={isActioning || batchActionType !== null}
                                 onChange={() => toggleSelectNode(item.node_id)}
-                                className="rounded border-border accent-[#FF6B35] text-[#FF6B35] focus:ring-0 focus:outline-hidden h-3.5 w-3.5 cursor-pointer disabled:opacity-50"
+                                className="rounded border-[var(--hc-border-control)] accent-[var(--hc-coral)] text-[var(--hc-coral)] focus:ring-0 focus:outline-hidden h-3.5 w-3.5 cursor-pointer disabled:opacity-50"
                               />
                             </label>
                           )}
-                          <span className="text-[10.5px] font-extrabold text-[#9b59b6] bg-[#9b59b6]/12 px-2.5 py-0.5 rounded-[7px]">
+                          <span className="text-[12px] font-semibold text-foreground bg-surface-raised border border-[var(--hc-border-divider)] px-2.5 py-0.5 rounded-[6px]">
                             {getLayerLabel(item.layer)}
                           </span>
-                          <span className={`text-[11px] font-bold ${isConflict ? 'text-[#f53f3f]' : 'text-secondary'}`}>
+                          <span className={`text-[11px] font-medium ${isConflict ? 'text-[var(--hc-coral)]' : 'text-secondary'}`}>
                             {isConflict ? i18nService.t('secondBrainPendingConflictBadge') : i18nService.t('secondBrainPendingCandidateBadge')}
                           </span>
                         </div>
-                        <span className="text-[11px] text-secondary ml-auto">
+                        <span className="text-[11px] text-muted ml-auto tabular-nums">
                           {item.source_type === 1 && (item.source_name ? i18nService.t('secondBrainPendingSourceNamed', { source: item.source_name }) : i18nService.t('secondBrainPendingSourceDoc'))}
                           {item.source_type === 2 && (item.source_name ? i18nService.t('secondBrainPendingSourceNamed', { source: item.source_name }) : i18nService.t('secondBrainPendingSourceChat'))}
                           {item.source_type === 3 && (item.source_name ? i18nService.t('secondBrainPendingSourceNamed', { source: item.source_name }) : i18nService.t('secondBrainPendingSourceAudio'))}
@@ -1469,7 +1470,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               value={editingPropText}
                               onChange={(e) => setEditingPropText(e.target.value)}
                               placeholder={i18nService.t('secondBrainPendingEditTitlePlaceholder')}
-                              className="w-full rounded-lg border border-primary bg-surface px-3 py-2 text-xs font-semibold text-foreground outline-none shadow-2xs focus:ring-1 focus:ring-primary"
+                              className="w-full rounded-[9px] border border-[var(--hc-coral)] bg-surface px-3 py-2 text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-[var(--hc-coral)]/15"
                             />
                           </div>
                           <div>
@@ -1481,21 +1482,21 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               value={editingElabText}
                               onChange={(e) => setEditingElabText(e.target.value)}
                               placeholder={i18nService.t('secondBrainPendingEditContentPlaceholder')}
-                              className="w-full rounded-lg border border-primary bg-surface px-3 py-2 text-xs text-foreground outline-none shadow-2xs focus:ring-1 focus:ring-primary resize-none leading-relaxed"
+                              className="w-full rounded-[9px] border border-[var(--hc-coral)] bg-surface px-3 py-2 text-xs text-foreground outline-none focus:ring-2 focus:ring-[var(--hc-coral)]/15 resize-none leading-relaxed"
                             />
                           </div>
                           <div className="flex items-center justify-end gap-2 pt-1">
                             <button
                               type="button"
                               onClick={cancelEditing}
-                              className="rounded-lg border border-border bg-surface-raised px-3 py-1.5 text-xs text-secondary hover:bg-surface transition-colors cursor-pointer"
+                              className="hc-btn hc-btn-coral-hover px-3 py-1.5 text-xs"
                             >
                               {i18nService.t('secondBrainPendingCancelEdit')}
                             </button>
                             <button
                               type="button"
                               onClick={() => saveEditing(item.node_id)}
-                              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-hover transition-colors shadow-2xs cursor-pointer"
+                              className="hc-btn hc-btn-primary px-3 py-1.5 text-xs"
                             >
                               {i18nService.t('secondBrainPendingFinishEdit')}
                             </button>
@@ -1509,68 +1510,68 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               {/* VS 对比框 */}
                               <div className="grid grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_42px_minmax(0,1fr)] items-stretch gap-2 md:gap-3">
                                 {/* 左侧：旧认知 */}
-                                <div className="min-w-0 flex flex-col justify-between bg-[#f5a623]/8 border border-[#f5a623]/30 rounded-xl p-3.5 space-y-2">
+                                <div className="min-w-0 flex flex-col justify-between bg-surface border border-[var(--hc-border-divider)] rounded-[12px] p-3.5 space-y-2">
                                   <div className="space-y-1.5">
-                                    <div className="text-[11px] font-extrabold text-[#f5a623]">{i18nService.t('secondBrainPendingOldCognitionTitle')}</div>
-                                    <div className="text-xs md:text-[13px] font-bold text-foreground leading-snug break-words">
+                                    <div className="text-[11px] font-semibold text-secondary">{i18nService.t('secondBrainPendingOldCognitionTitle')}</div>
+                                    <div className="text-xs md:text-[13.5px] font-semibold text-foreground leading-snug break-words">
                                       "{item.replaces?.proposition || i18nService.t('secondBrainPendingOldCognitionDefault')}"
                                     </div>
                                   </div>
-                                  <div className="text-[10.5px] text-secondary bg-surface px-2.5 py-1 rounded-[5px] border-l-2 border-l-[#f5a623] truncate block shadow-2xs" title={item.replaces?.elaboration || i18nService.t('secondBrainPendingAdoptedTitle')}>
+                                  <div className="text-[10.5px] text-secondary bg-surface-raised px-2.5 py-1 rounded-[5px] border-l-2 border-l-secondary/40 truncate block" title={item.replaces?.elaboration || i18nService.t('secondBrainPendingAdoptedTitle')}>
                                     {item.replaces?.elaboration || i18nService.t('secondBrainPendingAdoptedTitle')}
                                   </div>
                                 </div>
 
                                 {/* 中间：VS 圆圈 */}
                                 <div className="flex items-center justify-center shrink-0">
-                                  <div className="w-8 h-8 md:w-[34px] md:h-[34px] rounded-full bg-[#f5a623] text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                                  <div className="w-8 h-8 md:w-[34px] md:h-[34px] rounded-full bg-[var(--hc-coral)] text-white font-bold text-[11px] flex items-center justify-center shrink-0">
                                     VS
                                   </div>
                                 </div>
 
                                 {/* 右侧：新萃取 */}
-                                <div className="min-w-0 flex flex-col justify-between bg-[#4a8fe7]/8 border border-[#4a8fe7]/30 rounded-xl p-3.5 space-y-2">
+                                <div className="min-w-0 flex flex-col justify-between bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] rounded-[12px] p-3.5 space-y-2">
                                   <div className="space-y-1.5">
-                                    <div className="text-[11px] font-extrabold text-[#4a8fe7]">{i18nService.t('secondBrainPendingNewCognitionTitle')}</div>
-                                    <div className="text-xs md:text-[13px] font-bold text-foreground leading-snug break-words">
+                                    <div className="text-[11px] font-semibold text-[var(--hc-coral-deep)]">{i18nService.t('secondBrainPendingNewCognitionTitle')}</div>
+                                    <div className="text-xs md:text-[13.5px] font-semibold text-foreground leading-snug break-words">
                                       "{editedPropositions[item.node_id] ?? item.proposition}"
                                     </div>
                                   </div>
-                                  <div className="text-[10.5px] text-secondary bg-surface px-2.5 py-1 rounded-[5px] border-l-2 border-l-[#4a8fe7] truncate block shadow-2xs" title={item.source_name || i18nService.t('secondBrainPendingNewCognitionDefault')}>
+                                  <div className="text-[10.5px] text-secondary bg-surface px-2.5 py-1 rounded-[5px] border-l-2 border-l-[var(--hc-coral)] truncate block" title={item.source_name || i18nService.t('secondBrainPendingNewCognitionDefault')}>
                                     {item.source_name || i18nService.t('secondBrainPendingNewCognitionDefault')}
                                   </div>
                                 </div>
                               </div>
 
                               {/* 提示文案 */}
-                              <div className="bg-surface-raised/80 rounded-lg px-3.5 py-2 text-[11.5px] text-secondary leading-relaxed">
+                              <div className="bg-surface-raised/60 rounded-lg px-3 py-2 text-[11.5px] text-secondary leading-relaxed">
                                 {i18nService.t('secondBrainPendingOverrideTip')}
                               </div>
                             </div>
                           ) : (
-                            <div className="rounded-xl border border-border bg-surface-raised/50 p-3.5 space-y-2">
-                              <div className="text-xs md:text-[13.5px] font-bold text-foreground leading-relaxed">
+                            <div className="space-y-1.5">
+                              <div className="text-[14.5px] font-semibold text-foreground leading-[1.68]">
                                 {editedPropositions[item.node_id] ?? item.proposition}
                               </div>
                               {(editedElaborations[item.node_id] ?? item.elaboration) && (
-                                <p className="text-xs text-secondary leading-relaxed">
+                                <p className="text-[12.5px] text-secondary leading-[1.65]">
                                   {editedElaborations[item.node_id] ?? item.elaboration}
                                 </p>
                               )}
                               <div
-                                className="text-[11.5px] text-secondary leading-relaxed border-t border-border/60 pt-2"
+                                className="text-[11.5px] text-muted leading-relaxed pt-1"
                                 dangerouslySetInnerHTML={{ __html: i18nService.t('secondBrainPendingImpactTip') }}
                               />
                             </div>
                           )}
 
-                          {/* 底部按钮组 (.pact) */}
-                          <div className="flex items-center gap-2.5 pt-1">
+                          {/* 底部按钮组 (.pact) - 遵循 V30 统一常驻白底边框、hover 珊瑚橙 */}
+                          <div className="flex items-center gap-2 pt-1">
                             <button
                               type="button"
                               disabled={actioningIds.has(item.node_id)}
                               onClick={() => handleAdopt(item)}
-                              className="bg-[#f5a623] hover:bg-[#df9318] text-white font-bold text-xs px-4 py-1.5 rounded-lg border border-[#f5a623] shadow-2xs transition-colors disabled:opacity-50 cursor-pointer"
+                              className="hc-btn hc-btn-coral-hover text-[11.5px] px-[14px] py-[5px] disabled:opacity-50"
                             >
                               {actioningIds.has(item.node_id) ? i18nService.t('secondBrainPendingProcessing') : i18nService.t('secondBrainPendingAdoptBtn')}
                             </button>
@@ -1578,14 +1579,14 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               type="button"
                               disabled={actioningIds.has(item.node_id)}
                               onClick={() => handleReject(item)}
-                              className="border border-border bg-surface-raised hover:bg-surface text-foreground font-semibold text-xs px-4 py-1.5 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                              className="hc-btn hc-btn-coral-hover text-[11.5px] px-[14px] py-[5px] disabled:opacity-50"
                             >
                               {actioningIds.has(item.node_id) ? i18nService.t('secondBrainPendingProcessing') : i18nService.t('secondBrainPendingRejectBtn')}
                             </button>
                             <button
                               type="button"
                               onClick={() => startEditing(item)}
-                              className="border border-border bg-surface-raised hover:bg-surface text-foreground font-semibold text-xs px-4 py-1.5 rounded-lg transition-colors cursor-pointer"
+                              className="hc-btn hc-btn-coral-hover text-[11.5px] px-[14px] py-[5px]"
                             >
                               {i18nService.t('secondBrainPendingEditBtn')}
                             </button>
@@ -1597,7 +1598,9 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                 })}
 
                 {/* 分页器 */}
-                {renderPager(itemsPage, itemsLastPage, itemsTotal, setItemsPage, i18nService.t('secondBrainPendingTitle'))}
+                <div className="px-5 pb-4">
+                  {renderPager(itemsPage, itemsLastPage, itemsTotal, setItemsPage, i18nService.t('secondBrainPendingTitle'))}
+                </div>
               </div>
             )}
             </div>
@@ -1607,10 +1610,10 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
               <div className="flex items-baseline gap-2.5 flex-wrap">
-                <h2 className="text-base font-bold text-foreground">
+                <h2 className="text-[15.5px] font-semibold text-foreground tracking-[-0.1px]">
                   {userRole === 'owner' ? i18nService.t('secondBrainCallLogTitle') : '调用记录'}
                 </h2>
-                <span className="text-xs text-secondary">
+                <span className="text-[12px] text-secondary">
                   {userRole === 'owner'
                     ? i18nService.t('secondBrainCallLogSubtitle')
                     : i18nService.t('secondBrainCallLogSelfSubtitle')}
@@ -1618,12 +1621,12 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-4">
+            <div className="hc-card p-5 md:p-6 space-y-4">
             {/* 调用与沉淀折线图 */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <div className="text-xs md:text-[13px] font-bold text-foreground">
+                  <div className="text-xs md:text-[13px] font-semibold text-foreground">
                     {i18nService.t('secondBrainTrendsCurveTitle')}
                   </div>
                   <div className="text-[11px] text-secondary mt-0.5">
@@ -1640,7 +1643,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     {i18nService.t('secondBrainTrendsStaffLegend')}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#2d8a5f]" />
+                    <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
                     {i18nService.t('secondBrainTrendsAdoptedLegend')}
                   </span>
                 </div>
@@ -1719,7 +1722,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                           <path
                             d={pathGenerated}
                             fill="none"
-                            stroke="#2d8a5f"
+                            stroke="#22C55E"
                             strokeWidth="1.8"
                             strokeDasharray="4 3"
                             strokeLinecap="round"
@@ -1791,7 +1794,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               cx={pointsGenerated[pointsGenerated.length - 1].x}
                               cy={pointsGenerated[pointsGenerated.length - 1].y}
                               r="2.8"
-                              fill="#2d8a5f"
+                              fill="#22C55E"
                               stroke="#ffffff"
                               strokeWidth="1"
                             />
@@ -1821,7 +1824,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               cx={pointsGenerated[hoveredWeekIndex].x}
                               cy={pointsGenerated[hoveredWeekIndex].y}
                               r="3"
-                              fill="#2d8a5f"
+                              fill="#22C55E"
                               stroke="#ffffff"
                               strokeWidth="1"
                             />
@@ -1881,7 +1884,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                   <span>员工: <b>{staffCnt}</b></span>
                                 </span>
                                 <span className="flex items-center gap-1">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#2d8a5f] inline-block" />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] inline-block" />
                                   <span>沉淀: <b>{genCnt}</b></span>
                                 </span>
                               </div>
@@ -1949,18 +1952,18 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           <div id="s-materials" className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
               <div className="flex items-baseline gap-2.5 flex-wrap">
-                <h2 className="text-base font-bold text-foreground">
+                <h2 className="text-[15.5px] font-semibold text-foreground tracking-[-0.1px]">
                   {i18nService.t('secondBrainMaterialsTitle')}
                 </h2>
-                <span className="text-xs text-secondary">
+                <span className="text-[12px] text-secondary">
                   导入业务文档、对话与录音，沉淀为你专属的第二大脑
                 </span>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-4">
+            <div className="hc-card p-5 md:p-6 space-y-4">
               {/* Tab 栏 + 上传按钮 (.mtabs) */}
-              <div className="flex items-center justify-between border-b border-border">
+              <div className="flex items-center justify-between border-b border-[var(--hc-border-divider)]">
                 <div className="flex items-end gap-1 -mb-[1px]">
                   {MATERIAL_TABS.map((tab) => {
                     const tabLabel = tab === '文档' ? i18nService.t('secondBrainTabDocument') : tab === '对话' ? i18nService.t('secondBrainTabChat') : i18nService.t('secondBrainTabAudio');
@@ -1969,10 +1972,10 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                         key={tab}
                         type="button"
                         onClick={() => handleTabChange(tab)}
-                        className={`text-xs md:text-sm px-4 py-2 rounded-t-lg transition-colors cursor-pointer border-b-2 ${
+                        className={`text-xs md:text-[13px] px-4 py-2 rounded-t-[8px] transition-colors cursor-pointer border-b-2 ${
                           materialTab === tab
-                            ? 'bg-[#FF6B35]/10 text-[#FF6B35] border-b-[#FF6B35] font-bold'
-                            : 'text-secondary hover:text-foreground border-b-transparent font-semibold'
+                            ? 'bg-[var(--hc-coral-soft)] text-[var(--hc-coral)] border-b-[var(--hc-coral)] font-semibold'
+                            : 'text-secondary hover:text-foreground border-b-transparent font-medium'
                         }`}
                       >
                         {tabLabel}
@@ -1989,14 +1992,14 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowAutoUploadModal(true)}
-                        className="text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface-raised/60 hover:bg-surface-raised text-secondary hover:text-foreground transition-colors flex items-center gap-1.5 cursor-pointer font-medium"
+                        className="hc-btn hc-btn-coral-hover text-xs px-2.5 py-1.5 flex items-center gap-1.5"
                       >
                         <span className={autoUploadSyncing ? 'animate-spin' : ''}>
                           {autoUploadSyncing ? '🔄' : '📁'}
                         </span>
                         <span>{i18nService.t('secondBrainAutoSyncBtn')}</span>
                         <svg
-                          className="w-3.5 h-3.5 text-secondary/60 group-hover:text-foreground transition-transform duration-150 group-hover:rotate-180"
+                          className="w-3.5 h-3.5 text-secondary/60 group-hover:text-current transition-transform duration-150 group-hover:rotate-180"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
@@ -2010,11 +2013,11 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
 
                       {/* 鼠标悬浮下拉菜单 */}
                       <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full pt-1 z-30">
-                        <div className="min-w-[124px] bg-surface border border-border rounded-xl shadow-modal p-1 space-y-0.5 text-xs backdrop-blur-md">
+                        <div className="min-w-[128px] bg-surface border border-[var(--hc-border-card)] rounded-[12px] shadow-[var(--hc-shadow-modal)] p-1 space-y-0.5 text-xs backdrop-blur-md">
                           <button
                             type="button"
                             onClick={() => setShowAutoUploadModal(true)}
-                            className="w-full px-2.5 py-1.5 text-left rounded-lg hover:bg-surface-raised text-foreground transition-colors flex items-center gap-2 cursor-pointer"
+                            className="w-full px-2.5 py-1.5 text-left rounded-lg hover:bg-[var(--hc-surface-hover)] text-foreground transition-colors flex items-center gap-2 cursor-pointer"
                           >
                             <span>⚙️</span>
                             <span>{i18nService.t('secondBrainAutoSyncSetting')}</span>
@@ -2027,7 +2030,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                             className={`w-full px-2.5 py-1.5 text-left rounded-lg transition-colors flex items-center gap-2 ${
                               !autoUploadWatchDir || autoUploadSyncing
                                 ? 'opacity-40 cursor-not-allowed text-secondary'
-                                : 'hover:bg-surface-raised text-foreground cursor-pointer'
+                                : 'hover:bg-[var(--hc-surface-hover)] text-foreground cursor-pointer'
                             }`}
                           >
                             <span className={autoUploadSyncing ? 'animate-spin' : ''}>🔄</span>
@@ -2043,7 +2046,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                         type="button"
                         disabled={uploading}
                         onClick={handleUploadClick}
-                        className="bg-[#4a8fe7] hover:bg-[#3b7ed4] text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow-2xs transition-colors flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                        className="hc-btn hc-btn-coral-hover text-xs px-3 py-1.5 flex items-center gap-1 disabled:opacity-50"
                       >
                         <span>{uploading ? i18nService.t('secondBrainUploadingBtn') : i18nService.t('secondBrainUploadDocBtn')}</span>
                       </button>
@@ -2093,31 +2096,31 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
 
                     {/* 资料列表 (.mlist & .mitem) */}
                     {!docsLoading && currentDocs.length > 0 && (
-                      <div className="space-y-2.5">
+                      <div className="space-y-2">
                         {currentDocs.map((doc) => (
                           <div
                             key={`${doc.type}-${doc.id}`}
-                            className="group flex items-center gap-3.5 p-3 rounded-xl border border-border/80 bg-background/40 hover:bg-surface hover:border-primary/40 transition-all shadow-2xs"
+                            className="group flex items-center gap-3.5 p-3 rounded-[12px] border border-[var(--hc-border-divider)] bg-surface hover:bg-[var(--hc-surface-hover)] hover:border-[var(--hc-border-control)] transition-colors"
                           >
                             {/* 图标 .mic */}
-                            <div className="w-8 h-8 rounded-lg bg-surface-raised border border-border flex items-center justify-center text-sm shrink-0">
+                            <div className="w-8 h-8 rounded-lg bg-surface-raised border border-[var(--hc-border-divider)] flex items-center justify-center text-sm shrink-0">
                               {doc.type === 'document' ? '📄' : (doc.type as any) === 'audio' ? '🎧' : '💬'}
                             </div>
 
                             {/* 主信息 .mbody */}
                             <div className="flex-1 min-w-0">
                               <div className="text-xs md:text-[13px] font-semibold text-foreground truncate">{doc.name}</div>
-                              <div className="text-[11px] text-secondary mt-0.5 flex items-center gap-1.5">
+                              <div className="text-[11px] text-secondary mt-0.5 flex items-center gap-1.5 tabular-nums">
                                 <span>{formatDate(doc.create_time)}</span>
                                 <span>·</span>
                                 {doc.extract_status === DOCUMENT_STATUS.Pending && (
-                                  <span className="text-[#f5a623] font-semibold">{i18nService.t('secondBrainQueued')}</span>
+                                  <span className="text-[var(--hc-coral)] font-semibold">{i18nService.t('secondBrainQueued')}</span>
                                 )}
                                 {doc.extract_status === DOCUMENT_STATUS.Processing && (
-                                  <span className="text-[#4a8fe7] font-semibold">{i18nService.t('secondBrainExtracting')}</span>
+                                  <span className="text-primary font-semibold">{i18nService.t('secondBrainExtracting')}</span>
                                 )}
                                 {doc.extract_status === DOCUMENT_STATUS.Done && (
-                                  <span className="text-[#2d8a5f] dark:text-emerald-400 font-semibold">
+                                  <span className="text-[#22C55E] dark:text-emerald-400 font-semibold">
                                     {i18nService.t('secondBrainExtractedCount', { count: doc.extract_count })}
                                   </span>
                                 )}
@@ -2143,7 +2146,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                       doc.extract_status === DOCUMENT_STATUS.Processing
                                     }
                                     onClick={() => handleReExtract(doc.id, (doc.type as any) === 'audio')}
-                                    className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-foreground hover:bg-surface-raised transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                    className="hc-btn hc-btn-coral-hover px-2.5 py-1 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
                                   >
                                     {reExtractingId === doc.id || doc.extract_status === DOCUMENT_STATUS.Processing
                                       ? i18nService.t('secondBrainExtracting')
@@ -2167,8 +2170,8 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                       e.stopPropagation();
                                       setMoreMenuDocId(moreMenuDocId === doc.id ? null : doc.id);
                                     }}
-                                    className={`h-7 w-7 inline-flex items-center justify-center rounded-lg border border-border text-xs text-secondary hover:bg-surface-raised hover:text-foreground transition-colors cursor-pointer ${
-                                      moreMenuDocId === doc.id ? 'bg-surface-raised text-foreground' : ''
+                                    className={`h-7 w-7 inline-flex items-center justify-center rounded-[8px] border border-[var(--hc-border-control)] text-xs text-secondary hover:bg-[var(--hc-surface-hover)] hover:text-foreground transition-colors cursor-pointer ${
+                                      moreMenuDocId === doc.id ? 'bg-[var(--hc-surface-hover)] text-foreground' : 'bg-surface'
                                     }`}
                                     title={i18nService.t('secondBrainMoreOps')}
                                   >
@@ -2177,7 +2180,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                   {moreMenuDocId === doc.id && (
                                     <div
                                       onClick={(e) => e.stopPropagation()}
-                                      className="absolute right-0 top-full mt-1 z-30 min-w-[88px] rounded-xl border border-border bg-surface p-1 shadow-lg animate-in fade-in"
+                                      className="absolute right-0 top-full mt-1 z-30 min-w-[88px] rounded-[12px] border border-[var(--hc-border-card)] bg-surface p-1 shadow-[var(--hc-shadow-modal)] animate-in fade-in"
                                     >
                                       <button
                                         type="button"
@@ -2186,7 +2189,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                           setMoreMenuDocId(null);
                                           handleDownload(doc.id);
                                         }}
-                                        className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-foreground hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+                                        className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-foreground hover:bg-[var(--hc-surface-hover)] transition-colors disabled:opacity-50 cursor-pointer"
                                       >
                                         {downloadingId === doc.id ? i18nService.t('secondBrainDownloading') : i18nService.t('secondBrainDownloadBtn')}
                                       </button>
@@ -2207,7 +2210,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setDeletingDoc(doc)}
-                                  className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-secondary hover:bg-surface-raised hover:text-destructive transition-colors cursor-pointer"
+                                  className="hc-btn hc-btn-coral-hover px-2.5 py-1 text-xs"
                                 >
                                   {i18nService.t('secondBrainDeleteConfirmBtn')}
                                 </button>
@@ -2236,15 +2239,15 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
       {/* 删除确认弹窗 */}
       {deletingDoc && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
           onClick={() => !deleting && setDeletingDoc(null)}
         >
           <div
-            className="w-full max-w-sm rounded-xl border border-border bg-surface p-5 shadow-xl space-y-4"
+            className="w-full max-w-sm rounded-[16px] border border-[var(--hc-border-card)] bg-surface p-5 shadow-[var(--hc-shadow-modal)] space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-1.5">
-              <h3 className="text-sm font-bold text-foreground">
+              <h3 className="text-sm font-semibold text-foreground">
                 {i18nService.t('secondBrainDeleteConfirmTitle')}
               </h3>
               <p className="text-xs text-secondary">
@@ -2259,7 +2262,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeletingDoc(null)}
-                className="rounded-lg border border-border px-3.5 py-1.5 text-xs font-semibold text-secondary hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+                className="hc-btn hc-btn-coral-hover px-3.5 py-1.5 text-xs disabled:opacity-50"
               >
                 {i18nService.t('cancel')}
               </button>
@@ -2267,7 +2270,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                 type="button"
                 disabled={deleting}
                 onClick={handleConfirmDelete}
-                className="rounded-lg bg-destructive px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-destructive/90 transition-colors disabled:opacity-50 cursor-pointer shadow-2xs"
+                className="rounded-[9px] bg-destructive px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-destructive/90 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {deleting ? i18nService.t('secondBrainDeleteDeletingBtn') : i18nService.t('secondBrainDeleteConfirmBtn')}
               </button>
@@ -2280,7 +2283,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
       {/* 人设信息编辑弹窗（限制在页面容器内部，不阻塞左侧侧边栏导航） */}
       {showPersonaModal && (
         <div
-          className="absolute inset-0 z-40 flex items-center justify-center bg-black/50 p-4"
+          className="absolute inset-0 z-40 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
           onClick={() => {
             if (!savingPersona && hasValidPersona) {
               setShowPersonaModal(false);
@@ -2288,11 +2291,11 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           }}
         >
           <div
-            className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-xl space-y-4"
+            className="w-full max-w-md rounded-[16px] border border-[var(--hc-border-card)] bg-surface p-6 shadow-[var(--hc-shadow-modal)] space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h3 className="text-sm font-bold text-foreground">
+            <div className="flex items-center justify-between border-b border-[var(--hc-border-divider)] pb-3">
+              <h3 className="text-sm font-semibold text-foreground">
                 {hasValidPersona ? i18nService.t('secondBrainPersonaProfileBtn').replace(/[^\u4e00-\u9fa5A-Za-z]/g, '') : i18nService.t('secondBrainPersonaModalTitle')}
               </h3>
               {hasValidPersona && (
@@ -2307,7 +2310,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
             </div>
 
             {!hasValidPersona && (
-              <p className="text-xs text-secondary leading-relaxed bg-surface-raised/60 p-2.5 rounded-lg border border-border/80">
+              <p className="text-xs text-secondary leading-relaxed bg-surface-raised/60 p-2.5 rounded-lg border border-[var(--hc-border-divider)]">
                 {i18nService.t('secondBrainPersonaModalSubtitle')}
               </p>
             )}
@@ -2322,7 +2325,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   value={personaForm.name}
                   onChange={(e) => setPersonaForm({ ...personaForm, name: e.target.value })}
                   placeholder={i18nService.t('secondBrainPersonaNamePlaceholder')}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground outline-none focus:border-primary"
+                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-2 text-foreground outline-none focus:border-[var(--hc-coral)]"
                 />
               </div>
 
@@ -2335,7 +2338,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   value={personaForm.business}
                   onChange={(e) => setPersonaForm({ ...personaForm, business: e.target.value })}
                   placeholder={i18nService.t('secondBrainPersonaBusinessPlaceholder')}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground outline-none focus:border-primary"
+                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-2 text-foreground outline-none focus:border-[var(--hc-coral)]"
                 />
               </div>
 
@@ -2346,7 +2349,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   value={personaForm.industry}
                   onChange={(e) => setPersonaForm({ ...personaForm, industry: e.target.value })}
                   placeholder={i18nService.t('secondBrainPersonaIndustryPlaceholder')}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-foreground outline-none focus:border-primary"
+                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-1.5 text-foreground outline-none focus:border-[var(--hc-coral)]"
                 />
               </div>
 
@@ -2357,18 +2360,18 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   value={personaForm.positioning}
                   onChange={(e) => setPersonaForm({ ...personaForm, positioning: e.target.value })}
                   placeholder={i18nService.t('secondBrainPersonaStylePlaceholder')}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-foreground outline-none focus:border-primary resize-none"
+                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-1.5 text-foreground outline-none focus:border-[var(--hc-coral)] resize-none"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--hc-border-divider)]">
               {hasValidPersona && (
                 <button
                   type="button"
                   disabled={savingPersona}
                   onClick={() => setShowPersonaModal(false)}
-                  className="rounded-lg border border-border px-4 py-1.5 text-xs font-medium text-secondary hover:bg-surface-raised transition-colors"
+                  className="hc-btn hc-btn-coral-hover px-4 py-1.5 text-xs"
                 >
                   {i18nService.t('cancel')}
                 </button>
@@ -2377,7 +2380,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                 type="button"
                 disabled={savingPersona || !personaForm.name.trim() || !personaForm.business.trim()}
                 onClick={handleSavePersona}
-                className="rounded-lg bg-primary px-4 py-1.5 text-xs font-medium text-white hover:bg-primary-hover transition-colors disabled:opacity-50"
+                className="hc-btn hc-btn-primary px-4 py-1.5 text-xs disabled:opacity-50"
               >
                 {savingPersona ? i18nService.t('secondBrainUploadingBtn') : i18nService.t('confirm')}
               </button>

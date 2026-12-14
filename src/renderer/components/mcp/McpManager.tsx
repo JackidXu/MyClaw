@@ -1532,7 +1532,7 @@ const McpManager: React.FC = () => {
               aria-label={i18nService.t('searchMcpServers')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 w-full pl-9 pr-8 text-sm rounded-xl bg-surface text-foreground placeholder-secondary border border-border focus:outline-none focus:ring-2 focus:ring-primary"
+              className="h-9 w-full pl-9 pr-8 text-sm rounded-[9px] bg-surface-raised/60 text-foreground placeholder-secondary border border-[var(--hc-border-control)] focus:bg-surface focus:outline-none focus:border-[var(--hc-accent)] transition-colors"
             />
             {searchQuery && (
               <button
@@ -1560,7 +1560,7 @@ const McpManager: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenCreateForm}
-            className="h-9 px-3.5 text-sm font-medium whitespace-nowrap rounded-xl transition-colors bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface flex shrink-0 items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-50"
+            className="hc-btn hc-btn-dark h-9 px-3.5 text-sm whitespace-nowrap flex shrink-0 items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <PlusIcon className="h-5 w-5" aria-hidden="true" />
             <span>{i18nService.t('mcpAddServer')}</span>
@@ -1617,10 +1617,8 @@ const McpManager: React.FC = () => {
                   });
                   setActiveCategory(cat.id);
                 }}
-                className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50 ${
-                  activeCategory === cat.id
-                    ? 'bg-surface-raised font-semibold text-foreground'
-                    : 'text-secondary hover:bg-surface-raised hover:text-foreground'
+                className={`hc-chip h-8 shrink-0 whitespace-nowrap ${
+                  activeCategory === cat.id ? 'is-active' : ''
                 }`}
               >
                 {(i18nService.getLanguage() === 'zh' ? cat.name_zh : cat.name_en) || i18nService.t(cat.key)}
