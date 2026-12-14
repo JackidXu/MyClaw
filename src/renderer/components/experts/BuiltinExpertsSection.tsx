@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 
 import { i18nService } from '../../services/i18n';
 import Modal from '../common/Modal';
+import PushPinIcon from '../icons/PushPinIcon';
 import {
   ENGINE_CONFIGS,
   ExpertEngineType,
@@ -14,6 +15,8 @@ interface BuiltinExpertsSectionProps {
   presets: PresetAgent[];
   searchQuery: string;
   hiringId: string | null;
+  pinnedIds?: Set<string>;
+  onTogglePin?: (expert: PresetAgent) => void;
   onStartWork: (expert: PresetAgent, initialPrompt?: string) => void;
   onEdit: (expert: PresetAgent) => void;
 }
@@ -70,6 +73,8 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
   presets,
   searchQuery,
   hiringId,
+  pinnedIds,
+  onTogglePin,
   onStartWork,
   onEdit,
 }) => {
@@ -77,6 +82,16 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
   const [activeScene, setActiveScene] = useState<string>('全部');
   const [selectedExpert, setSelectedExpert] = useState<PresetAgent | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [optimisticPins, setOptimisticPins] = useState<Record<string, boolean>>({});
+
+  const effectivePinnedIds = useMemo(() => {
+    const next = new Set(pinnedIds ?? []);
+    for (const [id, pinned] of Object.entries(optimisticPins)) {
+      if (pinned) next.add(id);
+      else next.delete(id);
+    }
+    return next;
+  }, [pinnedIds, optimisticPins]);
 
   // 切换引擎时重置场景为“全部”
   const handleSwitchEngine = (engine: ExpertEngineType) => {
@@ -99,9 +114,9 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
   // 场景列表严格根据当前引擎的场景阶段展示
   const availableScenes = currentEngineConfig.defaultScenes;
 
-  // 过滤专家列表
+  // 过滤专家列表（置顶优先）
   const filteredList = useMemo(() => {
-    return currentEngineExperts.filter((item) => {
+    const list = currentEngineExperts.filter((item) => {
       // 1. 场景过滤：只有选择了具体阶段时才进行过滤；“全部”不过滤
       if (activeScene !== '全部') {
         if (item.scene !== activeScene) return false;
@@ -116,7 +131,14 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
 
       return true;
     });
-  }, [currentEngineExperts, activeScene, searchQuery]);
+
+    if (effectivePinnedIds.size === 0) return list;
+    return [...list].sort((a, b) => {
+      const aPinned = effectivePinnedIds.has(a.id) ? 1 : 0;
+      const bPinned = effectivePinnedIds.has(b.id) ? 1 : 0;
+      return bPinned - aPinned;
+    });
+  }, [currentEngineExperts, activeScene, searchQuery, effectivePinnedIds]);
 
   return (
     <div className="space-y-6">
@@ -246,6 +268,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
             const expertName = (isEn && expert.nameEn) ? expert.nameEn : expert.name;
             const expertDesc = (isEn && expert.descriptionEn) ? expert.descriptionEn : expert.description;
             const expertScene = expert.scene ? getSceneLabel(expert.scene) : '';
+            const isPinned = effectivePinnedIds.has(expert.id);
 
             return (
               <div
@@ -299,29 +322,59 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                     <div className="mt-auto" />
                   )}
 
-                  {/* 底部动作栏：右侧并列【编辑】（空心次要按钮）与【使用】（珊瑚橙主按钮） */}
-                  <div className="flex items-center justify-end gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onEdit(expert);
-                      }}
-                      className="hc-btn hc-btn-ghost px-2.5 py-1 rounded-[7px] text-[11.5px] shrink-0"
-                    >
-                      {i18nService.t('edit')}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={hiringId !== null}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onStartWork(expert);
-                      }}
-                      className="hc-btn hc-btn-primary px-3 py-1 rounded-[7px] text-[11.5px] shrink-0 disabled:opacity-50 flex items-center justify-center"
-                    >
-                      {hiringId === expert.id ? '...' : i18nService.t('builtinUseExpert')}
-                    </button>
+                  {/* 底部动作栏：左侧轻量置顶图标 + 右侧【编辑】与【使用】 */}
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    {onTogglePin ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const nextPinned = !isPinned;
+                          setOptimisticPins((prev) => ({ ...prev, [expert.id]: nextPinned }));
+                          Promise.resolve(onTogglePin(expert)).finally(() => {
+                            setOptimisticPins((prev) => {
+                              const copy = { ...prev };
+                              delete copy[expert.id];
+                              return copy;
+                            });
+                          });
+                        }}
+                        title={isPinned ? '取消置顶' : '置顶'}
+                        aria-label={isPinned ? '取消置顶' : '置顶'}
+                        className={`inline-flex h-6 w-6 items-center justify-center rounded-md transition-all cursor-pointer shrink-0 ${
+                          isPinned
+                            ? 'text-[#FF6B35] hover:bg-[#FF6B35]/10'
+                            : 'text-secondary/60 hover:text-foreground hover:bg-surface-raised opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+                        }`}
+                      >
+                        <PushPinIcon slashed={false} className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    <div className="flex items-center gap-2 ml-auto">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEdit(expert);
+                        }}
+                        className="hc-btn hc-btn-ghost px-2.5 py-1 rounded-[7px] text-[11.5px] shrink-0"
+                      >
+                        {i18nService.t('edit')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={hiringId !== null}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onStartWork(expert);
+                        }}
+                        className="hc-btn hc-btn-primary px-3 py-1 rounded-[7px] text-[11.5px] shrink-0 disabled:opacity-50 flex items-center justify-center"
+                      >
+                        {hiringId === expert.id ? '...' : i18nService.t('builtinUseExpert')}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

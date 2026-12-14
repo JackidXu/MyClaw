@@ -429,6 +429,25 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
                 presets={presets}
                 searchQuery={searchQuery}
                 hiringId={hiringId}
+                pinnedIds={new Set(
+                  installedAgents
+                    .filter((a) => a.pinned)
+                    .map((a) => a.presetId || a.id),
+                )}
+                onTogglePin={async (expert) => {
+                  let installed = installedAgents.find(
+                    (a) => a.presetId === expert.id || a.id === expert.id,
+                  );
+                  if (!installed) {
+                    installed = await window.electron.agents.addPreset(expert.id);
+                    if (installed) {
+                      await agentService.updateAgent(installed.id, { pinned: true });
+                    }
+                  } else {
+                    await agentService.updateAgent(installed.id, { pinned: !installed.pinned });
+                  }
+                  await agentService.loadAgents();
+                }}
                 onStartWork={handleStartWork}
                 onEdit={async (expert) => {
                   let installed = installedAgents.find(
