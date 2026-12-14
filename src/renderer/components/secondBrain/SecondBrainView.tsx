@@ -1144,9 +1144,9 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           {/* 1.5 今日待确认行动横幅 (.tdy) */}
           {(() => {
             const pendingCount = stats?.pending_count ?? itemsTotal ?? 0;
-            const todayDone = todayAdoptedList.length + reviewedCount;
+            const todayDone = reviewedCount;
             const totalToday = todayDone + pendingCount;
-            const pct = totalToday > 0 ? Math.round((todayDone / totalToday) * 100) : 100;
+            const pct = totalToday > 0 ? Math.round((todayDone / totalToday) * 100) : 0;
             const radius = 27;
             const circumference = 2 * Math.PI * radius;
             const strokeDashoffset = circumference * (1 - pct / 100);
