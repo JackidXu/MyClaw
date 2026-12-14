@@ -355,6 +355,40 @@ async function main() {
     return false;
   }, info.compId);
 
+  // 开场前置验收：时间线已就绪，但尚未预载视频或输出任何帧。
+  // 配置问题先修 composition，不用错误成片再抽帧返工。
+  if (info.compId === 'talking-head-motion-cut-v6') {
+    await page.evaluate((cid) => {
+      const stage=document.getElementById('stage');
+      const intro=document.querySelector('.card-host[data-card-id="intro"]');
+      const portrait=document.getElementById('portrait-wrap');
+      const pip=document.getElementById('video-wrap');
+      const tl=window.__timelines && window.__timelines[cid];
+      const fail=(message)=>{throw new Error('V6 开场前置验收失败：'+message);};
+      if(!intro || !portrait || !pip || !tl) fail('缺少 intro、双人物层或有效时间线');
+      const duration=Number(stage.dataset.introDuration);
+      if(!(duration>=3 && duration<=4)) fail('introDuration 必须为 3–4 秒');
+      if(Number(intro.dataset.start)!==0 || Math.abs(Number(intro.dataset.duration)-duration)>.001) fail('intro 必须从第 0 秒开始并持续 introDuration');
+      if(stage.dataset.openingValidated!=='true' || stage.dataset.openingMode!=='portrait') fail('必须调用 v6Opening，并使用大人物窗开场');
+      document.querySelectorAll('.card-host[data-card-id]').forEach((card)=>{
+        const id=card.dataset.cardId;
+        if(id==='intro' || id==='header' || id==='portrait-label' || /^r\d+$/.test(id)) return;
+        if(Number(card.dataset.start)<duration) fail('信息场景 '+id+' 在开场结束前出现');
+      });
+      const visible=(element)=>{
+        const style=getComputedStyle(element);
+        return style.visibility!=='hidden' && style.display!=='none' && Number(style.opacity)>.01;
+      };
+      for(const time of [0,duration*.5,Math.max(0,duration-1/30)]) {
+        tl.seek(time,false);
+        if(stage.dataset.presenterMode!=='portrait' || !visible(portrait) || visible(pip)) fail(time.toFixed(3)+' 秒不是完整的大人物窗开场');
+        if(!visible(intro)) fail(time.toFixed(3)+' 秒缺少独立 intro 开场');
+      }
+      tl.seek(0,false);
+    }, info.compId);
+    console.log('[render.js] V6 开场前置验收通过，开始逐帧渲染。');
+  }
+
   const totalFrames = Math.ceil(info.duration * fps);
   const inputVideoPath = path.resolve(publicDir, 'input-video.mp4');
   const hasInputVideo = fs.existsSync(inputVideoPath);
@@ -365,22 +399,25 @@ async function main() {
   if (useFullDomRender) {
     console.log(`[render.js] 检测到画中画 (PiP) 动画，自动启用【全 DOM 视频图层同步渲染】以确保 100% 效果完全还原...`);
     await page.evaluate(async () => {
-      // 恢复背景视频显示并预热
       const videoWrapper = document.getElementById('video-wrap') || document.querySelector('.video-wrapper');
       if (videoWrapper) videoWrapper.style.display = '';
-      const bgVideo = document.getElementById('bg-video');
-      if (bgVideo) {
-        bgVideo.style.display = '';
-        bgVideo.muted = true;
-        bgVideo.preload = 'auto';
-        if (bgVideo.readyState < 3) {
+      const presenterVideos = Array.from(document.querySelectorAll('video.presenter-source'));
+      for (const video of presenterVideos) {
+        video.style.display = '';
+        video.muted = true;
+        video.preload = 'auto';
+        if (video.readyState < 2) {
           await new Promise((res) => {
-            bgVideo.addEventListener('loadeddata', res, { once: true });
-            bgVideo.load();
+            const done = () => res();
+            video.addEventListener('loadeddata', done, { once: true });
+            video.addEventListener('error', done, { once: true });
+            setTimeout(done, 3000);
+            video.load();
           });
         }
-        try { await bgVideo.play(); bgVideo.pause(); } catch (_) {}
       }
+      const bgVideo = document.getElementById('bg-video');
+      try { if (bgVideo) { await bgVideo.play(); bgVideo.pause(); } } catch (_) {}
     });
   } else {
     console.log(`[render.js] 启用【极速图层分离架构】(适配模式: ${info.fitMode})，提取纯透明动效图层...`);
@@ -434,8 +471,8 @@ async function main() {
 
       // 背景原片：仅全 DOM 模式需要逐帧 seek 同步
       if (isFullDom) {
-        const v = document.getElementById('bg-video');
-        if (v) {
+        const presenterVideos = Array.from(document.querySelectorAll('video.presenter-source'));
+        for (const v of presenterVideos) {
           if (Math.abs((v.currentTime || 0) - time) > 0.03) {
             v.currentTime = time;
             await new Promise((res) => {
@@ -445,9 +482,9 @@ async function main() {
               setTimeout(finish, 250);
             });
           }
-          await new Promise((r) => requestAnimationFrame(() => r(null)));
-          await new Promise((r) => requestAnimationFrame(() => r(null)));
         }
+        await new Promise((r) => requestAnimationFrame(() => r(null)));
+        await new Promise((r) => requestAnimationFrame(() => r(null)));
       }
 
       // 素材视频（类型 B 面板内嵌 clip）：逐帧精准 seek 到「场景相对时间」并等待解码完成，

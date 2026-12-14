@@ -96,6 +96,8 @@ export const BUNDLED_SKILL_DISPLAY_NAMES: Record<string, LocalizedText> = {
   'sales-strategist': { zh: '销售幕后军师', en: 'Sales Strategist' },
   'real-footage-presenter-cut': { zh: '真实素材口播剪辑', en: 'Real Footage Presenter Cut' },
   'viral-image-replicator': { zh: '爆款图复刻', en: 'Viral Image Replicator' },
+  'long-video-clipping': { zh: '长视频切片', en: 'Long Video Clipping' },
+  'slice-video-motion-cut': { zh: '切片视频动效剪辑', en: 'Slice Video Motion Cut' },
 };
 
 /**

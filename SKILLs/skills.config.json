@@ -333,6 +333,14 @@
     "viral-image-replicator": {
       "order": 10250,
       "enabled": true
+    },
+    "long-video-clipping": {
+      "order": 10260,
+      "enabled": true
+    },
+    "slice-video-motion-cut": {
+      "order": 10270,
+      "enabled": true
     }
   }
 }

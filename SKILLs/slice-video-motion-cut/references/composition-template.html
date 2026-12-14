@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<!--
+  切片视频动效剪辑默认合成模板。
+  使用：整文件复制为 .composition/index.html，再替换文案、最终成片时间码、FACE、画幅与 A 区风格变量。
+  输入：.composition/input-video.mp4；GSAP：vendor/gsap.min.js；字体：fonts/*.woff2。
+  默认骨架：钩子卡 / 已确认身份的人物介绍 / 顶部 overlay / 局部信息面板 / 关键词组 / 逐句字幕。
+  字幕 rail 必须保持为 DOM 最后的可视元素。
+-->
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @font-face{font-family:"Inter";src:url("fonts/Inter-400-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Inter";src:url("fonts/Inter-700-latin.woff2") format("woff2");font-weight:700 900;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Caveat";src:url("fonts/Caveat-400-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Caveat";src:url("fonts/Caveat-700-latin.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;}
+    @font-face{font-family:"Virgil";src:url("fonts/Virgil.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+
+    :root{
+      /* A 区：每片从 references/styles/ 选择一组 8 行风格变量替换 */
+      --c-primary:#ffd400; --c-primary-soft:#ffe066; --c-primary-deep:#f5a623;
+      --c-accent:#ffd400; --c-text:#fff; --c-text-dim:#aeb6c2;
+      --c-bg-deep:#05070c; --c-bg-card:rgba(10,14,20,.9);
+      /* B 区：派生变量保持不动 */
+      --c-glass:color-mix(in srgb,var(--c-bg-card) 68%,transparent);
+      --c-line:color-mix(in srgb,var(--c-text) 14%,transparent);
+      --c-bg-full-end:color-mix(in srgb,var(--c-bg-deep) 72%,#000);
+      --c-subtitle-text:var(--c-text); --c-subtitle-kw:var(--c-primary);
+      --c-subtitle-bg:color-mix(in srgb,var(--c-bg-card) 92%,transparent);
+      --sans:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei","Inter",ui-sans-serif,system-ui,sans-serif;
+      --mono:"SF Mono","JetBrains Mono","Inter",ui-monospace,Menlo,Consolas,monospace;
+      --hand:"Caveat",cursive; --sketch:"Virgil",sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+    #stage{position:relative;width:100%;height:100%;overflow:hidden}
+    .video-wrapper{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+    .video-wrapper video{width:100%;height:100%;object-fit:cover}
+    .card-host{position:absolute;pointer-events:none;overflow:hidden}
+    .card-host .card{position:relative;width:100%;height:100%;overflow:hidden}
+    .card-host[data-track-index="10"]{z-index:50}
+
+    /* ① 开场钩子卡 */
+    .card[data-card-id="hook"] .root{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:36px 48px;background:var(--c-glass);border:1px solid var(--c-line);border-radius:28px;backdrop-filter:blur(10px);box-shadow:0 30px 80px -24px rgba(0,0,0,.65),inset 0 1px 0 color-mix(in srgb,var(--c-text) 8%,transparent)}
+    .hk-setup{font:600 34px/1.3 var(--sans);color:color-mix(in srgb,var(--c-text) 60%,transparent);text-align:center;letter-spacing:1px}
+    .hk-setup b{color:color-mix(in srgb,var(--c-text) 82%,transparent)}
+    .hk-punch{font:800 74px/1.25 var(--sans);color:var(--c-text);text-align:center}
+    .hk-punch .acc{color:var(--c-accent)}
+
+    /* ② 已确认身份的人物介绍卡 */
+    .card[data-card-id="intro"] .root{position:relative;width:100%;height:100%;display:flex;align-items:center;padding:0 26px 0 34px;background:var(--c-glass);border:1px solid var(--c-line);border-radius:20px;backdrop-filter:blur(8px);box-shadow:0 18px 50px -18px rgba(0,0,0,.6)}
+    .it-bar{position:absolute;left:0;top:16px;bottom:16px;width:10px;border-radius:0 6px 6px 0;background:var(--c-primary);transform-origin:top;transform:scaleY(0)}
+    .it-name{font:800 44px/1.15 var(--sans);color:var(--c-text)}
+    .it-role{font:600 25px/1.2 var(--sans);color:var(--c-accent);margin-top:6px;letter-spacing:.5px}
+    .it-title{font:600 21px/1.2 var(--sans);color:color-mix(in srgb,var(--c-text) 72%,transparent);margin-top:5px}
+
+    /* ③ 顶部透明 overlay：两端透明、中段半压的软纱，顶部不硬起、中段可见 */
+    .ov-root{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:18px;padding:34px 80px 0;background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--c-bg-deep) 55%,transparent) 30%,color-mix(in srgb,var(--c-bg-deep) 60%,transparent) 65%,transparent 100%)}
+    .ov-kick{font:700 26px/1 var(--mono);color:color-mix(in srgb,var(--c-text) 75%,transparent);letter-spacing:4px}
+    .ov-kick .dot{color:var(--c-accent);margin:0 10px}
+    .ov-title{font:800 72px/1.2 var(--sans);color:var(--c-text);text-align:center}
+    .ov-title .acc,.ov-sub .acc{color:var(--c-accent)}
+    .ov-sub{font:600 40px/1.3 var(--sans);color:color-mix(in srgb,var(--c-text) 85%,transparent);text-align:center}
+    .ov-line{width:130px;height:4px;border-radius:2px;background:var(--c-primary);transform-origin:center;transform:scaleX(0)}
+    .ov-progress{position:absolute;left:80px;right:80px;bottom:26px;height:3px;background:color-mix(in srgb,var(--c-text) 18%,transparent);border-radius:2px;overflow:hidden}
+    .ov-progress i{display:block;height:100%;width:100%;background:var(--c-primary);transform-origin:left;transform:scaleX(0)}
+
+    /* ④ 局部信息面板与素材窗 */
+    .panel-root{position:relative;width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;gap:16px;padding:22px 28px;color:var(--c-text);background:var(--c-glass);border:1px solid var(--c-line);border-radius:28px;backdrop-filter:blur(10px);box-shadow:0 26px 70px -24px rgba(0,0,0,.65)}
+    .panel-kick{font:700 23px/1 var(--mono);color:color-mix(in srgb,var(--c-text) 72%,transparent);letter-spacing:3px;text-align:center}
+    .panel-kick .dot{color:var(--c-accent);margin:0 8px}
+    .panel-stack{display:flex;flex-direction:column;gap:10px;min-height:0}
+    .panel-card{display:flex;align-items:center;gap:18px;padding:13px 18px;border-radius:16px;background:color-mix(in srgb,var(--c-text) 6%,transparent);border:1px solid color-mix(in srgb,var(--c-text) 12%,transparent)}
+    .panel-num{font:800 32px/1 var(--mono);color:var(--c-primary)}
+    .panel-title{font:800 32px/1.15 var(--sans);color:var(--c-text);white-space:nowrap}
+    .panel-chips{display:flex;gap:9px;flex-wrap:wrap}
+    .panel-chip{font:600 20px/1 var(--sans);color:color-mix(in srgb,var(--c-text) 78%,transparent);padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--c-text) 7%,transparent)}
+    .panel-sum{font:700 27px/1.25 var(--sans);text-align:center;color:var(--c-text);margin-top:auto}
+    .panel-sum .acc{color:var(--c-accent)}
+    .mat-wrap{position:relative;flex:1;min-height:0;width:100%;border-radius:18px;overflow:hidden;background:rgba(0,0,0,.5);border:1px solid color-mix(in srgb,var(--c-text) 14%,transparent)}
+    .mat-wrap video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+    .mat-chip{position:absolute;display:flex;align-items:center;padding:9px 14px;border-radius:10px;background:rgba(0,0,0,.58);color:#fff;font:600 20px/1 var(--mono);z-index:2}
+    .mat-chip.tl{left:14px;top:14px;color:var(--c-primary-soft)}
+    .mat-take{font:800 30px/1.25 var(--sans);text-align:center;color:var(--c-text)}
+    .mat-take .acc{color:var(--c-accent)}
+    .mat-infos{display:flex;justify-content:center;gap:12px}
+    .mat-info{font:600 19px/1 var(--sans);color:color-mix(in srgb,var(--c-text) 78%,transparent);padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--c-text) 7%,transparent)}
+
+    /* ⑤ 关键词悬浮组 */
+    .kw-root{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 60px}
+    .kw-main{font:800 64px/1.25 var(--sans);color:var(--c-text);text-align:center}
+    .kw-main .dot{color:var(--c-accent);margin:0 18px;font-weight:900}
+    .kw-sub{font:700 42px/1.2 var(--sans);color:var(--c-accent);text-align:center;padding-bottom:8px;border-bottom:5px solid var(--c-accent)}
+
+    /* ⑥ 逐句字幕：风格底色 + 风格正文/关键词色 + 单行静态高亮 */
+    #subtitle-track{overflow:visible}
+    .rail-root{position:relative;width:100%;height:100%;padding:0 4%}
+    .subtitle{position:absolute;inset:18px 0;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;font:700 48px/1.4 var(--sans);color:var(--c-subtitle-text);letter-spacing:.02em;padding:0 4%;background:var(--c-subtitle-bg);border:1px solid var(--c-line);border-radius:22px;backdrop-filter:blur(8px);box-shadow:0 10px 30px -18px rgba(0,0,0,.45);opacity:0;visibility:hidden}
+    .subtitle.long{font-size:44px}.subtitle.xlong{font-size:40px}
+    .subtitle .kw{color:var(--c-subtitle-kw);font-weight:800}
+
+    /* ===== 风格视觉语言覆盖（data-style 驱动） ===== */
+    /* 选定风格后在 #stage 上设 data-style="<name>"，模板自动套用该风格的字形/高亮/装饰写法。
+       色值仍由 :root 8 变量提供，这里只改视觉语言。未列出的风格继承基础样式。 */
+
+    /* editorial — 斜体大标题 + 渐变荧光笔 */
+    #stage[data-style="editorial"] .ov-title,
+    #stage[data-style="editorial"] .hk-punch{font-style:italic;letter-spacing:-.01em}
+    #stage[data-style="editorial"] .ov-title .acc,
+    #stage[data-style="editorial"] .hk-punch .acc{background:linear-gradient(transparent 68%,color-mix(in srgb,var(--c-primary) 26%,transparent) 68%);padding:0 6px;color:var(--c-text)}
+    #stage[data-style="editorial"] .ov-kick{font-style:italic}
+
+    /* academic — 蓝色下划线高亮 + 左竖线眉题 */
+    #stage[data-style="academic"] .ov-title .acc,
+    #stage[data-style="academic"] .hk-punch .acc{border-bottom:4px solid var(--c-primary);padding-bottom:2px}
+    #stage[data-style="academic"] .ov-kick{border-left:5px solid var(--c-primary);padding-left:14px}
+
+    /* audit — 双下划线 + 大写眉题 */
+    #stage[data-style="audit"] .ov-title .acc,
+    #stage[data-style="audit"] .hk-punch .acc{border-bottom:3px double var(--c-primary);font-weight:900}
+    #stage[data-style="audit"] .ov-kick{text-transform:uppercase;letter-spacing:.18em}
+
+    /* geom — 超粗大写 + 撞色块高亮 + 反色块眉题 */
+    #stage[data-style="geom"] .ov-title,
+    #stage[data-style="geom"] .hk-punch{font-weight:900;text-transform:uppercase;letter-spacing:-.03em}
+    #stage[data-style="geom"] .ov-title .acc,
+    #stage[data-style="geom"] .hk-punch .acc{background:var(--c-primary);color:var(--c-bg-deep);padding:0 10px}
+    #stage[data-style="geom"] .ov-kick{background:var(--c-text);color:var(--c-bg-deep);padding:8px 18px;letter-spacing:.2em}
+
+    /* minimal — 超紧字距 + 纯色高亮不加装饰 */
+    #stage[data-style="minimal"] .ov-title,
+    #stage[data-style="minimal"] .hk-punch{letter-spacing:-.035em}
+    #stage[data-style="minimal"] .ov-title .acc,
+    #stage[data-style="minimal"] .hk-punch .acc{color:var(--c-primary)}
+    #stage[data-style="minimal"] .ov-kick{letter-spacing:.32em;color:var(--c-text-dim)}
+
+    /* spotlight — 彩色辉光高亮（glow 非灰雾） */
+    #stage[data-style="spotlight"] .ov-title .acc,
+    #stage[data-style="spotlight"] .hk-punch .acc{color:var(--c-primary);text-shadow:0 0 28px color-mix(in srgb,var(--c-primary) 55%,transparent)}
+    #stage[data-style="spotlight"] .ov-line{box-shadow:0 0 16px color-mix(in srgb,var(--c-primary) 60%,transparent)}
+
+    /* swiss — 严整字距 + 信号色 + 双线眉题 */
+    #stage[data-style="swiss"] .ov-title,
+    #stage[data-style="swiss"] .hk-punch{font-weight:700;letter-spacing:-.025em}
+    #stage[data-style="swiss"] .ov-title .acc,
+    #stage[data-style="swiss"] .hk-punch .acc{color:var(--c-accent)}
+    #stage[data-style="swiss"] .ov-kick{letter-spacing:.22em;border-bottom:2px solid var(--c-accent);padding-bottom:6px}
+
+    /* terminal — 等宽 + 终端底色高亮 + 光标眉题 */
+    #stage[data-style="terminal"] .ov-title,
+    #stage[data-style="terminal"] .hk-punch{font-family:var(--mono);font-weight:700}
+    #stage[data-style="terminal"] .ov-title .acc,
+    #stage[data-style="terminal"] .hk-punch .acc{background:color-mix(in srgb,var(--c-primary) 22%,transparent);color:var(--c-primary);padding:0 8px;border-radius:3px}
+    #stage[data-style="terminal"] .ov-kick::after{content:"▌";color:var(--c-primary);margin-left:6px;animation:blink 1s steps(1) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    /* whiteboard — 手写眉题 + 倾斜马克笔高亮 */
+    #stage[data-style="whiteboard"] .ov-title .acc,
+    #stage[data-style="whiteboard"] .hk-punch .acc{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--c-primary) 38%,transparent) 58%);padding:0 8px;transform:skewX(-3deg);display:inline-block}
+    #stage[data-style="whiteboard"] .ov-kick{font-family:var(--hand);transform:rotate(-2deg);letter-spacing:0}
+    #stage[data-style="whiteboard"] .panel-kick{font-family:var(--hand);transform:rotate(-1deg)}
+
+    /* xhs — chip 胶囊高亮 + 圆角 chip 眉题 */
+    #stage[data-style="xhs"] .ov-title .acc,
+    #stage[data-style="xhs"] .hk-punch .acc{background:color-mix(in srgb,var(--c-accent) 14%,transparent);color:var(--c-accent);padding:2px 12px;border-radius:14px}
+    #stage[data-style="xhs"] .ov-kick{background:color-mix(in srgb,var(--c-accent) 15%,transparent);border-radius:20px;padding:6px 18px;letter-spacing:1px}
+  </style>
+</head>
+<body>
+  <div id="stage" data-composition-id="slice-video-motion-cut" data-start="0" data-duration="46.84" data-fps="30" data-width="1080" data-height="1920" data-fit-mode="cover" data-style="">
+    <div class="video-wrapper" id="video-wrap">
+      <video id="bg-video" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="46.84" data-track-index="1"></video>
+    </div>
+
+    <!-- ① 钩子卡：文字换成当前切片的反差提炼 -->
+    <div class="card-host clip" data-card-id="hook" data-start="0" data-duration="4.6" data-track-index="6" style="left:90px;top:280px;width:900px;height:360px;visibility:hidden;opacity:0;">
+      <div class="card" data-card-id="hook"><div class="root">
+        <div class="hk-setup" id="hk-setup"><b>情境</b> · 用另一角度陈述</div>
+        <div class="hk-punch" id="hk-punch">点亮本片的<span class="acc">反差重点</span></div>
+      </div></div>
+    </div>
+
+    <!-- ② 仅填写用户确认的人物信息；信息不全时先询问，不用主题或内容标签替代 -->
+    <div class="card-host clip" data-card-id="intro" data-start="4.9" data-duration="4.1" data-track-index="6" style="left:70px;top:1170px;width:560px;height:180px;visibility:hidden;opacity:0;">
+      <div class="card" data-card-id="intro"><div class="root">
+        <div class="it-bar" id="it-bar"></div><div><div class="it-name" id="it-name">姓名</div><div class="it-role" id="it-role">公司 · 职位</div><div class="it-title" id="it-title">已确认头衔 / 专业身份</div></div>
+      </div></div>
+    </div>
+
+    <!-- ③ 顶部 overlay 示例 -->
+    <div class="card-host clip overlay-auto" data-card-id="o1" data-start="9.8" data-duration="6.6" data-track-index="5" style="left:0;top:40px;width:1080px;height:400px;visibility:hidden;opacity:0;">
+      <div class="card" data-card-id="o1"><div class="ov-root">
+        <div class="ov-kick" id="o1-kick">第一步<span class="dot">·</span>STEP 01</div>
+        <div class="ov-title" id="o1-title">提炼本段核心观点</div>
+        <div class="ov-sub" id="o1-sub">只保留一个<span class="acc">辅助重点</span></div>
+        <div class="ov-line" id="o1-line"></div><div class="ov-progress"><i id="o1-prog"></i></div>
+      </div></div>
+    </div>
+
+    <!-- ⑤ 关键词悬浮组示例 -->
+    <div class="card-host clip kw-auto" data-card-id="kw1" data-start="20.2" data-duration="4.8" data-track-index="5" style="left:80px;top:120px;width:920px;height:240px;visibility:hidden;opacity:0;">
+      <div class="card" data-card-id="kw1"><div class="kw-root">
+        <div class="kw-main" id="kw1-main">关键词<span class="dot">·</span>关键词<span class="dot">·</span>关键词</div>
+        <div class="kw-sub" id="kw1-sub">短结论</div>
+      </div></div>
+    </div>
+
+    <!-- ④ 局部信息面板示例：按实际语义改成流程、对比、UI 或清单 -->
+    <div class="card-host clip panel-auto" data-card-id="p1" data-start="28.5" data-duration="6" data-track-index="5" style="left:80px;top:80px;width:920px;height:360px;visibility:hidden;opacity:0;">
+      <div class="card" data-card-id="p1"><div class="panel-root">
+        <div class="panel-kick" id="p1-kick">本段结构<span class="dot">·</span>FRAMEWORK</div>
+        <div class="panel-stack">
+          <div class="panel-card" id="p1-k1"><span class="panel-num">01</span><span class="panel-title">要点一</span><div class="panel-chips" id="p1-ch1"><span class="panel-chip">短标签</span><span class="panel-chip">短标签</span></div></div>
+          <div class="panel-card" id="p1-k2"><span class="panel-num">02</span><span class="panel-title">要点二</span><div class="panel-chips" id="p1-ch2"><span class="panel-chip">短标签</span><span class="panel-chip">短标签</span></div></div>
+          <div class="panel-card" id="p1-k3"><span class="panel-num">03</span><span class="panel-title">要点三</span><div class="panel-chips" id="p1-ch3"><span class="panel-chip">短标签</span><span class="panel-chip">短标签</span></div></div>
+        </div>
+        <div class="panel-sum" id="p1-sum">用一句话收拢<span class="acc">结构关系</span></div>
+      </div></div>
+    </div>
+
+    <!-- 局部素材窗示例；没有合适素材时移除本卡及对应动画 -->
+    <div class="card-host clip panel-auto" data-card-id="p2" data-start="38" data-duration="6" data-track-index="5" style="left:80px;top:80px;width:920px;height:360px;visibility:hidden;opacity:0;">
+      <div class="card" data-card-id="p2"><div class="panel-root">
+        <div class="panel-kick" id="p2-kick">实际场景<span class="dot">·</span>MATERIAL</div>
+        <div class="mat-wrap" id="p2-mat"><video class="material-clip" id="p2-video" data-scene-start="38" src="vid/material.mp4" muted loop playsinline preload="auto"></video><div class="mat-chip tl" id="p2-tag">真实素材标签</div></div>
+        <div class="mat-take" id="p2-take">一句提炼<span class="acc">对应讲述</span></div>
+        <div class="mat-infos" id="p2-infos"><span class="mat-info">来源</span><span class="mat-info">场景</span><span class="mat-info">规格</span></div>
+      </div></div>
+    </div>
+
+    <!-- ⑥ 字幕 rail：按 transcript 复制 .subtitle；保持在全部可视元素之后 -->
+    <div class="card-host clip" id="subtitle-track" data-card-id="subtitles" data-start="0" data-duration="46.84" data-track-index="10" style="left:8%;top:1400px;width:84%;height:180px;visibility:hidden;opacity:0;">
+      <div class="card" data-card-id="subtitles"><div class="rail-root">
+        <div class="subtitle" id="r1">第一句<span class="kw">完整原话</span></div>
+        <div class="subtitle" id="r2">第二句原话里有<span class="kw">一个重点</span></div>
+        <div class="subtitle long" id="r3">继续按最终成片逐句补齐<span class="kw">字幕</span></div>
+      </div></div>
+    </div>
+
+    <script src="vendor/gsap.min.js"></script>
+    <script>
+      (function(){
+        const stageEl=document.getElementById('stage');
+        const D=parseFloat(stageEl.dataset.duration)||46.84;
+        const tl=window.gsap.timeline({paused:true});
+        const Q=id=>'.card[data-card-id="'+id+'"] ';
+        const H=id=>'.card-host[data-card-id="'+id+'"]';
+
+        /* 每片按前/中/后三帧实测替换 */
+        const FACE={top:.26,bottom:.62};
+        (function deriveLayout(){
+          const Hh=parseFloat(stageEl.dataset.height)||1920;
+          const topSafe=.02*Hh, faceTop=FACE.top*Hh-.04*Hh;
+          const railTop=Math.min(Math.max(FACE.bottom*Hh+.05*Hh,.72*Hh),.78*Hh);
+          const topAvail=Math.max(0,faceTop-topSafe);
+          const lowTop=FACE.bottom*Hh+.03*Hh;
+          const lowAvail=Math.max(0,railTop-.02*Hh-lowTop);
+          const hk=document.querySelector(H('hook'));
+          if(hk){const hh=Math.max(Math.min(parseFloat(hk.style.height)||360,topAvail),Math.min(150,topAvail));hk.style.height=hh+'px';hk.style.top=Math.max(topSafe,faceTop-hh)+'px';}
+          const intro=document.querySelector(H('intro'));
+          if(intro){const ih=Math.max(120,Math.min(180,lowAvail));intro.style.top=lowTop+'px';intro.style.height=ih+'px';}
+          document.querySelectorAll('.overlay-auto').forEach(el=>{el.style.top=topSafe+'px';el.style.height=Math.max(180,topAvail)+'px';});
+          document.querySelectorAll('.kw-auto').forEach(el=>{el.style.top=topSafe+'px';el.style.height=Math.max(160,Math.min(240,topAvail))+'px';});
+          document.querySelectorAll('.panel-auto').forEach(el=>{
+            const useTop=topAvail>=260||topAvail>=lowAvail;
+            const avail=useTop?topAvail:lowAvail;
+            const ph=Math.max(150,Math.min(360,avail));
+            el.style.top=(useTop?Math.max(topSafe,faceTop-ph):lowTop)+'px';el.style.height=ph+'px';
+          });
+          const rail=document.getElementById('subtitle-track');rail.style.top=railTop+'px';
+        })();
+
+        const SH=0,DH=4.6,SI=4.9,DI=4.1;
+        const SO1=9.8,DO1=6.6,SKW1=20.2,DKW1=4.8;
+        const SP1=28.5,DP1=6,SP2=38,DP2=6;
+        tl.to('#video-wrap',{scale:1,duration:D,ease:'none'},0);
+
+        /* 钩子卡 */
+        tl.set(H('hook'),{visibility:'visible'},0);
+        tl.fromTo(H('hook'),{opacity:0,scale:.94,y:26},{opacity:1,scale:1,y:0,duration:.45,ease:'back.out(1.6)'},.1);
+        tl.fromTo(Q('hook')+'#hk-setup',{opacity:0,y:12},{opacity:1,y:0,duration:.35,ease:'power2.out'},.24);
+        tl.fromTo(Q('hook')+'#hk-punch',{opacity:0,y:18,scale:.96},{opacity:1,y:0,scale:1,duration:.45,ease:'power3.out'},.38);
+        tl.to(H('hook'),{opacity:0,y:-34,duration:.3,ease:'power2.in'},SH+DH-.3);
+        tl.set(H('hook'),{visibility:'hidden'},SH+DH);
+
+        /* 已确认身份的人物介绍 */
+        tl.set(H('intro'),{visibility:'visible'},SI);
+        tl.fromTo(H('intro'),{opacity:0,x:-22},{opacity:1,x:0,duration:.3,ease:'power2.out'},SI);
+        tl.to(Q('intro')+'#it-bar',{scaleY:1,duration:.3,ease:'back.out(2)'},SI+.06);
+        tl.fromTo(Q('intro')+'#it-name',{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:'power2.out'},SI+.16);
+        tl.fromTo(Q('intro')+'#it-role',{opacity:0,x:-10},{opacity:1,x:0,duration:.3,ease:'power2.out'},SI+.26);
+        tl.fromTo(Q('intro')+'#it-title',{opacity:0,x:-8},{opacity:1,x:0,duration:.3,ease:'power2.out'},SI+.34);
+        tl.to(H('intro'),{opacity:0,x:-16,duration:.25,ease:'power2.in'},SI+DI-.25);
+        tl.set(H('intro'),{visibility:'hidden'},SI+DI);
+
+        /* overlay */
+        tl.set(H('o1'),{visibility:'visible'},SO1);
+        tl.fromTo(H('o1'),{opacity:0},{opacity:1,duration:.3,ease:'power2.out'},SO1);
+        tl.fromTo(Q('o1')+'#o1-kick',{opacity:0,y:12},{opacity:1,y:0,duration:.35,ease:'power2.out'},SO1+.1);
+        tl.fromTo(Q('o1')+'#o1-title',{opacity:0,y:16},{opacity:1,y:0,duration:.45,ease:'power3.out'},SO1+.24);
+        tl.fromTo(Q('o1')+'#o1-sub',{opacity:0,y:12},{opacity:1,y:0,duration:.4,ease:'power2.out'},SO1+.4);
+        tl.to(Q('o1')+'#o1-line',{scaleX:1,duration:.4,ease:'power2.out'},SO1+.55);
+        tl.fromTo(Q('o1')+'#o1-prog',{scaleX:0},{scaleX:1,duration:DO1-.9,ease:'none'},SO1+.5);
+        tl.to(Q('o1')+'#o1-line',{scaleX:.86,duration:1.6,yoyo:true,repeat:-1,ease:'sine.inOut'},SO1+1.2);
+        tl.to(H('o1'),{opacity:0,y:-14,duration:.25,ease:'power2.in'},SO1+DO1-.25);
+        tl.set(H('o1'),{visibility:'hidden'},SO1+DO1);
+
+        /* 关键词组 */
+        tl.set(H('kw1'),{visibility:'visible'},SKW1);
+        tl.fromTo(H('kw1'),{opacity:0,y:-18},{opacity:1,y:0,duration:.4,ease:'power2.out'},SKW1);
+        tl.fromTo(Q('kw1')+'#kw1-main',{opacity:0,y:14},{opacity:1,y:0,duration:.4,ease:'power3.out'},SKW1+.12);
+        tl.fromTo(Q('kw1')+'#kw1-sub',{opacity:0,y:10},{opacity:1,y:0,duration:.35,ease:'power2.out'},SKW1+.34);
+        tl.to(H('kw1'),{y:-8,duration:1.8,yoyo:true,repeat:-1,ease:'sine.inOut'},SKW1+.8);
+        tl.to(H('kw1'),{opacity:0,y:-14,duration:.25,ease:'power2.in'},SKW1+DKW1-.25);
+        tl.set(H('kw1'),{visibility:'hidden'},SKW1+DKW1);
+
+        /* 局部信息面板 */
+        tl.set(H('p1'),{visibility:'visible'},SP1);
+        tl.fromTo(H('p1'),{opacity:0,scale:.96,y:18},{opacity:1,scale:1,y:0,duration:.45,ease:'power3.out'},SP1);
+        tl.fromTo(Q('p1')+'#p1-kick',{opacity:0,y:10},{opacity:1,y:0,duration:.3,ease:'power2.out'},SP1+.18);
+        [['k1','ch1',.45],['k2','ch2',1.35],['k3','ch3',2.25]].forEach(g=>{
+          tl.fromTo(Q('p1')+'#p1-'+g[0],{opacity:0,x:-18},{opacity:1,x:0,duration:.4,ease:'power3.out'},SP1+g[2]);
+          tl.fromTo(Q('p1')+'#p1-'+g[1]+' .panel-chip',{opacity:0,y:8},{opacity:1,y:0,duration:.25,stagger:.08,ease:'back.out(1.5)'},SP1+g[2]+.18);
+        });
+        tl.fromTo(Q('p1')+'#p1-sum',{opacity:0,y:10},{opacity:1,y:0,duration:.4,ease:'power2.out'},SP1+3.3);
+        tl.to(H('p1'),{opacity:0,y:-12,duration:.25,ease:'power2.in'},SP1+DP1-.25);
+        tl.set(H('p1'),{visibility:'hidden'},SP1+DP1);
+
+        /* 局部素材窗 */
+        tl.set(H('p2'),{visibility:'visible'},SP2);
+        tl.fromTo(H('p2'),{opacity:0,scale:.96,y:18},{opacity:1,scale:1,y:0,duration:.45,ease:'power3.out'},SP2);
+        tl.fromTo(Q('p2')+'#p2-kick',{opacity:0,y:10},{opacity:1,y:0,duration:.3,ease:'power2.out'},SP2+.18);
+        tl.fromTo(Q('p2')+'#p2-mat',{opacity:0,scale:.97},{opacity:1,scale:1,duration:.45,ease:'power2.out'},SP2+.3);
+        tl.fromTo(Q('p2')+'#p2-tag',{opacity:0,y:8},{opacity:1,y:0,duration:.3,ease:'back.out(1.6)'},SP2+.65);
+        tl.fromTo(Q('p2')+'#p2-take',{opacity:0,y:10},{opacity:1,y:0,duration:.35,ease:'power2.out'},SP2+1.5);
+        tl.fromTo(Q('p2')+'#p2-infos .mat-info',{opacity:0,y:8},{opacity:1,y:0,duration:.25,stagger:.1,ease:'power2.out'},SP2+2.1);
+        tl.to(H('p2'),{opacity:0,y:-12,duration:.25,ease:'power2.in'},SP2+DP2-.25);
+        tl.set(H('p2'),{visibility:'hidden'},SP2+DP2);
+
+        /* 逐句字幕：句级 start/end 来自最终成片；整句常驻，关键词保持静态 */
+        const RAILS=[
+          {id:'r1',start:0,end:2.4},
+          {id:'r2',start:2.6,end:5.2},
+          {id:'r3',start:5.4,end:7.1}
+        ];
+        tl.set(H('subtitles'),{visibility:'visible',opacity:1},0);
+        RAILS.forEach(page=>{
+          const sel=Q('subtitles')+'#'+page.id;
+          const s=Math.min(page.start+.25,Math.max(page.start,page.end-.3));
+          const fade=Math.min(.3,Math.max(.12,(page.end-s)*.25));
+          const out=Math.max(s+fade,page.end-.25);
+          tl.set(sel,{visibility:'visible'},s);
+          tl.fromTo(sel,{opacity:0,y:10},{opacity:1,y:0,duration:fade,ease:'power1.out'},s);
+          tl.to(sel,{opacity:0,y:-6,duration:.25,ease:'power1.in'},out);
+          tl.set(sel,{visibility:'hidden'},Math.max(page.end,out+.25));
+        });
+
+        window.__timelines=window.__timelines||{};
+        window.__timelines['slice-video-motion-cut']=tl;
+      })();
+    </script>
+  </div>
+</body>
+</html>
