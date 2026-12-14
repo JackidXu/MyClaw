@@ -113,6 +113,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
   const [itemsPage, setItemsPage] = useState(1);
   const [itemsLastPage, setItemsLastPage] = useState(1);
   const [itemsTotal, setItemsTotal] = useState(0);
+  const [reviewedCount, setReviewedCount] = useState(0);
   /** 批量操作：当前选中的 nodeId 集合 */
   const [selectedNodeIds, setSelectedNodeIds] = useState<Set<number>>(new Set());
   /** 批量操作执行中状态（'adopt' | 'reject' | null） */
@@ -424,6 +425,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
         return next;
       });
       setItemsTotal((prev) => Math.max(0, prev - 1));
+      setReviewedCount((prev) => prev + 1);
       loadStats();
       loadTodayAdopted();
       loadTrend();
@@ -453,6 +455,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
         return next;
       });
       setItemsTotal((prev) => Math.max(0, prev - 1));
+      setReviewedCount((prev) => prev + 1);
       loadStats();
       loadItems(itemsPage, { silent: true });
       showToast('success', item.replaces ? i18nService.t('secondBrainRejectSuccessKeepToast') : i18nService.t('secondBrainRejectSuccessToast'));
@@ -498,6 +501,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
         setEditingNodeId(null);
       }
 
+      setReviewedCount((prev) => prev + nodeIds.length);
       loadStats();
       loadTodayAdopted();
       loadTrend();
@@ -534,6 +538,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
         setEditingNodeId(null);
       }
 
+      setReviewedCount((prev) => prev + nodeIds.length);
       loadStats();
       loadItems(itemsPage, { silent: true });
 
@@ -1001,7 +1006,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           </div>
         ) : !hasValidPersona ? (
           <div className="h-full flex flex-col items-center justify-center py-24 text-center px-4 space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-3xl">
+            <div className="w-14 h-14 rounded-[14px] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] flex items-center justify-center text-3xl">
               🧠
             </div>
             <h3 className="text-base font-bold text-foreground">{i18nService.t('secondBrainPersonaModalTitle')}</h3>
@@ -1073,8 +1078,8 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
               </div>
             </div>
 
-            {/* 4 个大字重指标格 (.hstats) */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {/* 3 个大字重指标格 (.hstats) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {/* 格子 1：持续学习 */}
               <div className="hc-card-sm bg-surface border-[var(--hc-border-divider)] p-[14px_16px] transition-colors hover:border-[var(--hc-border-control)]">
                 <div className="text-[11px] text-secondary font-medium mb-1">{i18nService.t('secondBrainStatContinuousLearn')}</div>
@@ -1133,26 +1138,90 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   }}
                 />
               </div>
-
-              {/* 格子 4：待确认认知 */}
-              <div
-                onClick={() => {
-                  const el = document.getElementById('s-pending');
-                  el?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="rounded-[12px] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] p-[14px_16px] transition-colors hover:border-[var(--hc-coral)] cursor-pointer"
-              >
-                <div className="text-[11px] text-[var(--hc-coral-deep)] font-medium mb-1">{i18nService.t('secondBrainStatPendingReview')}</div>
-                <div className="text-[24px] font-semibold text-[var(--hc-coral)] tracking-[-0.5px] tabular-nums leading-tight flex items-baseline">
-                  {statsLoading ? '--' : stats?.pending_count ?? 0}
-                  <span className="text-xs font-medium text-[var(--hc-coral)]/80 ml-1">{i18nService.t('secondBrainStatPendingItems')}</span>
-                </div>
-                <div className="text-[10.5px] text-[var(--hc-coral-deep)] font-semibold mt-1.5">
-                  {i18nService.t('secondBrainStatPendingAction')}
-                </div>
-              </div>
             </div>
           </div>
+
+          {/* 1.5 今日待确认行动横幅 (.tdy) */}
+          {(() => {
+            const pendingCount = stats?.pending_count ?? itemsTotal ?? 0;
+            const todayDone = todayAdoptedList.length + reviewedCount;
+            const totalToday = todayDone + pendingCount;
+            const pct = totalToday > 0 ? Math.round((todayDone / totalToday) * 100) : 100;
+            const radius = 27;
+            const circumference = 2 * Math.PI * radius;
+            const strokeDashoffset = circumference * (1 - pct / 100);
+
+            return (
+              <div className="relative overflow-hidden rounded-[15px] border border-[rgba(255,107,53,0.20)] bg-[linear-gradient(112deg,#FFFCFA_0%,#FFF4ED_52%,#FFEBE0_100%)] dark:bg-none dark:bg-[#FF6B35]/10 px-6 py-[19px] pl-[26px] flex flex-col sm:flex-row sm:items-center gap-[22px] shadow-[0_1px_2px_rgba(180,80,30,0.04),0_8px_22px_-12px_rgba(200,90,40,0.18)]">
+                <div className="absolute left-0 top-0 bottom-0 w-[3.5px] bg-gradient-to-b from-[#FF9A6B] to-[#F2540E]" />
+
+                {/* 左侧环形进度 */}
+                <div className="relative w-[66px] h-[66px] shrink-0 flex items-center justify-center">
+                  <svg className="w-[66px] h-[66px] -rotate-90" viewBox="0 0 66 66">
+                    <circle
+                      cx="33"
+                      cy="33"
+                      r={radius}
+                      fill="none"
+                      stroke="rgba(242,84,14,0.14)"
+                      strokeWidth="5"
+                    />
+                    <circle
+                      cx="33"
+                      cy="33"
+                      r={radius}
+                      fill="none"
+                      stroke="#F2540E"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      strokeDasharray={circumference}
+                      strokeDashoffset={strokeDashoffset}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex items-baseline justify-center pt-[22px] text-[17px] font-bold tracking-[-0.03em] text-[#C2410C] dark:text-[#FF8354] tabular-nums">
+                    {pct}
+                    <em className="not-italic text-[9px] font-semibold ml-[0.5px]">%</em>
+                  </div>
+                </div>
+
+                {/* 中间文案 */}
+                <div className="flex-1 min-w-0">
+                  <div className="text-[16px] font-semibold text-[#2A1C14] dark:text-foreground tracking-[-0.01em] flex items-baseline gap-1.5 flex-wrap">
+                    {pendingCount > 0 ? (
+                      <>
+                        <span>今天还有</span>
+                        <b className="text-[22px] font-bold text-[#C2410C] dark:text-[#FF8354] tracking-[-0.03em] tabular-nums leading-none">{pendingCount}</b>
+                        <span>条等你拍板</span>
+                      </>
+                    ) : (
+                      '今日待拍板已全部清完'
+                    )}
+                  </div>
+                  <div className="text-[11.5px] text-[#8C6A57] dark:text-secondary mt-[5px] leading-[1.6]">
+                    昨日新增 <b className="text-[#6E4E3C] dark:text-foreground font-semibold tabular-nums">{stats?.adopted_count_yesterday ?? 0}</b> 条 · 今日已自动吸收 <b className="text-[#6E4E3C] dark:text-foreground font-semibold tabular-nums">{todayAdoptedList.length}</b> 条，其余拿不准的等你拍板
+                  </div>
+                  <div className="flex items-center gap-[9px] mt-[10px] text-[11px] text-[#9C7A66] dark:text-secondary tabular-nums">
+                    <span className="inline-flex items-center gap-1 bg-[rgba(242,84,14,0.11)] text-[#B8430B] dark:text-[#FF8354] rounded-full px-[9px] py-[3px] font-semibold leading-none">
+                      已确认 <b className="font-semibold">{todayDone}</b> / <b className="font-semibold">{totalToday}</b> 条
+                    </span>
+                  </div>
+                </div>
+
+                {/* 右侧 CTA */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('s-pending');
+                    el?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="shrink-0 inline-flex items-center gap-2 text-[13px] font-semibold text-white bg-[linear-gradient(135deg,#FF8354,#EF4E0A)] rounded-[11px] px-[19px] py-[11px] cursor-pointer shadow-[0_3px_12px_rgba(239,78,10,0.26),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-150 hover:-translate-y-[1px] hover:shadow-[0_7px_20px_rgba(239,78,10,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] active:translate-y-0 active:scale-[0.985]"
+                >
+                  <span>现在过一遍</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            );
+          })()}
 
           {/* 2. 今日 AI 自动吸收（单行折叠 + 日历选天 + 点击展开） */}
           <div className="hc-card overflow-hidden transition-all">
@@ -1423,8 +1492,8 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   return (
                     <div
                       key={item.node_id}
-                      className={`px-5 py-[18px] transition-colors space-y-3 ${
-                        isSelected ? 'bg-[var(--hc-coral-soft)]/50' : 'hover:bg-[var(--hc-surface-hover)]/45'
+                      className={`px-[21px] pt-4 pb-[15px] transition-colors space-y-2.5 ${
+                        isSelected ? 'bg-[var(--hc-coral-soft)]/50' : 'hover:bg-[#FDFAF8] dark:hover:bg-[var(--hc-surface-hover)]/45'
                       }`}
                     >
                       {/* 顶部标签与来源 */}
@@ -1448,7 +1517,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                             {isConflict ? i18nService.t('secondBrainPendingConflictBadge') : i18nService.t('secondBrainPendingCandidateBadge')}
                           </span>
                         </div>
-                        <span className="text-[11px] text-muted ml-auto tabular-nums">
+                        <span className="text-[10.5px] text-[#ADA6A0] dark:text-muted ml-auto tabular-nums">
                           {item.source_type === 1 && (item.source_name ? i18nService.t('secondBrainPendingSourceNamed', { source: item.source_name }) : i18nService.t('secondBrainPendingSourceDoc'))}
                           {item.source_type === 2 && (item.source_name ? i18nService.t('secondBrainPendingSourceNamed', { source: item.source_name }) : i18nService.t('secondBrainPendingSourceChat'))}
                           {item.source_type === 3 && (item.source_name ? i18nService.t('secondBrainPendingSourceNamed', { source: item.source_name }) : i18nService.t('secondBrainPendingSourceAudio'))}
@@ -1470,7 +1539,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               value={editingPropText}
                               onChange={(e) => setEditingPropText(e.target.value)}
                               placeholder={i18nService.t('secondBrainPendingEditTitlePlaceholder')}
-                              className="w-full rounded-[9px] border border-[var(--hc-coral)] bg-surface px-3 py-2 text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-[var(--hc-coral)]/15"
+                              className="w-full rounded-[9px] border border-[#FF6B35] bg-surface px-3 py-2 text-xs font-semibold text-foreground outline-none focus:outline-none focus:border-[#FF6B35] focus:ring-2 focus:ring-[#FF6B35]/15"
                             />
                           </div>
                           <div>
@@ -1482,7 +1551,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               value={editingElabText}
                               onChange={(e) => setEditingElabText(e.target.value)}
                               placeholder={i18nService.t('secondBrainPendingEditContentPlaceholder')}
-                              className="w-full rounded-[9px] border border-[var(--hc-coral)] bg-surface px-3 py-2 text-xs text-foreground outline-none focus:ring-2 focus:ring-[var(--hc-coral)]/15 resize-none leading-relaxed"
+                              className="w-full rounded-[9px] border border-[#FF6B35] bg-surface px-3 py-2 text-xs text-foreground outline-none focus:outline-none focus:border-[#FF6B35] focus:ring-2 focus:ring-[#FF6B35]/15 resize-none leading-relaxed"
                             />
                           </div>
                           <div className="flex items-center justify-end gap-2 pt-1">
@@ -1550,7 +1619,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                             </div>
                           ) : (
                             <div className="space-y-1.5">
-                              <div className="text-[14.5px] font-semibold text-foreground leading-[1.68]">
+                              <div className="text-[14.5px] font-semibold text-[#1E1815] dark:text-foreground leading-[1.68] tracking-[-0.005em]">
                                 {editedPropositions[item.node_id] ?? item.proposition}
                               </div>
                               {(editedElaborations[item.node_id] ?? item.elaboration) && (

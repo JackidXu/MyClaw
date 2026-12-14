@@ -16,7 +16,7 @@ import {
 } from '@dnd-kit/sortable';
 import { PlusIcon } from '@heroicons/react/24/outline';
 import { AgentId } from '@shared/agent';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo,useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { agentService } from '../../services/agent';
@@ -351,8 +351,13 @@ const MyAgentSidebarTree: React.FC<MyAgentSidebarTreeProps> = ({
     onEnterBatchMode(task.id, task.agentId);
   };
 
+  const [pendingRenameProjectId, setPendingRenameProjectId] = useState<string | null>(null);
+
   const handleCreateProject = useCallback(async () => {
-    await coworkService.createProject({ name: i18nService.t('createProject') });
+    const created = await coworkService.createProject({ name: i18nService.t('createProject') });
+    if (created?.id) {
+      setPendingRenameProjectId(created.id);
+    }
   }, []);
 
   const handleCreateProjectTask = useCallback((project: AgentSidebarProjectNode) => {
@@ -463,100 +468,6 @@ const MyAgentSidebarTree: React.FC<MyAgentSidebarTreeProps> = ({
         />
       ) : (
         <div role="tree" aria-label={i18nService.t('myChats')}>
-          {/* 我的项目 */}
-          <div className="space-y-0.5">
-            <div className="group sticky top-0 z-30 -ml-[6px] flex h-9 w-[calc(100%+12px)] items-center justify-between bg-surface-raised pl-3 pr-1 transition-colors hover:bg-[var(--hc-surface-hover)]">
-              <h2 className="min-w-0 truncate text-[12.5px] font-semibold text-foreground/90 tracking-[-0.01em]">
-                {i18nService.t('myProjects')}
-              </h2>
-              <Tooltip
-                content={i18nService.t('createProject')}
-                position={TooltipPosition.Bottom}
-                align={TooltipAlign.End}
-                delay={300}
-                className="opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
-              >
-                <button
-                  type="button"
-                  onClick={() => void handleCreateProject()}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-secondary/60 transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
-                  aria-label={i18nService.t('createProject')}
-                >
-                  <PlusIcon className="h-3.5 w-3.5" />
-                </button>
-              </Tooltip>
-            </div>
-            {projectNodes.length === 0 ? (
-              <div className="-ml-[6px] flex h-7 w-[calc(100%+12px)] items-center pl-3 pr-2.5 text-xs text-secondary/50">
-                {i18nService.t('noProjectsYet')}
-              </div>
-            ) : (
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={(event: DragEndEvent) => {
-                  const activeId = String(event.active.id);
-                  const overId = event.over?.id ? String(event.over.id) : '';
-                  if (!overId) return;
-                  void handleReorderProjects(activeId, overId, allProjectNodes);
-                }}
-              >
-                <SortableContext
-                  items={projectNodes.map((p) => p.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {projectNodes.map((project) => (
-                    <SortableProjectNode
-                      key={project.id}
-                      project={project}
-                      disabled={project.isExpanded || isBatchMode}
-                    >
-                      <ProjectTreeNode
-                        project={project}
-                        isBatchMode={isBatchMode}
-                        batchAgentId={batchAgentId}
-                        selectedKeys={selectedKeys}
-                        onToggleExpanded={toggleProjectExpanded}
-                        onCreateTask={handleCreateProjectTask}
-                        onSelectTask={(task) => void handleSelectTask(task)}
-                        onDeleteTask={handleDeleteTask}
-                        onShareTask={handleShareTask}
-                        onToggleTaskPin={handleToggleTaskPin}
-                        onRenameTask={handleRenameTask}
-                        onToggleSelection={onToggleSelection}
-                        onEnterBatchMode={handleEnterBatchMode}
-                        onSidebarAction={onSidebarAction}
-                        getTaskActionParams={getTaskActionParams}
-                      />
-                    </SortableProjectNode>
-                  ))}
-                </SortableContext>
-              </DndContext>
-            )}
-
-            {(canExpandProjects || canCollapseProjects) && (
-              <ExpandAgentTasksRow
-                isLoading={false}
-                label={canExpandProjects
-                  ? i18nService.t('myAgentSidebarExpandMore')
-                  : i18nService.t('myAgentSidebarCollapse')}
-                onClick={() => {
-                  if (canExpandProjects) {
-                    loadMoreProjects();
-                  } else {
-                    collapseProjects();
-                  }
-                }}
-                secondaryLabel={canExpandProjects && canCollapseProjects
-                  ? i18nService.t('myAgentSidebarCollapse')
-                  : undefined}
-                onSecondaryClick={canExpandProjects && canCollapseProjects
-                  ? () => collapseProjects()
-                  : undefined}
-              />
-            )}
-          </div>
-
           {/* 我的对话头部 */}
           <MyAgentSidebarHeader
             onCreateChat={handleCreateChat}
@@ -624,6 +535,104 @@ const MyAgentSidebarTree: React.FC<MyAgentSidebarTreeProps> = ({
               )}
             </div>
           )}
+
+          {/* 我的项目 */}
+          <div className="space-y-0.5 pt-2">
+            <div className="group sticky top-0 z-30 -ml-[6px] flex h-9 w-[calc(100%+12px)] items-center justify-between bg-surface-raised pl-3 pr-1 transition-colors hover:bg-[var(--hc-surface-hover)]">
+              <h2 className="min-w-0 truncate text-[12.5px] font-semibold text-foreground/90 tracking-[-0.01em]">
+                {i18nService.t('myProjects')}
+              </h2>
+              <Tooltip
+                content={i18nService.t('createProject')}
+                position={TooltipPosition.Bottom}
+                align={TooltipAlign.End}
+                delay={300}
+                className="opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+              >
+                <button
+                  type="button"
+                  onClick={() => void handleCreateProject()}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-secondary/60 transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
+                  aria-label={i18nService.t('createProject')}
+                >
+                  <PlusIcon className="h-3.5 w-3.5" />
+                </button>
+              </Tooltip>
+            </div>
+            {projectNodes.length === 0 ? (
+              <div className="-ml-[6px] flex h-7 w-[calc(100%+12px)] items-center pl-3 pr-2.5 text-xs text-secondary/50">
+                {i18nService.t('noProjectsYet')}
+              </div>
+            ) : (
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={(event: DragEndEvent) => {
+                  const activeId = String(event.active.id);
+                  const overId = event.over?.id ? String(event.over.id) : '';
+                  if (!overId) return;
+                  void handleReorderProjects(activeId, overId, allProjectNodes);
+                }}
+              >
+                <SortableContext
+                  items={projectNodes.map((p) => p.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {projectNodes.map((project) => (
+                    <SortableProjectNode
+                      key={project.id}
+                      project={project}
+                      disabled={project.isExpanded || isBatchMode}
+                    >
+                      <ProjectTreeNode
+                        project={project}
+                        isBatchMode={isBatchMode}
+                        batchAgentId={batchAgentId}
+                        selectedKeys={selectedKeys}
+                        autoFocusRename={project.id === pendingRenameProjectId}
+                        onAutoFocusRenameHandled={() => {
+                          setPendingRenameProjectId((prev) => (prev === project.id ? null : prev));
+                        }}
+                        onToggleExpanded={toggleProjectExpanded}
+                        onCreateTask={handleCreateProjectTask}
+                        onSelectTask={(task) => void handleSelectTask(task)}
+                        onDeleteTask={handleDeleteTask}
+                        onShareTask={handleShareTask}
+                        onToggleTaskPin={handleToggleTaskPin}
+                        onRenameTask={handleRenameTask}
+                        onToggleSelection={onToggleSelection}
+                        onEnterBatchMode={handleEnterBatchMode}
+                        onSidebarAction={onSidebarAction}
+                        getTaskActionParams={getTaskActionParams}
+                      />
+                    </SortableProjectNode>
+                  ))}
+                </SortableContext>
+              </DndContext>
+            )}
+
+            {(canExpandProjects || canCollapseProjects) && (
+              <ExpandAgentTasksRow
+                isLoading={false}
+                label={canExpandProjects
+                  ? i18nService.t('myAgentSidebarExpandMore')
+                  : i18nService.t('myAgentSidebarCollapse')}
+                onClick={() => {
+                  if (canExpandProjects) {
+                    loadMoreProjects();
+                  } else {
+                    collapseProjects();
+                  }
+                }}
+                secondaryLabel={canExpandProjects && canCollapseProjects
+                  ? i18nService.t('myAgentSidebarCollapse')
+                  : undefined}
+                onSecondaryClick={canExpandProjects && canCollapseProjects
+                  ? () => collapseProjects()
+                  : undefined}
+              />
+            )}
+          </div>
         </div>
       )}
     </div>

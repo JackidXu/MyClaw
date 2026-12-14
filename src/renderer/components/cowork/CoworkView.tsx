@@ -19,6 +19,7 @@ import { buildCoworkCapabilitySelection } from '../../services/coworkCapabilityS
 import { expertService } from '../../services/expertService';
 import { i18nService } from '../../services/i18n';
 import { quickActionService } from '../../services/quickAction';
+import { fetchPersonaDetail } from '../../services/secondBrainApi';
 import { vipService } from '../../services/vipService';
 import { RootState, store } from '../../store';
 import {
@@ -193,6 +194,25 @@ const CoworkView: React.FC<CoworkViewProps> = ({
     const key = currentSession?.id || '__home__';
     return state.cowork.mediaSelection[key];
   });
+
+  const [personaName, setPersonaName] = useState<string>('');
+
+  useEffect(() => {
+    if (!isHomeView) return;
+    let cancelled = false;
+    fetchPersonaDetail()
+      .then((data) => {
+        if (!cancelled && data?.name?.trim()) {
+          setPersonaName(data.name.trim());
+        }
+      })
+      .catch(() => {
+        // 静默回退为默认问候语，不影响主页渲染
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isHomeView]);
 
   useEffect(() => {
     if (!homeStartModel.unavailableModelRef) return;
@@ -997,6 +1017,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                       style={{ animationDelay: '70ms', animationFillMode: 'both' }}
                     >
                       {i18nService.t(resolveHomeGreetingKey())}
+                      {personaName ? `，${personaName}` : ''}
                     </h2>
                     <p
                       className="mt-2.5 text-[13.5px] font-normal leading-relaxed text-secondary animate-fade-in-up"
@@ -1008,25 +1029,10 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                 )}
               </div>
 
-              {/* Quick Actions / Recommendations (位于标语和输入框之间) */}
-              <div
-                className="relative z-20 mt-6 w-full max-w-[840px] animate-fade-in-up"
-                style={{ animationDelay: '150ms', animationFillMode: 'both' }}
-              >
-                <QuickActionBar
-                  actions={quickActions}
-                  selectedActionId={selectedActionId}
-                  selectedPromptId={selectedPromptId}
-                  onActionSelect={handleActionSelect}
-                  onPromptSelect={handleQuickActionPromptSelect}
-                  onClearSelection={handleQuickActionDeselect}
-                />
-              </div>
-
               {/* Prompt Input Area - Large version with folder selector */}
               <div
-                className="relative z-30 mt-5 w-full max-w-[840px] animate-fade-in-up"
-                style={{ animationDelay: '180ms', animationFillMode: 'both' }}
+                className="relative z-30 mt-7 w-full max-w-[840px] animate-fade-in-up"
+                style={{ animationDelay: '150ms', animationFillMode: 'both' }}
               >
                 <CoworkPromptInput
                   ref={promptInputRef}
@@ -1051,6 +1057,21 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                 <EnterpriseQuotaPrompt
                   reason={blockingHomeQuotaReason}
                   surface="home"
+                />
+              </div>
+
+              {/* Quick Actions / Recommendations */}
+              <div
+                className="relative z-20 mt-6 w-full max-w-[840px] animate-fade-in-up"
+                style={{ animationDelay: '190ms', animationFillMode: 'both' }}
+              >
+                <QuickActionBar
+                  actions={quickActions}
+                  selectedActionId={selectedActionId}
+                  selectedPromptId={selectedPromptId}
+                  onActionSelect={handleActionSelect}
+                  onPromptSelect={handleQuickActionPromptSelect}
+                  onClearSelection={handleQuickActionDeselect}
                 />
               </div>
 

@@ -16,6 +16,8 @@ interface ProjectTreeNodeProps {
   isBatchMode: boolean;
   batchAgentId: string | null;
   selectedKeys: Set<string>;
+  autoFocusRename?: boolean;
+  onAutoFocusRenameHandled?: () => void;
   onToggleExpanded: (projectId: string) => void;
   onCreateTask?: (project: AgentSidebarProjectNode) => void;
   onSelectTask: (task: AgentSidebarTaskNode) => void;
@@ -44,6 +46,8 @@ export const ProjectTreeNode: React.FC<ProjectTreeNodeProps> = ({
   isBatchMode,
   batchAgentId,
   selectedKeys,
+  autoFocusRename = false,
+  onAutoFocusRenameHandled,
   onToggleExpanded,
   onCreateTask,
   onSelectTask,
@@ -67,6 +71,18 @@ export const ProjectTreeNode: React.FC<ProjectTreeNodeProps> = ({
 
   const isMenuOpen = menuPosition !== null;
   const hasVisibleTasks = project.tasks.length > 0;
+
+  useEffect(() => {
+    if (!autoFocusRename) return;
+    setEditingName(project.name);
+    setIsEditing(true);
+    onAutoFocusRenameHandled?.();
+    const timer = window.setTimeout(() => {
+      renameInputRef.current?.focus();
+      renameInputRef.current?.select();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [autoFocusRename, onAutoFocusRenameHandled, project.name]);
 
   const calculateMenuPosition = useCallback(() => {
     const rect = menuButtonRef.current?.getBoundingClientRect();
