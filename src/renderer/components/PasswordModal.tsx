@@ -83,7 +83,7 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({ isOpen, onClose, o
               onChange={(e) => setOldPassword(e.target.value)}
               placeholder={i18nService.t('passwordOldPlaceholder')}
               disabled={loading}
-              className="w-full px-3.5 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
+              className="w-full px-3.5 py-2.5 text-sm bg-surface border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
               required
             />
           </div>
@@ -98,7 +98,7 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({ isOpen, onClose, o
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={i18nService.t('passwordNewPlaceholder')}
               disabled={loading}
-              className="w-full px-3.5 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
+              className="w-full px-3.5 py-2.5 text-sm bg-surface border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
               required
             />
           </div>
@@ -113,7 +113,7 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({ isOpen, onClose, o
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder={i18nService.t('passwordConfirmPlaceholder')}
               disabled={loading}
-              className="w-full px-3.5 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
+              className="w-full px-3.5 py-2.5 text-sm bg-surface border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
               required
             />
           </div>

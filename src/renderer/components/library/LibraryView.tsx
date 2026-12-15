@@ -1662,7 +1662,7 @@ const LibraryView: React.FC<LibraryViewProps> = ({
                   value={keywordInput}
                   onChange={event => setKeywordInput(event.target.value)}
                   placeholder={i18nService.t('librarySearchPlaceholder')}
-                  className="h-9 w-full rounded-[9px] border border-[var(--hc-border-control)] bg-surface-raised/60 pl-9 pr-9 text-xs text-foreground outline-none placeholder:text-tertiary focus:bg-surface focus:border-[var(--lobster-primary)] transition-colors"
+                  className="h-9 w-full rounded-[9px] border border-[var(--hc-border-control)] bg-surface pl-9 pr-9 text-xs text-foreground outline-none placeholder:text-tertiary focus:bg-surface focus:border-[var(--lobster-primary)] transition-colors"
                 />
                 {keywordInput.length > 0 && (
                   <div className="absolute right-1.5 top-1/2 -translate-y-1/2">

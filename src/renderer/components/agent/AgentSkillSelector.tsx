@@ -71,7 +71,7 @@ const AgentSkillSelector: React.FC<AgentSkillSelectorProps> = ({ selectedSkillId
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={i18nService.t('agentSkillsSearch')}
-            className="h-9 w-full rounded-md border border-border-subtle bg-surface-raised/30 pl-9 pr-3 text-xs text-foreground placeholder:text-secondary/45 focus:border-border focus:bg-surface focus:outline-none"
+            className="h-9 w-full rounded-md border border-border-subtle bg-surface pl-9 pr-3 text-xs text-foreground placeholder:text-secondary/45 focus:border-border focus:bg-surface focus:outline-none"
           />
         </div>
       </div>

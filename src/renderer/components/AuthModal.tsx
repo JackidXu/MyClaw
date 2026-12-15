@@ -213,7 +213,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onSuccess }) => {
                 onChange={(e) => setActiveCode(e.target.value)}
                 placeholder={i18nService.t('authActivationCodePlaceholder')}
                 disabled={loading}
-                className="w-full px-3.5 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
+                className="w-full px-3.5 py-2.5 text-sm bg-surface border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
                 required
               />
             </div>
@@ -229,7 +229,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onSuccess }) => {
               onChange={(e) => setUsername(e.target.value)}
               placeholder={i18nService.t('authAccountPlaceholder')}
               disabled={loading}
-              className="w-full px-3.5 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
+              className="w-full px-3.5 py-2.5 text-sm bg-surface border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
               required
             />
           </div>
@@ -246,7 +246,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onSuccess }) => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={i18nService.t('authPasswordPlaceholder')}
                 disabled={loading}
-                className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-surface-raised/60 border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
+                className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-surface border border-[var(--hc-border-control)] rounded-[9px] text-foreground placeholder:text-tertiary focus:outline-none focus:border-primary focus:bg-surface transition-all"
                 required
               />
               <button

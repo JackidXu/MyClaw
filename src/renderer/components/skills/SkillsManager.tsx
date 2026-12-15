@@ -1206,7 +1206,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
             aria-label={i18nService.t('searchSkills')}
             value={skillSearchQuery}
             onChange={(e) => setSkillSearchQuery(e.target.value)}
-            className="h-9 w-full pl-9 pr-8 text-sm rounded-[9px] bg-surface-raised/60 text-foreground placeholder-secondary border border-[var(--hc-border-control)] focus:bg-surface focus:outline-none focus:border-[var(--hc-accent)] transition-colors"
+            className="h-9 w-full pl-9 pr-8 text-sm rounded-[9px] bg-surface text-foreground placeholder-secondary border border-[var(--hc-border-control)] focus:bg-surface focus:outline-none focus:border-[var(--hc-accent)] transition-colors"
           />
           {skillSearchQuery && (
             <button

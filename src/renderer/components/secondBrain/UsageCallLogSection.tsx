@@ -92,7 +92,7 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
     >
       <div className="flex items-center justify-between gap-2 border-b border-[var(--hc-border-divider)] pb-3">
         <div className="text-xs font-semibold text-foreground">
-          {isOwner ? '调用明细 · 点击展开' : '个人调用明细'}
+          {isOwner ? '调用明细' : '个人调用明细'}
         </div>
         <div className="text-xs text-secondary font-medium tabular-nums">
           共 <b className="text-foreground">{total}</b> 条记录
