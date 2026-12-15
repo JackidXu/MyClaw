@@ -7,21 +7,21 @@ export const classicLight: ThemeDefinition = {
     name: '经典浅色',
     description: '原生默认浅色主题，中性灰白',
     appearance: 'light',
-    preview: ['#F5F5F5', '#3B82F6', '#60A5FA', '#808080'],
+    preview: ['#F7F5F0', '#FF5A1F', '#F4511E', '#8A8A8E'],
   },
   tokens: {
     ...SHARED_TOKENS,
-    'primary':            '#3B82F6',
+    'primary':            '#FF5A1F',
     'primary-foreground': '#ffffff',
-    'primary-hover':      '#2563EB',
-    'primary-muted':      'rgba(59,130,246,0.10)',
-    'accent':             '#3B82F6',
+    'primary-hover':      '#F4511E',
+    'primary-muted':      'rgba(255,90,31,0.10)',
+    'accent':             '#FF5A1F',
     'accent-foreground':  '#ffffff',
     // Neutral grays with no blue cast: a pure white canvas framed by a light
     // gray shell, soft near-black text, and alpha borders that read the same
     // on both surfaces.
-    'background':         '#FFFFFF',
-    'foreground':         '#1A1A1A',
+    'background':         '#F7F5F0',
+    'foreground':         '#1D1D1F',
     'surface':            '#FFFFFF',
     'surface-foreground': '#1A1A1A',
     'surface-raised':     '#F5F5F5',

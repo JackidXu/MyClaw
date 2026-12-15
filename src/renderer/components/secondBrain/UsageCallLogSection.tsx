@@ -104,7 +104,7 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
                     className={`w-7 h-7 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ${
                       isOwnerCall
                         ? 'bg-[#6e6e76]/12 text-[#6e6e76] dark:text-secondary'
-                        : 'bg-[var(--hc-coral-soft)] text-[var(--hc-coral)]'
+                        : 'bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)]'
                     }`}
                   >
                     {isOwnerCall ? '自' : '工'}
@@ -126,7 +126,7 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0 text-xs">
-                  <span className="text-[var(--hc-coral)] font-semibold text-[11px] tabular-nums">
+                  <span className="text-[var(--lobster-primary)] font-semibold text-[11px] tabular-nums">
                     {i18nService.t('secondBrainCallLogHitCount', { count: log.hit_count })}
                   </span>
                   <svg
@@ -151,7 +151,7 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
                     {i18nService.t('secondBrainCallLogHitNodes')}：
                   </div>
                   {log.nodes && log.nodes.length > 0 ? (
-                    <div className="space-y-1.5 pl-2.5 border-l-2 border-[var(--hc-coral)]/45">
+                    <div className="space-y-1.5 pl-2.5 border-l-2 border-[var(--lobster-primary)]/45">
                       {log.nodes.map((node) => (
                         <div
                           key={node.node_id}

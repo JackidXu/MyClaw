@@ -1662,7 +1662,7 @@ const LibraryView: React.FC<LibraryViewProps> = ({
                   value={keywordInput}
                   onChange={event => setKeywordInput(event.target.value)}
                   placeholder={i18nService.t('librarySearchPlaceholder')}
-                  className="h-9 w-full rounded-[9px] border border-[var(--hc-border-control)] bg-surface-raised/60 pl-9 pr-9 text-xs text-foreground outline-none placeholder:text-tertiary focus:bg-surface focus:border-[var(--hc-coral)] transition-colors"
+                  className="h-9 w-full rounded-[9px] border border-[var(--hc-border-control)] bg-surface-raised/60 pl-9 pr-9 text-xs text-foreground outline-none placeholder:text-tertiary focus:bg-surface focus:border-[var(--lobster-primary)] transition-colors"
                 />
                 {keywordInput.length > 0 && (
                   <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
@@ -1692,7 +1692,7 @@ const LibraryView: React.FC<LibraryViewProps> = ({
                 position={TooltipPosition.Bottom}
                 delay={250}
               >
-                <button type="button" onClick={handleFavoritesOnlyToggle} aria-pressed={favoritesOnly} aria-label={i18nService.t('libraryFavorites')} className={`inline-flex h-9 w-9 items-center justify-center rounded-[9px] border transition-colors ${favoritesOnly ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] text-[var(--hc-coral)]' : 'border-[var(--hc-border-control)] text-secondary hover:bg-[var(--hc-surface-hover)]'}`}>
+                <button type="button" onClick={handleFavoritesOnlyToggle} aria-pressed={favoritesOnly} aria-label={i18nService.t('libraryFavorites')} className={`inline-flex h-9 w-9 items-center justify-center rounded-[9px] border transition-colors ${favoritesOnly ? 'border-[var(--lobster-primary-muted)] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)]' : 'border-[var(--hc-border-control)] text-secondary hover:bg-[var(--hc-surface-hover)]'}`}>
                   {favoritesOnly ? <StarSolidIcon className="h-4 w-4" /> : <StarIcon className="h-4 w-4" />}
                 </button>
               </Tooltip>

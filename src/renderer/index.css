@@ -1146,11 +1146,15 @@ select::-ms-expand {
   --hc-ink-muted: #8A8A8A;
   --hc-ink-subtle: #A3A3A3;
 
-  --hc-coral: #FF6B35;
-  --hc-coral-hover: #E2501F;
-  --hc-coral-deep: #C2410C;
-  --hc-coral-soft: rgba(255, 107, 53, 0.10);
-  --hc-coral-border: rgba(255, 107, 53, 0.30);
+  /* Ant Design 状态色语义变量 */
+  --hc-status-default: #8C8C8C;
+  --hc-status-default-bg: rgba(0, 0, 0, 0.04);
+  --hc-status-processing: #1677FF;
+  --hc-status-processing-bg: #E6F4FF;
+  --hc-status-success: #52C41A;
+  --hc-status-success-bg: #F6FFED;
+  --hc-status-error: #FF4D4F;
+  --hc-status-error-bg: #FFF2F0;
 
   --hc-dark-btn-bg: #1A1A1A;
   --hc-dark-btn-hover: #000000;
@@ -1194,9 +1198,9 @@ select::-ms-expand {
 
 /* 作用域品牌强调色：第二大脑、AI 团队、我的文件（文档/录音卡） */
 [data-hc-accent="coral"] {
-  --hc-accent: var(--hc-coral);
-  --hc-accent-hover: var(--hc-coral-hover);
-  --hc-accent-soft: var(--hc-coral-soft);
+  --hc-accent: var(--lobster-primary);
+  --hc-accent-hover: var(--lobster-primary-hover);
+  --hc-accent-soft: var(--lobster-primary-muted);
 }
 
 /* 沉浸皮肤模式下保留皮肤主色优先级 */
@@ -1311,8 +1315,8 @@ select::-ms-expand {
 }
 
 .hc-btn-coral-hover:hover:not(:disabled) {
-  background-color: var(--hc-coral) !important;
-  border-color: var(--hc-coral) !important;
+  background-color: var(--lobster-primary) !important;
+  border-color: var(--lobster-primary) !important;
   color: #FFFFFF !important;
   box-shadow: 0 2px 8px rgba(255, 107, 53, 0.22);
 }

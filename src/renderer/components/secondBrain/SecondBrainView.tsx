@@ -935,7 +935,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           {i18nService.t('secondBrainPrevPage')}
         </button>
         <div className="flex items-center gap-1 font-mono tabular-nums">
-          <span className="text-[var(--hc-coral)] font-bold text-[15px]">{page}</span>
+          <span className="text-[var(--lobster-primary)] font-bold text-[15px]">{page}</span>
           <span className="text-secondary/60 font-medium">/</span>
           <span className="text-secondary font-semibold text-xs">{lastPage}</span>
         </div>
@@ -1006,7 +1006,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           </div>
         ) : !hasValidPersona ? (
           <div className="h-full flex flex-col items-center justify-center py-24 text-center px-4 space-y-3">
-            <div className="w-14 h-14 rounded-[14px] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] flex items-center justify-center text-3xl">
+            <div className="w-14 h-14 rounded-[14px] bg-[var(--lobster-primary-muted)] border border-[var(--lobster-primary-muted)] flex items-center justify-center text-3xl">
               🧠
             </div>
             <h3 className="text-base font-bold text-foreground">{i18nService.t('secondBrainPersonaModalTitle')}</h3>
@@ -1028,7 +1028,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           <div className="hc-card p-[22px_24px_20px] space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-[18px] border-b border-[var(--hc-border-divider)]">
               <div className="flex items-center gap-3.5">
-                <div className="w-[46px] h-[46px] shrink-0 rounded-[12px] bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white flex items-center justify-center hc-mark-halo">
+                <div className="w-[46px] h-[46px] shrink-0 rounded-[12px] bg-gradient-to-br from-[var(--lobster-primary)] to-[var(--lobster-primary-hover)] text-white flex items-center justify-center hc-mark-halo">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="9" />
                     <path d="M13 7 9 13h4l-1 4 4-6h-4l1-4Z" />
@@ -1036,7 +1036,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-semibold text-[var(--hc-coral)] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] rounded-[4px] px-2 py-[1.5px] tracking-[1px]">
+                    <span className="text-[10px] font-semibold text-[var(--lobster-primary)] bg-[var(--lobster-primary-muted)] border border-[var(--lobster-primary-muted)] rounded-[4px] px-2 py-[1.5px] tracking-[1px]">
                       老板
                     </span>
                     <h2 className="text-[16px] font-semibold text-foreground tracking-[-0.2px]">
@@ -1045,7 +1045,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowPersonaModal(true)}
-                      className="text-[11.5px] text-secondary hover:text-[var(--hc-coral)] underline ml-1 font-normal cursor-pointer transition-colors"
+                      className="text-[11.5px] text-secondary hover:text-[var(--lobster-primary)] underline ml-1 font-normal cursor-pointer transition-colors"
                     >
                       {i18nService.t('secondBrainPersonaProfileBtn')}
                     </button>
@@ -1091,7 +1091,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   className="text-[10.5px] text-secondary mt-1.5 tabular-nums"
                   dangerouslySetInnerHTML={{
                     __html: i18nService.t('secondBrainStatUsageToday', {
-                      count: `<b class="text-[var(--hc-coral)] font-semibold">${stats?.usage_count_today ?? 0}</b>`,
+                      count: `<b class="text-[var(--lobster-primary)] font-semibold">${stats?.usage_count_today ?? 0}</b>`,
                     }),
                   }}
                 />
@@ -1152,8 +1152,8 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
             const strokeDashoffset = circumference * (1 - pct / 100);
 
             return (
-              <div className="relative overflow-hidden rounded-[15px] border border-[rgba(255,107,53,0.20)] bg-[linear-gradient(112deg,#FFFCFA_0%,#FFF4ED_52%,#FFEBE0_100%)] dark:bg-none dark:bg-[#FF6B35]/10 px-6 py-[19px] pl-[26px] flex flex-col sm:flex-row sm:items-center gap-[22px] shadow-[0_1px_2px_rgba(180,80,30,0.04),0_8px_22px_-12px_rgba(200,90,40,0.18)]">
-                <div className="absolute left-0 top-0 bottom-0 w-[3.5px] bg-gradient-to-b from-[#FF9A6B] to-[#F2540E]" />
+              <div className="relative overflow-hidden rounded-[15px] border border-[var(--lobster-primary-muted)] bg-[var(--lobster-primary-muted)]/60 px-6 py-[19px] pl-[26px] flex flex-col sm:flex-row sm:items-center gap-[22px] shadow-subtle">
+                <div className="absolute left-0 top-0 bottom-0 w-[3.5px] bg-[var(--lobster-primary)]" />
 
                 {/* 左侧环形进度 */}
                 <div className="relative w-[66px] h-[66px] shrink-0 flex items-center justify-center">
@@ -1163,7 +1163,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                       cy="33"
                       r={radius}
                       fill="none"
-                      stroke="rgba(242,84,14,0.14)"
+                      stroke="var(--lobster-primary-muted)"
                       strokeWidth="5"
                     />
                     <circle
@@ -1171,14 +1171,14 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                       cy="33"
                       r={radius}
                       fill="none"
-                      stroke="#F2540E"
+                      stroke="var(--lobster-primary)"
                       strokeWidth="5"
                       strokeLinecap="round"
                       strokeDasharray={circumference}
                       strokeDashoffset={strokeDashoffset}
                     />
                   </svg>
-                  <div className="absolute inset-0 flex items-baseline justify-center pt-[22px] text-[17px] font-bold tracking-[-0.03em] text-[#C2410C] dark:text-[#FF8354] tabular-nums">
+                  <div className="absolute inset-0 flex items-baseline justify-center pt-[22px] text-[17px] font-bold tracking-[-0.03em] text-[var(--lobster-primary)] tabular-nums">
                     {pct}
                     <em className="not-italic text-[9px] font-semibold ml-[0.5px]">%</em>
                   </div>
@@ -1190,7 +1190,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     {pendingCount > 0 ? (
                       <>
                         <span>今天还有</span>
-                        <b className="text-[22px] font-bold text-[#C2410C] dark:text-[#FF8354] tracking-[-0.03em] tabular-nums leading-none">{pendingCount}</b>
+                        <b className="text-[22px] font-bold text-[var(--lobster-primary)] tracking-[-0.03em] tabular-nums leading-none">{pendingCount}</b>
                         <span>条等你拍板</span>
                       </>
                     ) : (
@@ -1201,7 +1201,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     昨日新增 <b className="text-[#6E4E3C] dark:text-foreground font-semibold tabular-nums">{stats?.adopted_count_yesterday ?? 0}</b> 条 · 今日已自动吸收 <b className="text-[#6E4E3C] dark:text-foreground font-semibold tabular-nums">{todayAdoptedList.length}</b> 条，其余拿不准的等你拍板
                   </div>
                   <div className="flex items-center gap-[9px] mt-[10px] text-[11px] text-[#9C7A66] dark:text-secondary tabular-nums">
-                    <span className="inline-flex items-center gap-1 bg-[rgba(242,84,14,0.11)] text-[#B8430B] dark:text-[#FF8354] rounded-full px-[9px] py-[3px] font-semibold leading-none">
+                    <span className="inline-flex items-center gap-1 bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)] rounded-full px-[9px] py-[3px] font-semibold leading-none">
                       已确认 <b className="font-semibold">{todayDone}</b> / <b className="font-semibold">{totalToday}</b> 条
                     </span>
                   </div>
@@ -1214,7 +1214,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     const el = document.getElementById('s-pending');
                     el?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="shrink-0 inline-flex items-center gap-2 text-[13px] font-semibold text-white bg-[linear-gradient(135deg,#FF8354,#EF4E0A)] rounded-[11px] px-[19px] py-[11px] cursor-pointer shadow-[0_3px_12px_rgba(239,78,10,0.26),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-150 hover:-translate-y-[1px] hover:shadow-[0_7px_20px_rgba(239,78,10,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] active:translate-y-0 active:scale-[0.985]"
+                  className="shrink-0 inline-flex items-center gap-2 text-[13px] font-semibold text-white bg-[var(--lobster-primary)] hover:bg-[var(--lobster-primary-hover)] rounded-[11px] px-[19px] py-[11px] cursor-pointer shadow-sm transition-all duration-150 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.985]"
                 >
                   <span>现在过一遍</span>
                   <span aria-hidden="true">→</span>
@@ -1229,7 +1229,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
               onClick={() => setIsUpgradeCollapsed(!isUpgradeCollapsed)}
               className="flex items-center gap-2.5 px-5 py-3.5 cursor-pointer select-none hover:bg-[var(--hc-surface-hover)] transition-colors"
             >
-              <div className="w-[26px] h-[26px] rounded-lg bg-[var(--hc-coral-soft)] text-[var(--hc-coral)] flex items-center justify-center shrink-0">
+              <div className="w-[26px] h-[26px] rounded-lg bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)] flex items-center justify-center shrink-0">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
                 </svg>
@@ -1281,17 +1281,17 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                         }}
                         className={`flex-1 min-w-[86px] rounded-[10px] border py-2 px-2.5 text-center transition-all cursor-pointer tabular-nums ${
                           isSelected
-                            ? 'bg-[var(--hc-coral-soft)] border-[var(--hc-coral-border)] text-[var(--hc-coral-deep)]'
+                            ? 'bg-[var(--lobster-primary-muted)] border-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)]'
                             : 'bg-surface border-[var(--hc-border-divider)] text-secondary hover:border-[var(--hc-border-control)] hover:bg-[var(--hc-surface-hover)]'
                         }`}
                       >
-                        <div className={`text-[10.5px] ${isSelected ? 'text-[var(--hc-coral-deep)] font-semibold' : 'text-secondary/70'}`}>
+                        <div className={`text-[10.5px] ${isSelected ? 'text-[var(--lobster-primary-hover)] font-semibold' : 'text-secondary/70'}`}>
                           {dayLabel}
                         </div>
-                        <div className={`text-[12px] font-medium mt-0.5 ${isSelected ? 'text-[var(--hc-coral-deep)] font-semibold' : 'text-foreground'}`}>
+                        <div className={`text-[12px] font-medium mt-0.5 ${isSelected ? 'text-[var(--lobster-primary-hover)] font-semibold' : 'text-foreground'}`}>
                           {dateStr}
                         </div>
-                        <div className={`text-[11px] mt-1 ${isSelected ? 'text-[var(--hc-coral)] font-semibold' : 'text-secondary/80'}`}>
+                        <div className={`text-[11px] mt-1 ${isSelected ? 'text-[var(--lobster-primary)] font-semibold' : 'text-secondary/80'}`}>
                           {count} 条
                         </div>
                       </button>
@@ -1324,7 +1324,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                           className="bg-surface border border-[var(--hc-border-divider)] rounded-[12px] p-3.5 space-y-2"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="text-[10.5px] font-semibold text-[var(--hc-coral-deep)] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] rounded px-2 py-0.5">
+                            <span className="text-[10.5px] font-semibold text-[var(--lobster-primary-hover)] bg-[var(--lobster-primary-muted)] border border-[var(--lobster-primary-muted)] rounded px-2 py-0.5">
                               + 新增
                             </span>
                             <span className="text-[10.5px] text-secondary bg-surface-raised border border-[var(--hc-border-divider)] rounded px-2 py-0.5">
@@ -1414,7 +1414,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   }}
                   className={`hc-btn text-xs px-3.5 py-1.5 ${
                     isBatchMode
-                      ? 'bg-[var(--hc-coral)] text-white border-[var(--hc-coral)] hover:bg-[var(--hc-coral-hover)]'
+                      ? 'bg-[var(--lobster-primary)] text-white border-[var(--lobster-primary)] hover:bg-[var(--lobster-primary-hover)]'
                       : 'hc-btn-coral-hover'
                   }`}
                 >
@@ -1428,7 +1428,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
             {isBatchMode && (
               <div className="flex items-center gap-3 bg-surface-raised/70 border-b border-[var(--hc-border-divider)] px-5 py-3 flex-wrap transition-all">
                 <span className="text-xs text-foreground font-medium tabular-nums">
-                  已选 <b className="font-semibold text-[var(--hc-coral)]">{selectedNodeIds.size}</b> 条
+                  已选 <b className="font-semibold text-[var(--lobster-primary)]">{selectedNodeIds.size}</b> 条
                 </span>
                 <span className="text-[11px] text-secondary hidden md:inline">
                   批量采纳＝全部写入第二大脑 · 批量驳回＝全部不收
@@ -1454,7 +1454,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedNodeIds(new Set())}
-                    className="text-xs text-secondary hover:text-[var(--hc-coral)] px-2 py-1 transition-colors cursor-pointer"
+                    className="text-xs text-secondary hover:text-[var(--lobster-primary)] px-2 py-1 transition-colors cursor-pointer"
                   >
                     取消选择
                   </button>
@@ -1493,7 +1493,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     <div
                       key={item.node_id}
                       className={`px-[21px] pt-4 pb-[15px] transition-colors space-y-2.5 ${
-                        isSelected ? 'bg-[var(--hc-coral-soft)]/50' : 'hover:bg-[#FDFAF8] dark:hover:bg-[var(--hc-surface-hover)]/45'
+                        isSelected ? 'bg-[var(--lobster-primary-muted)]/50' : 'hover:bg-[#FDFAF8] dark:hover:bg-[var(--hc-surface-hover)]/45'
                       }`}
                     >
                       {/* 顶部标签与来源 */}
@@ -1506,14 +1506,14 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                 checked={isSelected}
                                 disabled={isActioning || batchActionType !== null}
                                 onChange={() => toggleSelectNode(item.node_id)}
-                                className="rounded border-[var(--hc-border-control)] accent-[var(--hc-coral)] text-[var(--hc-coral)] focus:ring-0 focus:outline-hidden h-3.5 w-3.5 cursor-pointer disabled:opacity-50"
+                                className="rounded border-[var(--hc-border-control)] accent-[var(--lobster-primary)] text-[var(--lobster-primary)] focus:ring-0 focus:outline-hidden h-3.5 w-3.5 cursor-pointer disabled:opacity-50"
                               />
                             </label>
                           )}
                           <span className="text-[12px] font-semibold text-foreground bg-surface-raised border border-[var(--hc-border-divider)] px-2.5 py-0.5 rounded-[6px]">
                             {getLayerLabel(item.layer)}
                           </span>
-                          <span className={`text-[11px] font-medium ${isConflict ? 'text-[var(--hc-coral)]' : 'text-secondary'}`}>
+                          <span className={`text-[11px] font-medium ${isConflict ? 'text-[var(--lobster-primary)]' : 'text-secondary'}`}>
                             {isConflict ? i18nService.t('secondBrainPendingConflictBadge') : i18nService.t('secondBrainPendingCandidateBadge')}
                           </span>
                         </div>
@@ -1539,7 +1539,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               value={editingPropText}
                               onChange={(e) => setEditingPropText(e.target.value)}
                               placeholder={i18nService.t('secondBrainPendingEditTitlePlaceholder')}
-                              className="w-full rounded-[9px] border border-[#FF6B35] bg-surface px-3 py-2 text-xs font-semibold text-foreground outline-none focus:outline-none focus:border-[#FF6B35] focus:ring-2 focus:ring-[#FF6B35]/15"
+                              className="w-full rounded-[9px] border border-[var(--lobster-primary)] bg-surface px-3 py-2 text-xs font-semibold text-foreground outline-none focus:outline-none focus:border-[var(--lobster-primary)] focus:ring-2 focus:ring-[var(--lobster-primary)]/15"
                             />
                           </div>
                           <div>
@@ -1551,7 +1551,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               value={editingElabText}
                               onChange={(e) => setEditingElabText(e.target.value)}
                               placeholder={i18nService.t('secondBrainPendingEditContentPlaceholder')}
-                              className="w-full rounded-[9px] border border-[#FF6B35] bg-surface px-3 py-2 text-xs text-foreground outline-none focus:outline-none focus:border-[#FF6B35] focus:ring-2 focus:ring-[#FF6B35]/15 resize-none leading-relaxed"
+                              className="w-full rounded-[9px] border border-[var(--lobster-primary)] bg-surface px-3 py-2 text-xs text-foreground outline-none focus:outline-none focus:border-[var(--lobster-primary)] focus:ring-2 focus:ring-[var(--lobster-primary)]/15 resize-none leading-relaxed"
                             />
                           </div>
                           <div className="flex items-center justify-end gap-2 pt-1">
@@ -1586,27 +1586,27 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                       "{item.replaces?.proposition || i18nService.t('secondBrainPendingOldCognitionDefault')}"
                                     </div>
                                   </div>
-                                  <div className="text-[10.5px] text-secondary bg-surface-raised px-2.5 py-1 rounded-[5px] border-l-2 border-l-secondary/40 truncate block" title={item.replaces?.elaboration || i18nService.t('secondBrainPendingAdoptedTitle')}>
+                                  <div className="text-[11px] text-secondary pl-2.5 py-0.5 border-l-2 border-l-secondary/35 truncate block" title={item.replaces?.elaboration || i18nService.t('secondBrainPendingAdoptedTitle')}>
                                     {item.replaces?.elaboration || i18nService.t('secondBrainPendingAdoptedTitle')}
                                   </div>
                                 </div>
 
                                 {/* 中间：VS 圆圈 */}
                                 <div className="flex items-center justify-center shrink-0">
-                                  <div className="w-8 h-8 md:w-[34px] md:h-[34px] rounded-full bg-[var(--hc-coral)] text-white font-bold text-[11px] flex items-center justify-center shrink-0">
+                                  <div className="w-8 h-8 md:w-[34px] md:h-[34px] rounded-full bg-[var(--lobster-primary)] text-white font-bold text-[11px] flex items-center justify-center shrink-0">
                                     VS
                                   </div>
                                 </div>
 
                                 {/* 右侧：新萃取 */}
-                                <div className="min-w-0 flex flex-col justify-between bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] rounded-[12px] p-3.5 space-y-2">
+                                <div className="min-w-0 flex flex-col justify-between bg-[var(--lobster-primary-muted)] border border-[var(--lobster-primary-muted)] rounded-[12px] p-3.5 space-y-2">
                                   <div className="space-y-1.5">
-                                    <div className="text-[11px] font-semibold text-[var(--hc-coral-deep)]">{i18nService.t('secondBrainPendingNewCognitionTitle')}</div>
+                                    <div className="text-[11px] font-semibold text-[var(--lobster-primary-hover)]">{i18nService.t('secondBrainPendingNewCognitionTitle')}</div>
                                     <div className="text-xs md:text-[13.5px] font-semibold text-foreground leading-snug break-words">
                                       "{editedPropositions[item.node_id] ?? item.proposition}"
                                     </div>
                                   </div>
-                                  <div className="text-[10.5px] text-secondary bg-surface px-2.5 py-1 rounded-[5px] border-l-2 border-l-[var(--hc-coral)] truncate block" title={item.source_name || i18nService.t('secondBrainPendingNewCognitionDefault')}>
+                                  <div className="text-[11px] text-secondary pl-2.5 py-0.5 border-l-2 border-l-[var(--lobster-primary)]/70 truncate block" title={item.source_name || i18nService.t('secondBrainPendingNewCognitionDefault')}>
                                     {item.source_name || i18nService.t('secondBrainPendingNewCognitionDefault')}
                                   </div>
                                 </div>
@@ -1708,7 +1708,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                     {i18nService.t('secondBrainTrendsSelfLegend')}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#FF6B35]" />
+                    <span className="h-2 w-2 rounded-full bg-[var(--lobster-primary)]" />
                     {i18nService.t('secondBrainTrendsStaffLegend')}
                   </span>
                   <span className="flex items-center gap-1.5">
@@ -1771,8 +1771,8 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                       <svg className="w-full h-[95px] block overflow-visible" viewBox="0 0 320 80" preserveAspectRatio="none">
                         <defs>
                           <linearGradient id="gcFill" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#FF6B35" stopOpacity="0.22" />
-                            <stop offset="100%" stopColor="#FF6B35" stopOpacity="0" />
+                            <stop offset="0%" stopColor="var(--lobster-primary)" stopOpacity="0.22" />
+                            <stop offset="100%" stopColor="var(--lobster-primary)" stopOpacity="0" />
                           </linearGradient>
                         </defs>
 
@@ -1818,7 +1818,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                           <path
                             d={pathStaff}
                             fill="none"
-                            stroke="#FF6B35"
+                            stroke="var(--lobster-primary)"
                             strokeWidth="2.2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -1833,7 +1833,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                             y1={8}
                             x2={pointsStaff[hoveredWeekIndex].x}
                             y2={68}
-                            stroke="#FF6B35"
+                            stroke="var(--lobster-primary)"
                             strokeWidth="1.2"
                             strokeDasharray="2 2"
                             vectorEffect="non-scaling-stroke"
@@ -1855,7 +1855,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               cx={pointsStaff[pointsStaff.length - 1].x}
                               cy={pointsStaff[pointsStaff.length - 1].y}
                               r="3.5"
-                              fill="#FF6B35"
+                              fill="var(--lobster-primary)"
                               stroke="#ffffff"
                               strokeWidth="1.2"
                             />
@@ -1885,7 +1885,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                               cx={pointsStaff[hoveredWeekIndex].x}
                               cy={pointsStaff[hoveredWeekIndex].y}
                               r="3.5"
-                              fill="#FF6B35"
+                              fill="var(--lobster-primary)"
                               stroke="#ffffff"
                               strokeWidth="1"
                             />
@@ -1949,7 +1949,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                   <span>自己: <b>{selfCnt}</b></span>
                                 </span>
                                 <span className="flex items-center gap-1">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] inline-block" />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--lobster-primary)] inline-block" />
                                   <span>员工: <b>{staffCnt}</b></span>
                                 </span>
                                 <span className="flex items-center gap-1">
@@ -1976,7 +1976,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                             onMouseEnter={() => setHoveredWeekIndex(idx)}
                             onMouseLeave={() => setHoveredWeekIndex(null)}
                             className={`text-center font-medium transition-colors cursor-pointer py-0.5 ${
-                              isHovered ? 'text-[#FF6B35] font-bold scale-105' : 'text-secondary/70 hover:text-foreground'
+                              isHovered ? 'text-[var(--lobster-primary)] font-bold scale-105' : 'text-secondary/70 hover:text-foreground'
                             }`}
                             style={{ flex: 1 }}
                             title={w.label}
@@ -1995,8 +1995,8 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                 dangerouslySetInnerHTML={{
                   __html: i18nService.t('secondBrainTrendsSummaryFooter', {
                     weeks: trendWeeks.length || 8,
-                    total: `<b class="text-[#FF6B35] font-bold">${stats?.adopted_count ?? 0}</b>`,
-                    thisWeek: `<b class="text-[#FF6B35] font-bold">${(trendWeeks[trendWeeks.length - 1]?.staff_count ?? trendWeeks[trendWeeks.length - 1]?.usage_count ?? 0) + (trendWeeks[trendWeeks.length - 1]?.self_count ?? 0)}</b>`,
+                    total: `<b class="text-[var(--lobster-primary)] font-bold">${stats?.adopted_count ?? 0}</b>`,
+                    thisWeek: `<b class="text-[var(--lobster-primary)] font-bold">${(trendWeeks[trendWeeks.length - 1]?.staff_count ?? trendWeeks[trendWeeks.length - 1]?.usage_count ?? 0) + (trendWeeks[trendWeeks.length - 1]?.self_count ?? 0)}</b>`,
                   }),
                 }}
               />
@@ -2043,7 +2043,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                         onClick={() => handleTabChange(tab)}
                         className={`text-xs md:text-[13px] px-4 py-2 rounded-t-[8px] transition-colors cursor-pointer border-b-2 ${
                           materialTab === tab
-                            ? 'bg-[var(--hc-coral-soft)] text-[var(--hc-coral)] border-b-[var(--hc-coral)] font-semibold'
+                            ? 'bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)] border-b-[var(--lobster-primary)] font-semibold'
                             : 'text-secondary hover:text-foreground border-b-transparent font-medium'
                         }`}
                       >
@@ -2183,7 +2183,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                                 <span>{formatDate(doc.create_time)}</span>
                                 <span>·</span>
                                 {doc.extract_status === DOCUMENT_STATUS.Pending && (
-                                  <span className="text-[var(--hc-coral)] font-semibold">{i18nService.t('secondBrainQueued')}</span>
+                                  <span className="text-[var(--lobster-primary)] font-semibold">{i18nService.t('secondBrainQueued')}</span>
                                 )}
                                 {doc.extract_status === DOCUMENT_STATUS.Processing && (
                                   <span className="text-primary font-semibold">{i18nService.t('secondBrainExtracting')}</span>
@@ -2394,7 +2394,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   value={personaForm.name}
                   onChange={(e) => setPersonaForm({ ...personaForm, name: e.target.value })}
                   placeholder={i18nService.t('secondBrainPersonaNamePlaceholder')}
-                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-2 text-foreground outline-none focus:border-[var(--hc-coral)]"
+                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-2 text-foreground outline-none focus:border-[var(--lobster-primary)]"
                 />
               </div>
 
@@ -2407,7 +2407,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   value={personaForm.business}
                   onChange={(e) => setPersonaForm({ ...personaForm, business: e.target.value })}
                   placeholder={i18nService.t('secondBrainPersonaBusinessPlaceholder')}
-                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-2 text-foreground outline-none focus:border-[var(--hc-coral)]"
+                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-2 text-foreground outline-none focus:border-[var(--lobster-primary)]"
                 />
               </div>
 
@@ -2418,7 +2418,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   value={personaForm.industry}
                   onChange={(e) => setPersonaForm({ ...personaForm, industry: e.target.value })}
                   placeholder={i18nService.t('secondBrainPersonaIndustryPlaceholder')}
-                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-1.5 text-foreground outline-none focus:border-[var(--hc-coral)]"
+                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-1.5 text-foreground outline-none focus:border-[var(--lobster-primary)]"
                 />
               </div>
 
@@ -2429,7 +2429,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   value={personaForm.positioning}
                   onChange={(e) => setPersonaForm({ ...personaForm, positioning: e.target.value })}
                   placeholder={i18nService.t('secondBrainPersonaStylePlaceholder')}
-                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-1.5 text-foreground outline-none focus:border-[var(--hc-coral)] resize-none"
+                  className="w-full rounded-[9px] border border-[var(--hc-border-control)] bg-background px-3 py-1.5 text-foreground outline-none focus:border-[var(--lobster-primary)] resize-none"
                 />
               </div>
             </div>

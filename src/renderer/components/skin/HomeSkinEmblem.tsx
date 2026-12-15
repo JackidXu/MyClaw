@@ -31,7 +31,7 @@ const HomeSkinEmblem: React.FC<HomeSkinEmblemProps> = ({ className }) => {
   return (
     <div
       className={[
-        'bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white flex items-center justify-center select-none',
+        'bg-gradient-to-br from-[var(--lobster-primary)] to-[var(--lobster-primary-hover)] text-white flex items-center justify-center select-none',
         className,
       ].filter(Boolean).join(' ')}
       aria-label="HeyClaw"

@@ -10,7 +10,6 @@ import type { ExpertTeam } from '../../types/expertTeam';
 import AgentAvatarIcon from '../agent/AgentAvatarIcon';
 import AgentCreateModal from '../agent/AgentCreateModal';
 import AgentSettingsPanel from '../agent/AgentSettingsPanel';
-import { MANAGEMENT_PAGE_TITLE_TEXT } from '../common/managementTypography';
 import Modal from '../common/Modal';
 import ComposeIcon from '../icons/ComposeIcon';
 import SidebarToggleIcon from '../icons/SidebarToggleIcon';
@@ -235,9 +234,9 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
 
   return (
     <div data-hc-accent="coral" className="flex-1 flex flex-col bg-background h-full overflow-hidden">
-      {/* 头部导航标题/页签 */}
-      <div className="draggable flex h-12 items-center justify-between px-4 border-b border-[var(--hc-border-divider)] shrink-0">
-        <div className="flex items-center space-x-3 h-8">
+      {/* 顶层 Tab 栏：专家 / 技能库 / MCP + 右侧搜索框 */}
+      <div className="draggable flex h-12 items-center justify-between px-6 border-b border-[var(--hc-border-divider)] bg-background shrink-0 select-none">
+        <div className="flex items-center gap-6 h-full">
           {isSidebarCollapsed && !isWindows && (
             <div className={`non-draggable flex items-center gap-1 ${isMac ? 'pl-[68px]' : ''}`}>
               <button
@@ -260,18 +259,60 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
             </div>
           )}
 
-          <h1 className={`${MANAGEMENT_PAGE_TITLE_TEXT} font-semibold text-foreground`}>
-            {activeTab === 'teams'
-              ? i18nService.t('expertTabTeams')
-              : activeTab === 'experts'
-              ? i18nService.t('expertTabExperts')
-              : activeTab === 'skills'
-              ? i18nService.t('sidebarSkillsLibrary')
-              : 'MCP'}
-          </h1>
+          <div className="non-draggable flex items-center gap-6 h-full">
+            <button
+              type="button"
+              onClick={() => setActiveTab('experts')}
+              className={`relative h-full text-[13px] font-medium transition-colors flex items-center gap-1.5 ${
+                activeTab === 'experts' || activeTab === 'teams'
+                  ? 'text-foreground font-semibold'
+                  : 'text-secondary hover:text-foreground'
+              }`}
+            >
+              <span>{i18nService.t('expertTabExperts')}</span>
+              {presets.length > 0 && (
+                <span className="inline-flex items-center justify-center rounded-full bg-surface-raised px-1.5 py-0.5 text-[10.5px] font-medium text-secondary tabular-nums leading-none">
+                  {presets.length}
+                </span>
+              )}
+              {(activeTab === 'experts' || activeTab === 'teams') && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[var(--lobster-primary)]" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('skills')}
+              className={`relative h-full text-[13px] font-medium transition-colors flex items-center ${
+                activeTab === 'skills'
+                  ? 'text-foreground font-semibold'
+                  : 'text-secondary hover:text-foreground'
+              }`}
+            >
+              <span>{i18nService.t('sidebarSkillsLibrary')}</span>
+              {activeTab === 'skills' && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[var(--lobster-primary)]" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('mcp')}
+              className={`relative h-full text-[13px] font-medium transition-colors flex items-center ${
+                activeTab === 'mcp'
+                  ? 'text-foreground font-semibold'
+                  : 'text-secondary hover:text-foreground'
+              }`}
+            >
+              <span>MCP</span>
+              {activeTab === 'mcp' && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[var(--lobster-primary)]" />
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* 右上角搜索框和创建按钮 */}
+        {/* 右侧搜索框和创建按钮 */}
         {(activeTab === 'teams' || activeTab === 'experts') && (
           <div className="non-draggable flex items-center space-x-2.5">
             <div className="hc-search relative w-64 !h-[34px] !py-0">
@@ -483,12 +524,12 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
                   {/* 新增专家虚线引导卡片 */}
                   <div
                     onClick={() => setIsCreateOpen(true)}
-                    className="flex flex-col items-center justify-center gap-2 p-6 rounded-[14px] border border-dashed border-[var(--hc-border-control)] hover:border-[var(--hc-coral)] hover:bg-[var(--hc-coral-soft)] transition-all min-h-[140px] cursor-pointer text-center group"
+                    className="flex flex-col items-center justify-center gap-2 p-6 rounded-[14px] border border-dashed border-[var(--hc-border-control)] hover:border-[var(--lobster-primary)] hover:bg-[var(--lobster-primary-muted)] transition-all min-h-[140px] cursor-pointer text-center group"
                   >
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-surface border border-[var(--hc-border-control)] group-hover:border-[var(--hc-coral)] group-hover:text-[var(--hc-coral)] transition-colors text-secondary text-xl font-light">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-surface border border-[var(--hc-border-control)] group-hover:border-[var(--lobster-primary)] group-hover:text-[var(--lobster-primary)] transition-colors text-secondary text-xl font-light">
                       +
                     </div>
-                    <div className="text-sm font-semibold text-foreground group-hover:text-[var(--hc-coral)] transition-colors">
+                    <div className="text-sm font-semibold text-foreground group-hover:text-[var(--lobster-primary)] transition-colors">
                       {i18nService.t('expertsAddExpertCard')}
                     </div>
                     <div className="text-xs text-secondary">{i18nService.t('expertsAddExpertCardDesc')}</div>
@@ -535,7 +576,7 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
                   <h2 className="text-lg font-semibold text-foreground truncate">
                     {modalTeamName}
                   </h2>
-                  <span className="text-[10px] font-semibold text-[var(--hc-coral)] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-semibold text-[var(--lobster-primary)] bg-[var(--lobster-primary-muted)] border border-[var(--lobster-primary-muted)] px-2 py-0.5 rounded-full">
                     {i18nService.t('expertsTeamBadge')}
                   </span>
                 </div>
@@ -562,7 +603,7 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
 
             <div className="py-5 space-y-5">
               <div>
-                <div className="text-xs font-semibold text-[var(--hc-coral)] tracking-wider uppercase mb-1.5">
+                <div className="text-xs font-semibold text-[var(--lobster-primary)] tracking-wider uppercase mb-1.5">
                   {i18nService.t('expertsTeamSkillPosition')}
                 </div>
                 <p className="text-sm text-foreground/90 leading-relaxed text-justify">
@@ -587,21 +628,21 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
             {/* 1. 专家帮你做（参考原型先展示，点击直接带入问题进入对话） */}
             {selectedTeamDetail.helps && selectedTeamDetail.helps.length > 0 && (
               <div>
-                <div className="text-xs font-semibold text-foreground border-l-2 border-[var(--hc-coral)] pl-2 mb-2">
+                <div className="text-xs font-semibold text-foreground border-l-2 border-[var(--lobster-primary)] pl-2 mb-2">
                   {i18nService.t('expertsExpertHelpYou')}
                 </div>
                 <div className="space-y-2">
                   {selectedTeamDetail.helps.map((item: string, idx: number) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between p-3 rounded-[11px] bg-surface-raised/60 border border-[var(--hc-border-divider)] hover:border-[var(--hc-coral-border)] hover:bg-[var(--hc-coral-soft)] transition-all cursor-pointer group"
+                      className="flex items-center justify-between p-3 rounded-[11px] bg-surface-raised/60 border border-[var(--hc-border-divider)] hover:border-[var(--lobster-primary-muted)] hover:bg-[var(--lobster-primary-muted)] transition-all cursor-pointer group"
                       onClick={() => handleStartWork(selectedTeamDetail, item)}
                     >
                       <div className="flex items-center gap-2 text-xs text-foreground">
-                        <span className="text-[var(--hc-coral)]">💬</span>
+                        <span className="text-[var(--lobster-primary)]">💬</span>
                         <span>{item}</span>
                       </div>
-                      <span className="text-secondary group-hover:text-[var(--hc-coral)] transition-colors text-xs font-semibold">
+                      <span className="text-secondary group-hover:text-[var(--lobster-primary)] transition-colors text-xs font-semibold">
                         →
                       </span>
                     </div>
@@ -741,8 +782,8 @@ const HeroTeamCard: React.FC<{
     >
       {/* 头部标题与专家团Badge */}
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[15px] font-semibold text-foreground tracking-tight group-hover:text-[var(--hc-coral)] transition-colors">{teamName}</h3>
-        <span className="text-[10px] font-semibold text-[var(--hc-coral)] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] px-2 py-0.5 rounded-full">
+        <h3 className="text-[15px] font-semibold text-foreground tracking-tight group-hover:text-[var(--lobster-primary)] transition-colors">{teamName}</h3>
+        <span className="text-[10px] font-semibold text-[var(--lobster-primary)] bg-[var(--lobster-primary-muted)] border border-[var(--lobster-primary-muted)] px-2 py-0.5 rounded-full">
           {i18nService.t('expertsTeamBadge')}
         </span>
       </div>
@@ -804,14 +845,14 @@ const HeroTeamCard: React.FC<{
 
       {/* 技能描述 */}
       <div className="px-0.5 flex-1">
-        <div className="text-[11px] font-semibold text-[var(--hc-coral)] tracking-wider mb-1">{i18nService.t('expertsSkillDescriptionTitle')}</div>
+        <div className="text-[11px] font-semibold text-[var(--lobster-primary)] tracking-wider mb-1">{i18nService.t('expertsSkillDescriptionTitle')}</div>
         <p className="text-xs text-secondary/90 leading-relaxed line-clamp-2 text-justify">
           {teamDesc}
         </p>
       </div>
 
       {/* 查看作者示例链接 */}
-      <div className="text-xs font-medium text-[var(--hc-coral)] hover:opacity-80 transition-opacity px-0.5 flex items-center gap-1">
+      <div className="text-xs font-medium text-[var(--lobster-primary)] hover:opacity-80 transition-opacity px-0.5 flex items-center gap-1">
         {i18nService.t('expertsViewAuthorResultLink')}
       </div>
 
@@ -873,7 +914,7 @@ const PrototypeExpertCard: React.FC<{
                 {expert.name}
               </h4>
               {!isCustom ? (
-                <span className="text-[10px] font-medium text-[var(--hc-coral)] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] px-1.5 py-0.5 rounded-full shrink-0">
+                <span className="text-[10px] font-medium text-[var(--lobster-primary)] bg-[var(--lobster-primary-muted)] border border-[var(--lobster-primary-muted)] px-1.5 py-0.5 rounded-full shrink-0">
                   {i18nService.t('expertsOfficialBadge')}
                 </span>
               ) : (

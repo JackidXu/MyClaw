@@ -879,7 +879,7 @@ export const RecordingCardWorkspace: React.FC<RecordingCardWorkspaceProps> = ({
     <div className="w-full max-w-[1240px] mx-auto p-4 space-y-3 select-none flex flex-col h-full min-h-0 overflow-hidden hc-view-enter">
       {/* 顶部安全提示条 (.rc-local) */}
       <div className="bg-surface-raised/60 border border-[var(--hc-border-divider)] rounded-[10px] p-[10px_14px] flex items-center gap-2.5 text-[12.5px] text-secondary leading-[1.6] shrink-0">
-        <span className="w-[26px] h-[26px] rounded-[8px] bg-[var(--hc-coral-soft)] text-[var(--hc-coral)] flex items-center justify-center shrink-0">
+        <span className="w-[26px] h-[26px] rounded-[8px] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)] flex items-center justify-center shrink-0">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <rect x="4" y="10.5" width="16" height="10" rx="2" />
             <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" />

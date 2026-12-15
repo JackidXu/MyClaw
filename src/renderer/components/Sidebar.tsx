@@ -192,7 +192,7 @@ const logTaskSearchRequest = (
 const Sidebar: React.FC<SidebarProps> = ({
   onShowSettings,
   activeView,
-  expertActiveTab,
+  expertActiveTab: _expertActiveTab,
   onShowSkills,
   onShowCowork,
   onShowScheduledTasks,
@@ -234,7 +234,6 @@ const Sidebar: React.FC<SidebarProps> = ({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isBatchMode, setIsBatchMode] = useState(false);
   const isTeamGroupActive = activeView === 'experts' || activeView === 'skills' || activeView === 'mcp';
-  const [isTeamMenuExpanded, setIsTeamMenuExpanded] = useState(false);
   const isLibraryGroupActive = activeView === 'library' || activeView === 'recordingCard';
   const [isLibraryMenuExpanded, setIsLibraryMenuExpanded] = useState(false);
   const [pendingCognitionCount, setPendingCognitionCount] = useState<number>(0);
@@ -1008,8 +1007,8 @@ const Sidebar: React.FC<SidebarProps> = ({
                   title={i18nService.t('sidebarNewCountBadge', { count: pendingCognitionCount })}
                   className={`ml-auto min-w-[19px] h-[19px] rounded-[10px] text-[10.5px] font-bold inline-flex items-center justify-center px-1.5 leading-none shrink-0 ${
                     activeView === 'secondBrain'
-                      ? 'bg-white text-[var(--hc-coral-deep)] shadow-none'
-                      : 'bg-gradient-to-br from-[#FF8354] to-[#EF4E0A] text-white shadow-[0_1px_4px_rgba(239,78,10,0.35)] hc-navdot-pulse'
+                      ? 'bg-white text-[var(--lobster-primary-hover)] shadow-none'
+                      : 'bg-[var(--lobster-primary)] text-white shadow-xs hc-navdot-pulse'
                   }`}
                 >
                   {pendingCognitionCount}
@@ -1031,84 +1030,22 @@ const Sidebar: React.FC<SidebarProps> = ({
             {i18nService.t('scheduledTasks')}
           </button>
 
-          <div className="space-y-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                setIsTeamMenuExpanded(prev => !prev);
-                if (!isTeamGroupActive) {
-                  setIsSearchOpen(false);
-                  onShowExperts();
-                }
-              }}
-              className={
-                isTeamGroupActive && !isTeamMenuExpanded
-                  ? activeSidebarNavItemClassName
-                  : sidebarNavItemClassName
-              }
-              aria-expanded={isTeamMenuExpanded}
-            >
-              <SidebarKitsIcon className={`h-[17px] w-[17px] shrink-0 transition-colors ${isTeamGroupActive && !isTeamMenuExpanded ? 'text-primary' : 'text-secondary'}`} />
-              <span className="min-w-0 truncate flex-1 text-left">{i18nService.t('sidebarAiTeam')}</span>
-              <ChevronDownIcon
-                className={`h-3 w-3 text-secondary/75 transition-transform duration-150 shrink-0 ${
-                  isTeamMenuExpanded ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-
-            {isTeamMenuExpanded && (
-              <div className="ml-[15px] pl-2.5 border-l border-[var(--hc-border-divider)] flex flex-col gap-0.5 py-0.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSearchOpen(false);
-                    onShowExperts('experts');
-                  }}
-                  className={`w-full inline-flex h-[30px] items-center gap-2 rounded-[7px] px-2.5 text-left text-[12.5px] transition-colors ${
-                    activeView === 'experts' && (expertActiveTab === 'experts' || expertActiveTab === 'teams' || !expertActiveTab)
-                      ? 'font-semibold text-foreground bg-foreground/[0.06] dark:bg-white/[0.08]'
-                      : 'text-foreground/75 hover:bg-[var(--hc-surface-hover)] hover:text-foreground'
-                  }`}
-                  aria-current={activeView === 'experts' && (expertActiveTab === 'experts' || expertActiveTab === 'teams' || !expertActiveTab) ? 'page' : undefined}
-                >
-                  <span className="truncate">{i18nService.t('expertTabExperts')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSearchOpen(false);
-                    onShowExperts('skills');
-                  }}
-                  className={`w-full inline-flex h-[30px] items-center gap-2 rounded-[7px] px-2.5 text-left text-[12.5px] transition-colors ${
-                    (activeView === 'experts' && expertActiveTab === 'skills') || activeView === 'skills'
-                      ? 'font-semibold text-foreground bg-foreground/[0.06] dark:bg-white/[0.08]'
-                      : 'text-foreground/75 hover:bg-[var(--hc-surface-hover)] hover:text-foreground'
-                  }`}
-                  aria-current={(activeView === 'experts' && expertActiveTab === 'skills') || activeView === 'skills' ? 'page' : undefined}
-                >
-                  <span className="truncate">{i18nService.t('sidebarSkillsLibrary')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSearchOpen(false);
-                    onShowExperts('mcp');
-                  }}
-                  className={`w-full inline-flex h-[30px] items-center gap-2 rounded-[7px] px-2.5 text-left text-[12.5px] transition-colors ${
-                    (activeView === 'experts' && expertActiveTab === 'mcp') || activeView === 'mcp'
-                      ? 'font-semibold text-foreground bg-foreground/[0.06] dark:bg-white/[0.08]'
-                      : 'text-foreground/75 hover:bg-[var(--hc-surface-hover)] hover:text-foreground'
-                  }`}
-                  aria-current={(activeView === 'experts' && expertActiveTab === 'mcp') || activeView === 'mcp' ? 'page' : undefined}
-                >
-                  <span className="truncate">MCP</span>
-                </button>
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setIsSearchOpen(false);
+              onShowExperts('experts');
+            }}
+            className={
+              isTeamGroupActive
+                ? activeSidebarNavItemClassName
+                : sidebarNavItemClassName
+            }
+            aria-current={isTeamGroupActive ? 'page' : undefined}
+          >
+            <SidebarKitsIcon className={`h-[17px] w-[17px] shrink-0 transition-colors ${isTeamGroupActive ? 'text-primary' : 'text-secondary'}`} />
+            <span className="min-w-0 truncate flex-1 text-left">{i18nService.t('sidebarAiTeam')}</span>
+          </button>
           {!hideSites && (
             <button
               type="button"
@@ -1188,7 +1125,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                       aria-current={activeView === 'recordingCard' ? 'page' : undefined}
                     >
                       <span className="truncate">{i18nService.t('sidebarRecordingCard')}</span>
-                      <span className="text-[9px] font-semibold text-white bg-[var(--hc-coral)] px-1.5 py-0.5 rounded-[4px] leading-none shrink-0">
+                      <span className="text-[9px] font-semibold text-white bg-[var(--lobster-primary)] px-1.5 py-0.5 rounded-[4px] leading-none shrink-0">
                         NEW
                       </span>
                     </button>

@@ -52,7 +52,7 @@ export const RecordingSummaryColumn: React.FC<RecordingSummaryColumnProps> = ({
   if (!item) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center bg-white p-8 text-center select-none">
-        <div className="w-12 h-12 rounded-[14px] bg-[#fff4ee] text-[#FF6B35] flex items-center justify-center mb-3">
+        <div className="w-12 h-12 rounded-[14px] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)] flex items-center justify-center mb-3">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
           </svg>
@@ -81,7 +81,7 @@ export const RecordingSummaryColumn: React.FC<RecordingSummaryColumnProps> = ({
     <div className="flex-1 min-w-0 flex flex-col bg-white min-h-0 select-text">
       {/* 头部 (.rcs-h) */}
       <div className="flex items-center gap-2 p-[12px_16px] border-b border-[#ebebee] shrink-0">
-        <div className="w-5 h-5 rounded-[6px] bg-[#fff4ee] text-[#FF6B35] flex items-center justify-center shrink-0">
+        <div className="w-5 h-5 rounded-[6px] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)] flex items-center justify-center shrink-0">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
           </svg>
@@ -127,9 +127,9 @@ export const RecordingSummaryColumn: React.FC<RecordingSummaryColumnProps> = ({
       <div className="flex-1 overflow-y-auto p-[14px_16px] min-h-0 [scrollbar-gutter:stable]">
         {isSummarizing ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[#8b8b90]">
-            <div className="w-9 h-9 rounded-full border-2 border-[#f3c8ab] border-t-[#FF6B35] animate-spin mb-3" />
+            <div className="w-9 h-9 rounded-full border-2 border-[#f3c8ab] border-t-[var(--lobster-primary)] animate-spin mb-3" />
             <b className="text-[13.5px] text-[#1c1c1e]">{i18nService.t('recordingCardSummaryExtractingTitle')}</b>
-            <p className="text-[12px] mt-1 text-[#e2531f]">{i18nService.t('recordingCardSummaryExtractingDesc')}</p>
+            <p className="text-[12px] mt-1 text-[var(--lobster-primary-hover)]">{i18nService.t('recordingCardSummaryExtractingDesc')}</p>
           </div>
         ) : !item.summary ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-8 text-[#8b8b90]">
@@ -138,7 +138,7 @@ export const RecordingSummaryColumn: React.FC<RecordingSummaryColumnProps> = ({
               <button
                 type="button"
                 onClick={onRegenerateSummary}
-                className="text-[12px] font-medium text-white bg-[#FF6B35] rounded-[8px] px-3.5 py-1.5 hover:bg-[#e2531f] transition-colors cursor-pointer shadow-xs"
+                className="text-[12px] font-medium text-white bg-[var(--lobster-primary)] rounded-[8px] px-3.5 py-1.5 hover:bg-[var(--lobster-primary-hover)] transition-colors cursor-pointer shadow-xs"
               >
                 {i18nService.t('recordingCardSummaryExtractBtn')}
               </button>
@@ -163,7 +163,7 @@ export const RecordingSummaryColumn: React.FC<RecordingSummaryColumnProps> = ({
               <button
                 type="button"
                 onClick={handleSaveEdit}
-                className="text-[12px] font-medium text-white bg-[#FF6B35] px-4 py-1.5 rounded-[8px] hover:bg-[#e2531f]"
+                className="text-[12px] font-medium text-white bg-[var(--lobster-primary)] px-4 py-1.5 rounded-[8px] hover:bg-[var(--lobster-primary-hover)]"
               >
                 {i18nService.t('save')}
               </button>
@@ -200,7 +200,7 @@ export const RecordingSummaryColumn: React.FC<RecordingSummaryColumnProps> = ({
                     >
                       {/* 顶栏：分类小徽章与序号 */}
                       <div className="flex items-center justify-between">
-                        <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-[5px] bg-[#fff4ee] text-[#e2531f] border border-[#f8d9c6] shrink-0">
+                        <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-[5px] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)] border border-[#f8d9c6] shrink-0">
                           {pt.kind || i18nService.t('recordingCardSummaryDefaultKind')}
                         </span>
                         <span className="text-[11px] text-[#aeaeae] tabular-nums font-medium">
@@ -243,7 +243,7 @@ export const RecordingSummaryColumn: React.FC<RecordingSummaryColumnProps> = ({
               className={`flex-1 text-[12px] font-medium rounded-[8px] py-1.5 transition-colors cursor-pointer text-center shadow-xs ${
                 !hasSecondBrain || !item.transcriptText
                   ? 'bg-[#f4f4f5] text-[#a1a1aa] cursor-not-allowed border border-[#e4e4e7]'
-                  : 'bg-[#FF6B35] text-white hover:bg-[#e2531f]'
+                  : 'bg-[var(--lobster-primary)] text-white hover:bg-[var(--lobster-primary-hover)]'
               }`}
             >
               {!hasSecondBrain

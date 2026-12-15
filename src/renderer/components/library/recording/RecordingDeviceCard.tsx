@@ -37,7 +37,7 @@ export const RecordingDeviceCard: React.FC<RecordingDeviceCardProps> = ({
     <div className="bg-surface border border-[var(--hc-border-card)] rounded-[14px] p-[10px_16px] shadow-[var(--hc-shadow-card)]">
       <div className="flex items-center gap-3">
         {/* 左侧录音卡图标 (.rcd-ic) */}
-        <div className="w-10 h-10 rounded-[12px] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] text-[var(--hc-coral)] flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-[12px] bg-[var(--lobster-primary-muted)] border border-[var(--lobster-primary-muted)] text-[var(--lobster-primary)] flex items-center justify-center shrink-0">
           <svg
             width="22"
             height="22"

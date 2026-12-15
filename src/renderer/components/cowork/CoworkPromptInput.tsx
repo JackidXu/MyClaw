@@ -2481,7 +2481,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
     : isLarge
     ? useHomeContextLayout
       ? narrow ? 'relative rounded-2xl' : 'relative rounded-2xl'
-      : 'relative rounded-2xl border border-[var(--hc-border-card)] bg-[var(--hc-surface-ask)]'
+      : 'relative rounded-2xl border border-[var(--hc-border-card)] bg-surface shadow-subtle'
     : 'relative flex items-end gap-2 p-3 rounded-xl border border-[var(--hc-border-card)] bg-surface';
 
   const textareaClass = isCompact
@@ -4460,7 +4460,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
                 data-onboarding-target="home-prompt"
                 className={narrow
                   ? 'relative z-10 rounded-t-2xl'
-                  : 'relative z-10 rounded-[16px] border border-[var(--hc-border-card)] bg-[var(--hc-surface-ask)]'}
+                  : 'relative z-10 rounded-[16px] border border-[var(--hc-border-card)] bg-surface shadow-subtle'}
               >
                 {largeAttachmentPreview}
                 {selectedTextSnippetPreview}

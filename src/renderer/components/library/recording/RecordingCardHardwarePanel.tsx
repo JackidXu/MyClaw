@@ -860,7 +860,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
           <div className="flex items-center justify-between gap-3">
             {/* 左侧设备基础信息 */}
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-[12px] bg-[#fff4ee] border border-[#f3c8ab] text-[#e2531f] flex items-center justify-center text-lg shrink-0">
+              <div className="w-10 h-10 rounded-[12px] bg-[var(--lobster-primary-muted)] border border-[#f3c8ab] text-[var(--lobster-primary-hover)] flex items-center justify-center text-lg shrink-0">
                 🎙
               </div>
               <div className="min-w-0">
@@ -871,7 +871,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
                       {i18nService.t('recordingCardWifiSpeedChannelReady')}
                     </span>
                   ) : bleDevice.wifiApOpened ? (
-                    <span className="text-[10px] font-semibold text-[#e2531f] bg-[#fff4ee] border border-[#f8d9c6] px-1.5 py-0.5 rounded-[5px]">
+                    <span className="text-[10px] font-semibold text-[var(--lobster-primary-hover)] bg-[var(--lobster-primary-muted)] border border-[#f8d9c6] px-1.5 py-0.5 rounded-[5px]">
                       {i18nService.t('recordingCardHotspotActiveWaiting')}
                     </span>
                   ) : (
@@ -895,7 +895,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
               <button
                 type="button"
                 onClick={() => setShowCardFilesModal(true)}
-                className="rounded-[8px] bg-[#FF6B35] hover:bg-[#e2531f] px-3.5 py-1.5 text-[12px] font-medium text-white shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                className="rounded-[8px] bg-[var(--lobster-primary)] hover:bg-[var(--lobster-primary-hover)] px-3.5 py-1.5 text-[12px] font-medium text-white shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <span>{i18nService.t('recordingCardManageRecordingsBtn')}</span>
                 <span className="bg-white/20 px-1.5 py-0.2 rounded-full text-[11px] font-semibold">
@@ -919,7 +919,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
                 <button
                   type="button"
                   onClick={() => setShowWifiSyncModal(true)}
-                  className="rounded-[8px] border border-[#f3c8ab] bg-[#fff4ee] px-2.5 py-1.5 text-[12px] font-medium text-[#e2531f] hover:bg-[#ffe8db] transition-colors cursor-pointer"
+                  className="rounded-[8px] border border-[#f3c8ab] bg-[var(--lobster-primary-muted)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--lobster-primary-hover)] hover:bg-[#ffe8db] transition-colors cursor-pointer"
                 >
                   {i18nService.t('recordingCardConnectHotspotBtn')}
                 </button>
@@ -961,7 +961,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
             type="button"
             disabled={bleConnecting}
             onClick={handleConnectBle}
-            className="rounded-[8px] bg-[#FF6B35] hover:bg-[#e2531f] px-3.5 py-1.5 text-[12.5px] font-medium text-white shadow-xs transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
+            className="rounded-[8px] bg-[var(--lobster-primary)] hover:bg-[var(--lobster-primary-hover)] px-3.5 py-1.5 text-[12.5px] font-medium text-white shadow-xs transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
           >
             {bleConnecting ? i18nService.t('recordingCardConnectingBtn') : i18nService.t('recordingCardConnectBtn')}
           </button>
@@ -980,7 +980,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
           {/* 弹窗 Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-[#ebebee] shrink-0 bg-[#fafafb]">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-[8px] bg-[#fff4ee] text-[#FF6B35] flex items-center justify-center text-base">
+              <div className="w-8 h-8 rounded-[8px] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)] flex items-center justify-center text-base">
                 🎙
               </div>
               <div>
@@ -1006,7 +1006,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
                 className={`rounded-[7px] px-3.5 py-1.5 text-[12px] font-medium shadow-xs transition-colors ${
                   isAnySyncing || bleLoadingFiles || unsavedFiles.length === 0
                     ? 'bg-[#f4f4f5] text-[#a1a1aa] border border-[#e4e4e7] cursor-not-allowed'
-                    : 'bg-[#FF6B35] hover:bg-[#e2531f] text-white cursor-pointer'
+                    : 'bg-[var(--lobster-primary)] hover:bg-[var(--lobster-primary-hover)] text-white cursor-pointer'
                 }`}
               >
                 {isAnySyncing ? i18nService.t('recordingCardModalSavingAllBtn') : i18nService.t('recordingCardModalSaveAllBtn')}
@@ -1025,7 +1025,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
           <div className="flex-1 min-h-[320px] max-h-[55vh] overflow-y-auto [scrollbar-gutter:stable] p-6 space-y-2.5">
             {bleLoadingFiles ? (
               <div className="py-16 text-center text-[13px] text-[#8b8b90]">
-                <div className="w-6 h-6 border-2 border-[#FF6B35]/20 border-t-[#FF6B35] rounded-full animate-spin mx-auto mb-2" />
+                <div className="w-6 h-6 border-2 border-[var(--lobster-primary)]/20 border-t-[var(--lobster-primary)] rounded-full animate-spin mx-auto mb-2" />
                 {i18nService.t('recordingCardModalReadingList')}
               </div>
             ) : bleFiles.length === 0 ? (
@@ -1041,7 +1041,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
                     key={`${file.name}-${idx}`}
                     className="flex items-center gap-3.5 p-3 rounded-[12px] border border-[#ebebee] bg-[#fafafb] hover:bg-white hover:border-[#f3c8ab]/60 transition-all shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
                   >
-                    <div className="w-8 h-8 rounded-[8px] bg-[#fff4ee] text-[#e2531f] flex items-center justify-center text-sm shrink-0">
+                    <div className="w-8 h-8 rounded-[8px] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)] flex items-center justify-center text-sm shrink-0">
                       🎧
                     </div>
                     <div className="flex-1 min-w-0">
@@ -1060,7 +1060,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
                       {isSyncing && (
                         <div className="mt-1.5 h-1.5 w-full bg-[#ebebee] rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-[#FF6B35] rounded-full transition-all duration-200"
+                            className="h-full bg-[var(--lobster-primary)] rounded-full transition-all duration-200"
                             style={{ width: `${prog}%` }}
                           />
                         </div>
@@ -1085,7 +1085,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
                           className={`rounded-[7px] px-3 py-1.5 text-[12px] font-medium transition-colors ${
                             isAnySyncing || deletingFileName === file.name
                               ? 'border border-[#ebebee] text-[#a1a1aa] bg-white cursor-not-allowed'
-                              : 'border border-[#f3c8ab] bg-[#fff4ee] text-[#e2531f] hover:bg-[#ffe9dd] cursor-pointer'
+                              : 'border border-[#f3c8ab] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)] hover:bg-[#ffe9dd] cursor-pointer'
                           }`}
                         >
                           {isSyncing ? i18nService.t('recordingCardModalSavingLocalBtn') : i18nService.t('recordingCardModalSaveLocalBtn')}
@@ -1165,22 +1165,22 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
 
           {openingWifiAp ? (
             <div className="py-8 flex flex-col items-center justify-center gap-3 text-[12px] text-[#8b8b90]">
-              <div className="w-6 h-6 border-2 border-[#FF6B35]/20 border-t-[#FF6B35] rounded-full animate-spin" />
+              <div className="w-6 h-6 border-2 border-[var(--lobster-primary)]/20 border-t-[var(--lobster-primary)] rounded-full animate-spin" />
               <span>{i18nService.t('recordingCardWifiModalWaking')}</span>
             </div>
           ) : autoConnectingWifi ? (
             <div className="py-3 flex flex-col items-center justify-center gap-3 text-center">
               <div className="relative flex items-center justify-center">
-                <div className="w-12 h-12 rounded-full bg-[#fff4ee] flex items-center justify-center text-xl">
+                <div className="w-12 h-12 rounded-full bg-[var(--lobster-primary-muted)] flex items-center justify-center text-xl">
                   📡
                 </div>
-                <div className="absolute inset-0 rounded-full border-2 border-[#FF6B35] border-t-transparent animate-spin" />
+                <div className="absolute inset-0 rounded-full border-2 border-[var(--lobster-primary)] border-t-transparent animate-spin" />
               </div>
               <div className="space-y-0.5">
                 <div className="text-[12px] font-bold text-[#1c1c1e]">
                   {i18nService.t('recordingCardWifiModalConnecting')}
                 </div>
-                <div className="text-[11px] text-[#FF6B35] font-mono font-bold">
+                <div className="text-[11px] text-[var(--lobster-primary)] font-mono font-bold">
                   {wifiModalTarget.ssid}
                 </div>
               </div>
@@ -1198,12 +1198,12 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
           ) : (
             <div className="space-y-3.5 text-[12px]">
               {autoConnectFailed && (
-                <div className="p-2.5 rounded-[8px] bg-[#fff4ee] border border-[#f8d9c6] text-[#e2531f] text-[11px] flex items-center justify-between gap-2">
+                <div className="p-2.5 rounded-[8px] bg-[var(--lobster-primary-muted)] border border-[#f8d9c6] text-[var(--lobster-primary-hover)] text-[11px] flex items-center justify-between gap-2">
                   <span>{i18nService.t('recordingCardWifiModalManualConnectTitle')}</span>
                   <button
                     type="button"
                     onClick={() => void runAutoConnectWifi(wifiModalTarget.ssid, wifiModalTarget.password)}
-                    className="text-[#FF6B35] underline font-semibold cursor-pointer shrink-0"
+                    className="text-[var(--lobster-primary)] underline font-semibold cursor-pointer shrink-0"
                   >
                     {i18nService.t('retry')}
                   </button>
@@ -1231,7 +1231,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
                             setTimeout(() => setWifiGuideCopied(false), 2000);
                           }
                         }}
-                        className="text-[11px] font-semibold text-[#FF6B35] hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[var(--lobster-primary)] hover:underline cursor-pointer"
                       >
                         {wifiGuideCopied ? i18nService.t('recordingCardWifiModalPasswordCopied') : i18nService.t('recordingCardWifiModalCopyPasswordBtn')}
                       </button>
@@ -1257,7 +1257,7 @@ export const RecordingCardHardwarePanel: React.FC<RecordingCardHardwarePanelProp
                   type="button"
                   disabled={wifiConnecting}
                   onClick={handleConfirmWifiManual}
-                  className="px-4 py-1.5 text-[12px] font-medium rounded-[7px] bg-[#FF6B35] hover:bg-[#e2531f] text-white shadow-xs cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-1.5 text-[12px] font-medium rounded-[7px] bg-[var(--lobster-primary)] hover:bg-[var(--lobster-primary-hover)] text-white shadow-xs cursor-pointer flex items-center gap-1.5"
                 >
                   {wifiConnecting ? i18nService.t('recordingCardWifiModalManualWaiting') : i18nService.t('recordingCardWifiModalStartTransferBtn')}
                 </button>

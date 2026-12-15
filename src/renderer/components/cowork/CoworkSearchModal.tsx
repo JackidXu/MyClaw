@@ -28,8 +28,8 @@ const SEARCH_DEBOUNCE_MS = 180;
 const TASK_SEARCH_ANALYTICS_SOURCE = 'home_task_search';
 // Hits are a fixed blue (not the theme primary, which some themes make orange or pink) on a
 // faint tint, so they stand out from the gray excerpt without shifting its line rhythm.
-const SEARCH_HIT_CLASS_NAME = 'rounded-[3px] bg-[#2563EB]/[0.08] font-medium text-[#2563EB] '
-  + 'box-decoration-clone dark:bg-[#60A5FA]/[0.16] dark:text-[#7CB4FF]';
+const SEARCH_HIT_CLASS_NAME = 'rounded-[3px] bg-primary/10 font-medium text-primary '
+  + 'box-decoration-clone dark:bg-primary/20 dark:text-primary';
 const SECTION_LABEL_CLASS_NAME = 'px-2.5 pb-1 pt-1.5 text-[11px] font-medium tracking-wide text-secondary/60';
 
 const getSessionAgentId = (session: CoworkSessionSummary) => {

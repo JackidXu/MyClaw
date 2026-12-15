@@ -85,7 +85,7 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
       {/* 弹窗头部 */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--hc-border-divider)]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[9px] bg-[var(--hc-coral-soft)] text-[var(--hc-coral)] flex items-center justify-center text-base shrink-0 font-semibold">
+          <div className="w-8 h-8 rounded-[9px] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)] flex items-center justify-center text-base shrink-0 font-semibold">
             📁
           </div>
           <div>
@@ -128,7 +128,7 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
                     type="button"
                     disabled={saveLoading}
                     onClick={handleSelectDirectory}
-                    className="text-xs font-medium text-[var(--hc-coral)] hover:text-[var(--hc-coral-hover)] transition-colors cursor-pointer disabled:opacity-50"
+                    className="text-xs font-medium text-[var(--lobster-primary)] hover:text-[var(--lobster-primary-hover)] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {i18nService.t('secondBrainAutoSyncChangeDir')}
                   </button>
@@ -147,7 +147,7 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
                   type="button"
                   disabled={saveLoading}
                   onClick={handleSelectDirectory}
-                  className="text-xs font-medium text-[var(--hc-coral)] hover:text-[var(--hc-coral-hover)] transition-colors cursor-pointer disabled:opacity-50"
+                  className="text-xs font-medium text-[var(--lobster-primary)] hover:text-[var(--lobster-primary-hover)] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {i18nService.t('secondBrainAutoSyncSelectDir')}
                 </button>

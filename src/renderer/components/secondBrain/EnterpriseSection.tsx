@@ -380,17 +380,14 @@ export const EnterpriseSection: React.FC = () => {
                     {/* 用量进度条 */}
                     <td className="py-3.5 px-4">
                       {m.isUnlimitedQuota ? (
-                        <div className="flex items-center gap-2.5">
-                          <div className="flex-1 h-1.5 rounded-full bg-surface-raised overflow-hidden">
-                            <div className="h-full w-0 rounded-full bg-[#FF6B35]" />
-                          </div>
-                          <span className="text-[11px] text-secondary tabular-nums w-8 text-right">--</span>
-                        </div>
+                        <span className="text-xs font-medium text-foreground/80 tabular-nums">
+                          已用 {used.toLocaleString()} 点
+                        </span>
                       ) : (
                         <div className="flex items-center gap-2.5" title={`已用 ${used.toLocaleString()} 点 / 剩余 ${remain.toLocaleString()} 点`}>
                           <div className="flex-1 h-1.5 rounded-full bg-surface-raised overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#FF6B35] transition-all duration-300"
+                              className="h-full rounded-full bg-[var(--lobster-primary)] transition-all duration-300"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -413,7 +410,7 @@ export const EnterpriseSection: React.FC = () => {
                     {/* 状态 */}
                     <td className="py-3.5 px-4">
                       {isNearlyFull ? (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-[11px] font-medium bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)]">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-[6px] text-[11px] font-medium bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)]">
                           快用满
                         </span>
                       ) : (
@@ -543,7 +540,7 @@ export const EnterpriseSection: React.FC = () => {
         >
           <div className="flex items-center justify-between border-b border-[var(--hc-border-divider)] pb-2.5">
             <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-              <UserPlusIcon className="w-4 h-4 text-[var(--hc-coral)]" />
+              <UserPlusIcon className="w-4 h-4 text-[var(--lobster-primary)]" />
               <span>添加新员工席位</span>
             </div>
             <button
@@ -560,7 +557,7 @@ export const EnterpriseSection: React.FC = () => {
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-foreground">员工用户名 / 账号</label>
                 <span className="text-[11px] text-secondary">
-                  推荐命名：<span className="text-[var(--hc-coral)] font-mono">{enterpriseName}-姓名</span>
+                  推荐命名：<span className="text-[var(--lobster-primary)] font-mono">{enterpriseName}-姓名</span>
                 </span>
               </div>
               <input
@@ -576,7 +573,7 @@ export const EnterpriseSection: React.FC = () => {
                 className={`w-full px-3 py-2 text-xs rounded-[9px] border bg-surface text-foreground focus:outline-none transition ${
                   addErrorMessage
                     ? 'border-destructive ring-1 ring-destructive/20'
-                    : 'border-[var(--hc-border-control)] focus:border-[var(--hc-coral)] focus:ring-2 focus:ring-[var(--hc-coral)]/15'
+                    : 'border-[var(--hc-border-control)] focus:border-[var(--lobster-primary)] focus:ring-2 focus:ring-[var(--lobster-primary)]/15'
                 }`}
               />
               {addErrorMessage && (
@@ -597,7 +594,7 @@ export const EnterpriseSection: React.FC = () => {
                 value={newRoleDesc}
                 onChange={(e) => setNewRoleDesc(e.target.value)}
                 placeholder="例如：销售 · 最活跃 / 外部顾问"
-                className="w-full px-3 py-2 text-xs rounded-[9px] border border-[var(--hc-border-control)] bg-surface text-foreground focus:outline-none focus:border-[var(--hc-coral)] focus:ring-2 focus:ring-[var(--hc-coral)]/15 transition"
+                className="w-full px-3 py-2 text-xs rounded-[9px] border border-[var(--hc-border-control)] bg-surface text-foreground focus:outline-none focus:border-[var(--lobster-primary)] focus:ring-2 focus:ring-[var(--lobster-primary)]/15 transition"
               />
             </div>
 
@@ -610,7 +607,7 @@ export const EnterpriseSection: React.FC = () => {
                   onClick={() => setQuotaMode('unlimited')}
                   className={`px-3 py-2 text-xs rounded-[9px] border text-left transition flex items-center justify-between cursor-pointer ${
                     quotaMode === 'unlimited'
-                      ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)] font-semibold'
+                      ? 'border-[var(--lobster-primary-muted)] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)] font-semibold'
                       : 'border-[var(--hc-border-divider)] bg-surface hover:border-[var(--hc-border-control)] text-foreground'
                   }`}
                 >
@@ -622,7 +619,7 @@ export const EnterpriseSection: React.FC = () => {
                   onClick={() => setQuotaMode('custom')}
                   className={`px-3 py-2 text-xs rounded-[9px] border text-left transition flex items-center justify-between cursor-pointer ${
                     quotaMode === 'custom'
-                      ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)] font-semibold'
+                      ? 'border-[var(--lobster-primary-muted)] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)] font-semibold'
                       : 'border-[var(--hc-border-divider)] bg-surface hover:border-[var(--hc-border-control)] text-foreground'
                   }`}
                 >
@@ -640,7 +637,7 @@ export const EnterpriseSection: React.FC = () => {
                     value={customQuotaAmount}
                     onChange={(e) => setCustomQuotaAmount(e.target.value)}
                     placeholder="例如: 2000"
-                    className="flex-1 px-3 py-1.5 text-xs rounded-[9px] border border-[var(--hc-border-control)] bg-surface text-foreground focus:outline-none focus:border-[var(--hc-coral)]"
+                    className="flex-1 px-3 py-1.5 text-xs rounded-[9px] border border-[var(--hc-border-control)] bg-surface text-foreground focus:outline-none focus:border-[var(--lobster-primary)]"
                   />
                   <span className="text-xs text-secondary shrink-0">点算力</span>
                 </div>
@@ -676,7 +673,7 @@ export const EnterpriseSection: React.FC = () => {
         >
           <div className="flex items-center justify-between border-b border-[var(--hc-border-divider)] pb-2.5">
             <div className="flex items-center gap-2">
-              <AdjustmentsHorizontalIcon className="w-4 h-4 text-[var(--hc-coral)]" />
+              <AdjustmentsHorizontalIcon className="w-4 h-4 text-[var(--lobster-primary)]" />
               <h4 className="text-sm font-semibold text-foreground">
                 调整额度 - {editingQuotaMember.displayName || editingQuotaMember.username}
               </h4>
@@ -697,7 +694,7 @@ export const EnterpriseSection: React.FC = () => {
                 onClick={() => setEditQuotaMode('unlimited')}
                 className={`px-3 py-2 text-xs rounded-[9px] border text-left transition flex items-center justify-between cursor-pointer ${
                   editQuotaMode === 'unlimited'
-                    ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)] font-semibold'
+                    ? 'border-[var(--lobster-primary-muted)] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)] font-semibold'
                     : 'border-[var(--hc-border-divider)] bg-surface hover:border-[var(--hc-border-control)] text-foreground'
                 }`}
               >
@@ -709,7 +706,7 @@ export const EnterpriseSection: React.FC = () => {
                 onClick={() => setEditQuotaMode('custom')}
                 className={`px-3 py-2 text-xs rounded-[9px] border text-left transition flex items-center justify-between cursor-pointer ${
                   editQuotaMode === 'custom'
-                    ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)] font-semibold'
+                    ? 'border-[var(--lobster-primary-muted)] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)] font-semibold'
                     : 'border-[var(--hc-border-divider)] bg-surface hover:border-[var(--hc-border-control)] text-foreground'
                 }`}
               >
@@ -729,7 +726,7 @@ export const EnterpriseSection: React.FC = () => {
                     value={editCustomAmount}
                     onChange={(e) => setEditCustomAmount(e.target.value)}
                     placeholder="例如: 2000"
-                    className="flex-1 px-3 py-2 text-xs rounded-[9px] border border-[var(--hc-border-control)] bg-surface text-foreground focus:outline-none focus:border-[var(--hc-coral)]"
+                    className="flex-1 px-3 py-2 text-xs rounded-[9px] border border-[var(--hc-border-control)] bg-surface text-foreground focus:outline-none focus:border-[var(--lobster-primary)]"
                   />
                   <span className="text-xs text-secondary shrink-0">点算力</span>
                 </div>
@@ -781,7 +778,7 @@ export const EnterpriseSection: React.FC = () => {
 
           <div className="space-y-2 text-xs">
             <p className="text-foreground">
-              确定要解绑员工 <span className="font-semibold text-[var(--hc-coral)]">{deletingMember.displayName || deletingMember.username}</span> 吗？
+              确定要解绑员工 <span className="font-semibold text-[var(--lobster-primary)]">{deletingMember.displayName || deletingMember.username}</span> 吗？
             </p>
             <p className="text-secondary text-[11px] leading-relaxed">
               解绑后将立即作废该员工的专属访问凭据与 API Key，并释放回收席位供其他成员绑定。

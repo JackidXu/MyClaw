@@ -194,15 +194,20 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
         </div>
       </div>
 
-      <div className="hc-card p-5 md:p-6 space-y-4">
+      <div className="hc-card overflow-hidden">
       {/* 顶部隐私规则说明条 */}
-      <div className="flex items-start gap-2.5 rounded-[10px] bg-[var(--hc-coral-soft)] border border-[var(--hc-coral-border)] px-3.5 py-2.5 text-xs text-secondary">
-        <span className="text-sm shrink-0">🔒</span>
-        <span className="leading-relaxed">{i18nService.t('secondBrainPrivacyBanner')}</span>
+      <div className="flex items-center gap-3 bg-surface-raised/60 border-b border-[var(--hc-border-divider)] px-5 py-3.5 text-xs text-foreground/80">
+        <div className="w-7 h-7 rounded-[7px] bg-surface border border-[var(--hc-border-divider)] flex items-center justify-center shrink-0 text-secondary">
+          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+            <path d="M8.5 10.5V7.6a3.5 3.5 0 0 1 7 0v2.9" />
+          </svg>
+        </div>
+        <span className="flex-1 leading-relaxed">{i18nService.t('secondBrainPrivacyBanner')}</span>
       </div>
 
       {/* 分层卡片列表 */}
-      <div className="space-y-2.5 pt-1">
+      <div className="p-5 md:p-6 space-y-2.5">
         {LAYER_CONFIGS.map((cfg) => {
           const isOpen = openLayers.has(cfg.layer);
           const items = layerItems[cfg.layer] || [];
@@ -225,7 +230,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
                 className="flex items-center justify-between px-4 py-3 cursor-pointer select-none hover:bg-[var(--hc-surface-hover)] transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center justify-center font-semibold text-xs px-2 py-0.5 rounded-[6px] bg-[var(--hc-coral-soft)] text-[var(--hc-coral)]">
+                  <span className="inline-flex items-center justify-center font-semibold text-xs px-2 py-0.5 rounded-[6px] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)]">
                     {cfg.tag}
                   </span>
                   <div>
@@ -304,7 +309,7 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
                             <span
                               className={`inline-flex items-center justify-center h-6 px-2 rounded-md text-[11px] font-medium ${
                                 isPrivate
-                                  ? 'bg-[var(--hc-coral-soft)] text-[var(--hc-coral-deep)] border border-[var(--hc-coral-border)]'
+                                  ? 'bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)] border border-[var(--lobster-primary-muted)]'
                                   : 'bg-[#22C55E]/10 text-[#16A34A] dark:text-emerald-400 border border-[#22C55E]/20'
                               }`}
                             >

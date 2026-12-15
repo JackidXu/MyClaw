@@ -160,11 +160,11 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
               }}
               className={`relative p-5 rounded-[14px] cursor-pointer transition-all duration-150 border text-left outline-none ${
                 isSelected
-                  ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] shadow-[0_2px_10px_rgba(255,107,53,0.08)]'
+                  ? 'border-[var(--lobster-primary-muted)] bg-[var(--lobster-primary-muted)] shadow-sm'
                   : 'border-[var(--hc-border-card)] bg-surface hover:border-[var(--hc-border-control)] hover:bg-[var(--hc-surface-hover)]/40'
               }`}
             >
-              <div className="text-[11px] font-semibold tracking-wider text-[var(--hc-coral)]">
+              <div className="text-[11px] font-semibold tracking-wider text-[var(--lobster-primary)]">
                 {cfg.badge}
               </div>
               <h2 className="text-[17px] font-semibold text-foreground mt-1 mb-1 tracking-tight">
@@ -177,7 +177,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                 </span>
                 <span
                   className={`font-semibold ${
-                    isSelected ? 'text-[var(--hc-coral)]' : 'text-secondary/70'
+                    isSelected ? 'text-[var(--lobster-primary)]' : 'text-secondary/70'
                   }`}
                 >
                   {isSelected ? i18nService.t('builtinEngineViewing') : i18nService.t('builtinEngineSwitch')}
@@ -203,11 +203,11 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
               }}
               className={`relative p-5 rounded-[14px] cursor-pointer transition-all duration-150 border text-left outline-none ${
                 isSelected
-                  ? 'border-[var(--hc-coral-border)] bg-[var(--hc-coral-soft)] shadow-[0_2px_10px_rgba(255,107,53,0.08)]'
+                  ? 'border-[var(--lobster-primary-muted)] bg-[var(--lobster-primary-muted)] shadow-sm'
                   : 'border-[var(--hc-border-card)] bg-surface hover:border-[var(--hc-border-control)] hover:bg-[var(--hc-surface-hover)]/40'
               }`}
             >
-              <div className="text-[11px] font-semibold tracking-wider text-[var(--hc-coral)]">
+              <div className="text-[11px] font-semibold tracking-wider text-[var(--lobster-primary)]">
                 {cfg.badge}
               </div>
               <h2 className="text-[17px] font-semibold text-foreground mt-1 mb-1 tracking-tight">
@@ -220,7 +220,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                 </span>
                 <span
                   className={`font-semibold ${
-                    isSelected ? 'text-[var(--hc-coral)]' : 'text-secondary/70'
+                    isSelected ? 'text-[var(--lobster-primary)]' : 'text-secondary/70'
                   }`}
                 >
                   {isSelected ? i18nService.t('builtinEngineViewing') : i18nService.t('builtinEngineSwitch')}
@@ -295,7 +295,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                 {/* 卡片正文（标题与轻量阶段标签 -> 描述 -> 独立产出条 -> 底部操作栏） */}
                 <div className="p-3.5 sm:p-4 flex-1 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2 min-w-0">
-                    <h3 className="text-[13.5px] sm:text-sm font-semibold text-foreground tracking-tight group-hover:text-[var(--hc-coral)] transition-colors truncate">
+                    <h3 className="text-[13.5px] sm:text-sm font-semibold text-foreground tracking-tight group-hover:text-[var(--lobster-primary)] transition-colors truncate">
                       {expertName}
                     </h3>
                     {expertScene && (
@@ -343,7 +343,7 @@ const BuiltinExpertsSection: React.FC<BuiltinExpertsSectionProps> = ({
                         aria-label={isPinned ? '取消置顶' : '置顶'}
                         className={`inline-flex h-6 w-6 items-center justify-center rounded-md transition-all cursor-pointer shrink-0 ${
                           isPinned
-                            ? 'text-[#FF6B35] hover:bg-[#FF6B35]/10'
+                            ? 'text-[var(--lobster-primary)] hover:bg-[var(--lobster-primary-muted)]'
                             : 'text-secondary/60 hover:text-foreground hover:bg-surface-raised opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
                         }`}
                       >

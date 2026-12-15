@@ -165,7 +165,7 @@ export const RecordingListColumn: React.FC<RecordingListColumnProps> = ({
             }}
             className={`text-[11.5px] whitespace-nowrap border rounded-[7px] px-2.5 py-1 transition-colors cursor-pointer shadow-2xs ${
               isManageMode
-                ? 'border-[#FF6B35] bg-[#fff4ee] text-[#e2531f] font-medium'
+                ? 'border-[var(--lobster-primary)] bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)] font-medium'
                 : 'border-[#ebebee] bg-white text-[#505055] hover:border-[#c6c6cc]'
             }`}
             title={isManageMode ? '退出管理模式' : '进入批量管理模式'}
@@ -247,7 +247,7 @@ export const RecordingListColumn: React.FC<RecordingListColumnProps> = ({
             <span
               className={`w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center transition-colors ${
                 selectedItemIds.size === filteredItems.length && filteredItems.length > 0
-                  ? 'bg-[#FF6B35] border-[#FF6B35] text-white'
+                  ? 'bg-[var(--lobster-primary)] border-[var(--lobster-primary)] text-white'
                   : 'border-[#dfdfe3] bg-white'
               }`}
             >
@@ -286,7 +286,7 @@ export const RecordingListColumn: React.FC<RecordingListColumnProps> = ({
               const targets = filteredItems.filter(i => selectedItemIds.has(i.id));
               onSyncBrainBatch?.(targets);
             }}
-            className="text-[11px] text-[#e2531f] border border-[#f3c8ab] bg-[#fff4ee] rounded-[6px] px-2 py-0.5 hover:bg-[#ffe9dd] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="text-[11px] text-[var(--lobster-primary-hover)] border border-[#f3c8ab] bg-[var(--lobster-primary-muted)] rounded-[6px] px-2 py-0.5 hover:bg-[#ffe9dd] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             {i18nService.t('recordingCardListBatchSyncBrainShort')}
           </button>
@@ -335,7 +335,7 @@ export const RecordingListColumn: React.FC<RecordingListColumnProps> = ({
                 onClick={() => onSelect(item)}
                 className={`relative flex items-center gap-2.5 p-[10px_12px] rounded-[10px] border transition-all cursor-pointer ${
                   isSelected
-                    ? 'border-[#FF6B35] bg-[#fff4ee] shadow-2xs'
+                    ? 'border-[var(--lobster-primary)] bg-[var(--lobster-primary-muted)] shadow-2xs'
                     : 'border-[#ebebee] bg-white hover:border-[#dfdfe3] hover:bg-[#fafafb]'
                 }`}
               >
@@ -345,7 +345,7 @@ export const RecordingListColumn: React.FC<RecordingListColumnProps> = ({
                     onClick={(e) => toggleSelectItem(item.id, e)}
                     className={`w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${
                       isChecked
-                        ? 'bg-[#FF6B35] border-[#FF6B35] text-white'
+                        ? 'bg-[var(--lobster-primary)] border-[var(--lobster-primary)] text-white'
                         : 'border-[#dfdfe3] bg-white'
                     }`}
                   >
@@ -359,7 +359,7 @@ export const RecordingListColumn: React.FC<RecordingListColumnProps> = ({
                 <div
                   className={`w-7 h-7 rounded-[8px] flex items-center justify-center shrink-0 ${
                     isSynced || isTranscribed
-                      ? 'bg-[#fff4ee] text-[#e2531f] border border-[#f8d9c6]'
+                      ? 'bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary-hover)] border border-[#f8d9c6]'
                       : 'bg-[#f4f4f6] text-[#8b8b90] border border-[#ebebee]'
                   }`}
                 >
@@ -410,7 +410,7 @@ export const RecordingListColumn: React.FC<RecordingListColumnProps> = ({
                           onTranscribeSingle(item);
                         }}
                         title={i18nService.t('recordingCardListRetryTooltip')}
-                        className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#FF6B35] bg-white border border-[#FF6B35]/30 rounded-[6px] px-1.5 py-0.5 hover:bg-[#fff4ee] hover:border-[#FF6B35] active:scale-95 cursor-pointer transition-all shadow-2xs"
+                        className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--lobster-primary)] bg-white border border-[var(--lobster-primary)]/30 rounded-[6px] px-1.5 py-0.5 hover:bg-[var(--lobster-primary-muted)] hover:border-[var(--lobster-primary)] active:scale-95 cursor-pointer transition-all shadow-2xs"
                       >
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
@@ -428,7 +428,7 @@ export const RecordingListColumn: React.FC<RecordingListColumnProps> = ({
                         e.stopPropagation();
                         onTranscribeSingle(item);
                       }}
-                      className="text-[11px] font-medium text-white bg-[#FF6B35] rounded-[6px] px-2.5 py-0.5 hover:bg-[#fa5a20] active:scale-95 cursor-pointer transition-all shadow-2xs shrink-0"
+                      className="text-[11px] font-medium text-white bg-[var(--lobster-primary)] rounded-[6px] px-2.5 py-0.5 hover:bg-[#fa5a20] active:scale-95 cursor-pointer transition-all shadow-2xs shrink-0"
                     >
                       {i18nService.t('recordingCardListTranscribeBtn')}
                     </button>
@@ -509,7 +509,7 @@ export const RecordingListColumn: React.FC<RecordingListColumnProps> = ({
                 setRenamingItem(null);
               }
             }}
-            className="w-full px-3 py-2 text-[13px] border border-[#f3c8ab] rounded-[8px] outline-none focus:border-[#FF6B35]"
+            className="w-full px-3 py-2 text-[13px] border border-[#f3c8ab] rounded-[8px] outline-none focus:border-[var(--lobster-primary)]"
             placeholder={i18nService.t('recordingCardListRenamePlaceholder')}
           />
           <div className="flex justify-end gap-2 mt-4">
@@ -530,7 +530,7 @@ export const RecordingListColumn: React.FC<RecordingListColumnProps> = ({
                 setRenamingItem(null);
               }}
               disabled={!renameText.trim()}
-              className="text-[12px] font-medium px-4 py-1.5 rounded-[7px] bg-[#FF6B35] hover:bg-[#e2531f] text-white disabled:opacity-50 cursor-pointer"
+              className="text-[12px] font-medium px-4 py-1.5 rounded-[7px] bg-[var(--lobster-primary)] hover:bg-[var(--lobster-primary-hover)] text-white disabled:opacity-50 cursor-pointer"
             >
               {i18nService.t('confirm')}
             </button>
