@@ -1,5 +1,5 @@
 import {
-  ChevronDownIcon,
+  ChevronRightIcon,
   Cog6ToothIcon,
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
@@ -1083,9 +1083,9 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <span className="min-w-0 truncate flex-1 text-left">
                   {i18nService.t('librarySidebarTitle')}
                 </span>
-                <ChevronDownIcon
+                <ChevronRightIcon
                   className={`h-3 w-3 text-secondary/75 transition-transform duration-150 shrink-0 ${
-                    isLibraryMenuExpanded ? 'rotate-180' : ''
+                    isLibraryMenuExpanded ? 'rotate-90' : 'rotate-0'
                   }`}
                 />
               </button>

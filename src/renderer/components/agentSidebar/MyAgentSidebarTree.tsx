@@ -14,7 +14,7 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { PlusIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { AgentId } from '@shared/agent';
 import React, { useCallback, useEffect, useMemo,useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -173,6 +173,70 @@ const MyAgentSidebarTree: React.FC<MyAgentSidebarTreeProps> = ({
 
   const isTaskFilterActive = isSidebarTaskFilterActive(taskFilter);
   const filterResults = useSidebarTaskFilterResults(taskFilter);
+
+  // 侧边栏“我的对话”和“我的项目”整体折叠状态，持久化到 localStorage
+  const [isChatsCollapsed, setIsChatsCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('heyclaw_sidebar_chats_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [isProjectsCollapsed, setIsProjectsCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('heyclaw_sidebar_projects_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleChatsCollapsed = useCallback(() => {
+    setIsChatsCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('heyclaw_sidebar_chats_collapsed', String(next));
+      } catch {
+        // 忽略本地存储写入异常
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleProjectsCollapsed = useCallback(() => {
+    setIsProjectsCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('heyclaw_sidebar_projects_collapsed', String(next));
+      } catch {
+        // 忽略本地存储写入异常
+      }
+      return next;
+    });
+  }, []);
+
+  const expandChats = useCallback(() => {
+    setIsChatsCollapsed((prev) => {
+      if (!prev) return prev;
+      try {
+        localStorage.setItem('heyclaw_sidebar_chats_collapsed', 'false');
+      } catch {
+        // 忽略本地存储写入异常
+      }
+      return false;
+    });
+  }, []);
+
+  const expandProjects = useCallback(() => {
+    setIsProjectsCollapsed((prev) => {
+      if (!prev) return prev;
+      try {
+        localStorage.setItem('heyclaw_sidebar_projects_collapsed', 'false');
+      } catch {
+        // 忽略本地存储写入异常
+      }
+      return false;
+    });
+  }, []);
   const completedUnreadSessionIds = useSelector(selectCompletedUnreadSessionIds);
   const pendingPermissionSessionIds = useSelector(selectPendingPermissionSessionIds);
 
@@ -470,11 +534,16 @@ const MyAgentSidebarTree: React.FC<MyAgentSidebarTreeProps> = ({
         <div role="tree" aria-label={i18nService.t('myChats')}>
           {/* 我的对话头部 */}
           <MyAgentSidebarHeader
-            onCreateChat={handleCreateChat}
+            onCreateChat={() => {
+              expandChats();
+              handleCreateChat();
+            }}
+            isCollapsed={isChatsCollapsed}
+            onToggleCollapse={toggleChatsCollapsed}
           />
 
           {/* 我的对话列表（极简单行渲染） */}
-          {chatTasks.length === 0 ? (
+          {!isChatsCollapsed && (chatTasks.length === 0 ? (
             <div className="-ml-[6px] flex h-7 w-[calc(100%+12px)] items-center pl-3 pr-2.5 text-xs text-secondary/50">
               {i18nService.t('noChatsYet')}
             </div>
@@ -534,32 +603,54 @@ const MyAgentSidebarTree: React.FC<MyAgentSidebarTreeProps> = ({
                 />
               )}
             </div>
-          )}
+          ))}
 
           {/* 我的项目 */}
           <div className="space-y-0.5 pt-2">
-            <div className="group sticky top-0 z-30 -ml-[6px] flex h-9 w-[calc(100%+12px)] items-center justify-between bg-surface-raised pl-3 pr-1 transition-colors hover:bg-[var(--hc-surface-hover)]">
+            <div
+              onClick={toggleProjectsCollapsed}
+              role="button"
+              tabIndex={0}
+              aria-expanded={!isProjectsCollapsed}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  toggleProjectsCollapsed();
+                }
+              }}
+              className="group sticky top-0 z-30 -ml-[6px] flex h-9 w-[calc(100%+12px)] cursor-pointer select-none items-center justify-between bg-surface-raised pl-3 pr-1 transition-colors hover:bg-[var(--hc-surface-hover)]"
+            >
               <h2 className="min-w-0 truncate text-[12.5px] font-semibold text-foreground/90 tracking-[-0.01em]">
                 {i18nService.t('myProjects')}
               </h2>
-              <Tooltip
-                content={i18nService.t('createProject')}
-                position={TooltipPosition.Bottom}
-                align={TooltipAlign.End}
-                delay={300}
-                className="opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
-              >
-                <button
-                  type="button"
-                  onClick={() => void handleCreateProject()}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-secondary/60 transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
-                  aria-label={i18nService.t('createProject')}
+              <div className="flex items-center gap-0.5">
+                <Tooltip
+                  content={i18nService.t('createProject')}
+                  position={TooltipPosition.Bottom}
+                  align={TooltipAlign.End}
+                  delay={300}
                 >
-                  <PlusIcon className="h-3.5 w-3.5" />
-                </button>
-              </Tooltip>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      expandProjects();
+                      void handleCreateProject();
+                    }}
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-secondary/60 transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
+                    aria-label={i18nService.t('createProject')}
+                  >
+                    <PlusIcon className="h-3.5 w-3.5" />
+                  </button>
+                </Tooltip>
+                <span className="inline-flex h-6 w-5 items-center justify-center">
+                  <ChevronRightIcon
+                    className={`h-3 w-3 shrink-0 text-secondary/75 transition-transform duration-150 ${isProjectsCollapsed ? 'rotate-0' : 'rotate-90'}`}
+                  />
+                </span>
+              </div>
             </div>
-            {projectNodes.length === 0 ? (
+            {!isProjectsCollapsed && (projectNodes.length === 0 ? (
               <div className="-ml-[6px] flex h-7 w-[calc(100%+12px)] items-center pl-3 pr-2.5 text-xs text-secondary/50">
                 {i18nService.t('noProjectsYet')}
               </div>
@@ -609,9 +700,9 @@ const MyAgentSidebarTree: React.FC<MyAgentSidebarTreeProps> = ({
                   ))}
                 </SortableContext>
               </DndContext>
-            )}
+            ))}
 
-            {(canExpandProjects || canCollapseProjects) && (
+            {!isProjectsCollapsed && (canExpandProjects || canCollapseProjects) && (
               <ExpandAgentTasksRow
                 isLoading={false}
                 label={canExpandProjects
