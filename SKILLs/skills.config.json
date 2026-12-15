@@ -341,6 +341,22 @@
     "slice-video-motion-cut": {
       "order": 10270,
       "enabled": true
+    },
+    "chaohui-core": {
+      "order": 10280,
+      "enabled": true
+    },
+    "chaohui-onboarding": {
+      "order": 10290,
+      "enabled": true
+    },
+    "chaohui-douyin-content-coach": {
+      "order": 10300,
+      "enabled": true
+    },
+    "chaohui-avatar-video-generator": {
+      "order": 10310,
+      "enabled": true
     }
   }
 }

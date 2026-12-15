@@ -98,6 +98,10 @@ export const BUNDLED_SKILL_DISPLAY_NAMES: Record<string, LocalizedText> = {
   'viral-image-replicator': { zh: '爆款图复刻', en: 'Viral Image Replicator' },
   'long-video-clipping': { zh: '长视频切片', en: 'Long Video Clipping' },
   'slice-video-motion-cut': { zh: '切片视频动效剪辑', en: 'Slice Video Motion Cut' },
+  'chaohui-core': { zh: '超会 AI 共享底座', en: 'Chaohui Core' },
+  'chaohui-onboarding': { zh: '超会 AI 接入向导', en: 'Chaohui Onboarding' },
+  'chaohui-douyin-content-coach': { zh: '抖音内容改善顾问', en: 'Douyin Content Coach' },
+  'chaohui-avatar-video-generator': { zh: '数字人口播视频生成', en: 'Avatar Video Generator' },
 };
 
 /**
