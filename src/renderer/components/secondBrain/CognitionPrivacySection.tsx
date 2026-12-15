@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import { i18nService } from '../../services/i18n';
 import {
@@ -61,25 +61,27 @@ export const CognitionPrivacySection: React.FC<CognitionPrivacySectionProps> = (
       });
   }, [activeKeyword]);
 
-  useEffect(() => {
-    LAYER_CONFIGS.forEach((cfg) => {
-      loadLayerData(cfg.layer, activeKeyword);
-    });
-  }, [activeKeyword, loadLayerData]);
-
   const handleSearch = () => {
     const trimmed = inputKeyword.trim();
     setActiveKeyword(trimmed);
     setLayerPages({});
+    setLayerItems({});
+    openLayers.forEach((layer) => {
+      loadLayerData(layer, trimmed);
+    });
   };
 
   const toggleLayerOpen = (layer: number) => {
+    const willOpen = !openLayers.has(layer);
     setOpenLayers((prev) => {
       const next = new Set(prev);
       if (next.has(layer)) next.delete(layer);
       else next.add(layer);
       return next;
     });
+    if (willOpen && layerItems[layer] === undefined) {
+      loadLayerData(layer, activeKeyword);
+    }
   };
 
   const handleTogglePrivacy = async (item: CognitionItem) => {

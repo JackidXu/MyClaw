@@ -379,8 +379,11 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
     });
   }, []);
 
+  const selectedCalendarOffsetRef = useRef(selectedCalendarOffset);
+  selectedCalendarOffsetRef.current = selectedCalendarOffset;
+
   /** 拉取 AI 自动吸收列表 (status: 1, auditSource: 1, 指定日期范围) */
-  const loadTodayAdopted = React.useCallback((dayOffset = selectedCalendarOffset) => {
+  const loadTodayAdopted = React.useCallback((dayOffset = selectedCalendarOffsetRef.current) => {
     setTodayAdoptedLoading(true);
     const targetDate = new Date();
     targetDate.setDate(targetDate.getDate() - dayOffset);
@@ -401,7 +404,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
       })
       .catch((err) => { console.warn('[SecondBrainView] 自动吸收接口失败:', err); })
       .finally(() => { setTodayAdoptedLoading(false); });
-  }, [selectedCalendarOffset]);
+  }, []);
 
   /** 采纳 */
   const handleAdopt = async (item: CognitionItem) => {
