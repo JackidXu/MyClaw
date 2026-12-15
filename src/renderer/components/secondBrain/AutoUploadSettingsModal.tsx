@@ -191,7 +191,7 @@ export const AutoUploadSettingsModal: React.FC<AutoUploadSettingsModalProps> = (
           onClick={handleComplete}
           className="hc-btn hc-btn-primary px-5 py-1.5 text-xs disabled:opacity-50"
         >
-          {saveLoading ? i18nService.t('saving') : i18nService.t('complete')}
+          {saveLoading ? i18nService.t('saving') : i18nService.t('feedbackDone')}
         </button>
       </div>
     </Modal>

@@ -54,7 +54,7 @@ class ThemeService {
 
     try {
       const config = configService.getConfig();
-      const mode = isThemeMode(config.theme) ? config.theme : 'system';
+      const mode = isThemeMode(config.theme) ? config.theme : 'light';
       const appearance = this.resolveModeAppearance(mode);
       const target = this.resolveThemeForAppearance(
         appearance,
@@ -280,7 +280,7 @@ class ThemeService {
 
     this.defaultThemeId = target.meta.id;
     await configService.updateConfig({
-      theme: 'system',
+      theme: 'light',
       themeId: target.meta.id,
     });
     await this.manager.setTheme(target.meta.id);

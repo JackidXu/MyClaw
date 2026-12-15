@@ -1133,7 +1133,7 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
                   className="text-[10.5px] text-secondary mt-1.5 tabular-nums"
                   dangerouslySetInnerHTML={{
                     __html: i18nService.t('secondBrainStatYesterdayNew', {
-                      count: `<b class="text-[#22C55E] dark:text-emerald-400 font-semibold">${stats?.adopted_count_yesterday ?? 0}</b>`,
+                      count: `<b class="text-[var(--lobster-primary)] font-semibold">${stats?.adopted_count_yesterday ?? 0}</b>`,
                     }),
                   }}
                 />

@@ -199,7 +199,7 @@ export const defaultConfig: AppConfig = {
     defaultModelProvider: 'system',
   },
   providers: buildDefaultProviders(),
-  theme: 'system',
+  theme: 'light',
   uiFontSize: FontPreferences.UiFontSizeDefault,
   uiFontSizeMigrationVersion: UI_FONT_SIZE_MIGRATION_VERSION,
   codeFontSize: FontPreferences.CodeFontSizeDefault,

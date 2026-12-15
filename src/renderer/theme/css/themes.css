@@ -8,12 +8,12 @@
   --lobster-primary-muted: rgba(255,90,31,0.10);
   --lobster-accent: #FF5A1F;
   --lobster-accent-foreground: #ffffff;
-  --lobster-background: #F7F5F0;
+  --lobster-background: #FFFFFF;
   --lobster-foreground: #1D1D1F;
-  --lobster-surface: #FFFFFF;
+  --lobster-surface: #FAF8F5;
   --lobster-surface-foreground: #1D1D1F;
-  --lobster-surface-raised: #EFECE6;
-  --lobster-surface-overlay: rgba(247,245,240,0.92);
+  --lobster-surface-raised: #F2EFE9;
+  --lobster-surface-overlay: rgba(255,255,255,0.92);
   --lobster-chat-user: #F4F4F4;
   --lobster-chat-user-foreground: #1A1A1A;
   --lobster-chat-bot: #F5F5F5;
