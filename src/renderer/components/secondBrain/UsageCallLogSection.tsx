@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+import { httpClient } from '../../services/httpClient';
 import { i18nService } from '../../services/i18n';
 import {
   type CallLogItem,
@@ -21,6 +22,7 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [openLogIds, setOpenLogIds] = useState<Set<number>>(new Set());
+  const [memberNameMap, setMemberNameMap] = useState<Record<number, string>>({});
 
   const isOwner = userRole === 'owner';
 
@@ -46,6 +48,36 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
   useEffect(() => {
     loadLogs(1);
   }, []);
+
+  // 老板端拉取企业成员列表，用于将 caller_uid 映射为员工姓名
+  useEffect(() => {
+    if (!isOwner) return;
+    let cancelled = false;
+    httpClient.admin
+      .get<{
+        success: boolean;
+        data?: Array<{ userId: number; displayName?: string; username?: string }>;
+      }>('/api/client/enterprise/members')
+      .then((res) => {
+        if (cancelled || !res.ok || !res.data?.success || !Array.isArray(res.data.data)) {
+          return;
+        }
+        const map: Record<number, string> = {};
+        for (const member of res.data.data) {
+          const name = member.displayName || member.username;
+          if (member.userId && name) {
+            map[member.userId] = name;
+          }
+        }
+        setMemberNameMap(map);
+      })
+      .catch((err) => {
+        console.warn('[UsageCallLogSection] 获取企业成员列表失败:', err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwner]);
 
   const toggleOpenLog = (logId: number) => {
     setOpenLogIds((prev) => {
@@ -89,6 +121,9 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
         {logs.map((log) => {
           const isOpen = openLogIds.has(log.log_id);
           const isOwnerCall = Number(log.is_owner) === 1;
+          const callerName = isOwnerCall
+            ? '自己'
+            : memberNameMap[log.caller_uid] || '员工';
 
           return (
             <div
@@ -107,13 +142,13 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
                         : 'bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)]'
                     }`}
                   >
-                    {isOwnerCall ? '自' : '工'}
+                    {isOwnerCall ? '自' : callerName.slice(0, 1)}
                   </div>
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold text-foreground truncate">
-                        {isOwnerCall ? '自己' : '员工'}
+                        {callerName}
                       </span>
                       <span className="text-[10.5px] text-secondary/70 tabular-nums">
                         {log.create_time}
