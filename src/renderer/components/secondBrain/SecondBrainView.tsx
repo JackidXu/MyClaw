@@ -379,6 +379,8 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
     });
   }, []);
 
+  const calendarCountsLoadedRef = useRef(false);
+
   const selectedCalendarOffsetRef = useRef(selectedCalendarOffset);
   selectedCalendarOffsetRef.current = selectedCalendarOffset;
 
@@ -612,9 +614,8 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
     loadPersona();
     loadStats();
     loadTodayAdopted();
-    loadCalendarDayCounts();
     loadTrend();
-  }, [loadTodayAdopted, loadCalendarDayCounts]);
+  }, [loadTodayAdopted]);
 
   /** 翻页或挂载时拉取待审核认知列表 */
   useEffect(() => {
@@ -1229,7 +1230,14 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
           {/* 2. 今日 AI 自动吸收（单行折叠 + 日历选天 + 点击展开） */}
           <div className="hc-card overflow-hidden transition-all">
             <div
-              onClick={() => setIsUpgradeCollapsed(!isUpgradeCollapsed)}
+              onClick={() => {
+                const willExpand = isUpgradeCollapsed;
+                setIsUpgradeCollapsed(!isUpgradeCollapsed);
+                if (willExpand && !calendarCountsLoadedRef.current) {
+                  calendarCountsLoadedRef.current = true;
+                  loadCalendarDayCounts();
+                }
+              }}
               className="flex items-center gap-2.5 px-5 py-3.5 cursor-pointer select-none hover:bg-[var(--hc-surface-hover)] transition-colors"
             >
               <div className="w-[26px] h-[26px] rounded-lg bg-[var(--lobster-primary-muted)] text-[var(--lobster-primary)] flex items-center justify-center shrink-0">

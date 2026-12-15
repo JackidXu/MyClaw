@@ -6,7 +6,7 @@ import {
   UserPlusIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { httpClient } from '../../services/httpClient';
 import Modal from '../common/Modal';
@@ -67,37 +67,57 @@ export const EnterpriseSection: React.FC = () => {
   const [isCardCollapsed, setIsCardCollapsed] = useState(true);
   const [staffPage, setStaffPage] = useState(1);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
+  const membersLoadedRef = useRef(false);
+
+  const fetchInfo = useCallback(async () => {
     setSectionErrorMessage(null);
     try {
-      const [infoRes, membersRes] = await Promise.all([
-        httpClient.admin.get<{ success: boolean; data?: EnterpriseInfo; error?: string }>('/api/client/enterprise/info'),
-        httpClient.admin.get<{ success: boolean; data?: EnterpriseMember[]; error?: string }>('/api/client/enterprise/members'),
-      ]);
-
+      const infoRes = await httpClient.admin.get<{ success: boolean; data?: EnterpriseInfo; error?: string }>(
+        '/api/client/enterprise/info'
+      );
       if (infoRes.ok && infoRes.data?.success && infoRes.data.data) {
         setEnterpriseInfo(infoRes.data.data);
       } else {
         setSectionErrorMessage(infoRes.data?.error || '获取企业信息失败');
       }
+    } catch (err: any) {
+      console.error('[EnterpriseSection] fetchInfo error:', err);
+      setSectionErrorMessage(err.message || '网络连接异常');
+    }
+  }, []);
 
+  const fetchMembers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const membersRes = await httpClient.admin.get<{ success: boolean; data?: EnterpriseMember[]; error?: string }>(
+        '/api/client/enterprise/members'
+      );
       if (membersRes.ok && membersRes.data?.success && Array.isArray(membersRes.data.data)) {
         setMembers(membersRes.data.data);
+        membersLoadedRef.current = true;
       }
     } catch (err: any) {
-      console.error('[EnterpriseSection] fetchData error:', err);
-      setSectionErrorMessage(err.message || '网络连接异常');
+      console.error('[EnterpriseSection] fetchMembers error:', err);
     } finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  const ensureMembersLoaded = useCallback(() => {
+    if (!membersLoadedRef.current) {
+      fetchMembers();
+    }
+  }, [fetchMembers]);
 
-  const currentCount = members.length;
+  const fetchData = useCallback(async () => {
+    await Promise.all([fetchInfo(), fetchMembers()]);
+  }, [fetchInfo, fetchMembers]);
+
+  useEffect(() => {
+    fetchInfo();
+  }, [fetchInfo]);
+
+  const currentCount = enterpriseInfo?.memberCount ?? 0;
   const maxStaffLimit = enterpriseInfo?.maxMembers && enterpriseInfo.maxMembers > 0 ? enterpriseInfo.maxMembers : DEFAULT_FALLBACK_STAFF_LIMIT;
   const isLimitReached = currentCount >= maxStaffLimit;
   const enterpriseName = enterpriseInfo?.name || '企业';
@@ -269,7 +289,13 @@ export const EnterpriseSection: React.FC = () => {
       <div className="hc-card overflow-hidden">
       {/* 卡片内部折叠头 */}
       <div
-        onClick={() => setIsCardCollapsed((prev) => !prev)}
+        onClick={() => {
+          const willExpand = isCardCollapsed;
+          setIsCardCollapsed((prev) => !prev);
+          if (willExpand) {
+            ensureMembersLoaded();
+          }
+        }}
         className="flex items-center justify-between gap-3 px-6 py-4 cursor-pointer select-none hover:bg-[var(--hc-surface-hover)]/45 transition-colors"
       >
         <div className="min-w-0">
