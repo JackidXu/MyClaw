@@ -276,7 +276,7 @@ body {
 }
 
 .dreaming-scene-star-soft {
-  background-color: rgba(59, 130, 246, 0.24);
+  background-color: rgba(255, 90, 31, 0.24);
 }
 
 .dreaming-scene-star-accent {
@@ -293,7 +293,7 @@ body {
 
 .dreaming-scene {
   background:
-    radial-gradient(circle at 20% 78%, rgba(59, 130, 246, 0.14), transparent 28%),
+    radial-gradient(circle at 20% 78%, rgba(255, 90, 31, 0.14), transparent 28%),
     linear-gradient(180deg, #eef7ff 0%, #f9fbff 52%, #fff6ee 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
 }
@@ -381,7 +381,7 @@ body {
 .dreaming-phase-card {
   border-color: rgba(148, 163, 184, 0.28);
   background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 12px 28px rgba(59, 130, 246, 0.08);
+  box-shadow: 0 12px 28px rgba(255, 90, 31, 0.08);
 }
 
 .dark .dreaming-phase-card {
@@ -1461,7 +1461,7 @@ select::-ms-expand {
   inset: -9px;
   border-radius: 19px;
   z-index: -1;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.28), rgba(59, 130, 246, 0) 68%);
+  background: radial-gradient(circle, rgba(255, 90, 31, 0.28), rgba(255, 90, 31, 0) 68%);
   animation: hcMarkHalo 3.4s ease-in-out infinite;
 }
 

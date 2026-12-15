@@ -48,7 +48,7 @@ const WelcomeDialog: React.FC<WelcomeDialogProps> = ({
         style={{
           background:
             'radial-gradient(640px 420px at 12% -6%, rgba(255, 77, 46, 0.07), transparent 70%), '
-            + 'radial-gradient(720px 480px at 88% 106%, rgba(59, 130, 246, 0.06), transparent 70%)',
+            + 'radial-gradient(720px 480px at 88% 106%, rgba(255, 90, 31, 0.06), transparent 70%)',
         }}
       />
 

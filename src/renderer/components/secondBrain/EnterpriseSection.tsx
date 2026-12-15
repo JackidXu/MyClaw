@@ -573,7 +573,7 @@ export const EnterpriseSection: React.FC = () => {
                 className={`w-full px-3 py-2 text-xs rounded-[9px] border bg-surface text-foreground focus:outline-none transition ${
                   addErrorMessage
                     ? 'border-destructive ring-1 ring-destructive/20'
-                    : 'border-[var(--hc-border-control)] focus:border-[var(--lobster-primary)] focus:ring-2 focus:ring-[var(--lobster-primary)]/15'
+                    : 'border-[var(--hc-border-control)] focus:border-primary focus:ring-2 focus:ring-primary/15'
                 }`}
               />
               {addErrorMessage && (
@@ -594,7 +594,7 @@ export const EnterpriseSection: React.FC = () => {
                 value={newRoleDesc}
                 onChange={(e) => setNewRoleDesc(e.target.value)}
                 placeholder="例如：销售 · 最活跃 / 外部顾问"
-                className="w-full px-3 py-2 text-xs rounded-[9px] border border-[var(--hc-border-control)] bg-surface text-foreground focus:outline-none focus:border-[var(--lobster-primary)] focus:ring-2 focus:ring-[var(--lobster-primary)]/15 transition"
+                className="w-full px-3 py-2 text-xs rounded-[9px] border border-[var(--hc-border-control)] bg-surface text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition"
               />
             </div>
 

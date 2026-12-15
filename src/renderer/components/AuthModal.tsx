@@ -280,7 +280,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onSuccess }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 mt-4 text-sm font-semibold text-white bg-primary rounded-xl hover:bg-primary/95 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none transition-all shadow-[0_4px_12px_rgba(59,130,246,0.15)]"
+            className="w-full py-3 mt-4 text-sm font-semibold text-white bg-primary rounded-xl hover:bg-primary/95 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none transition-all shadow-[0_4px_12px_rgba(255,90,31,0.15)]"
           >
             {loading ? loadingText : isLogin ? i18nService.t('authLoginButton') : i18nService.t('authRegisterAndLoginButton')}
           </button>

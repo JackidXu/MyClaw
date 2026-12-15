@@ -998,7 +998,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                   <div className="flex flex-col items-center animate-fade-in-up">
                     <AgentAvatarIcon
                       avatar={activeExpert.avatar}
-                      className="mx-auto h-[58px] w-[58px] rounded-[17px] shadow-[0_6px_18px_rgba(59,130,246,0.22)] mb-3.5 ring-2 ring-background"
+                      className="mx-auto h-[58px] w-[58px] rounded-[17px] shadow-[0_6px_18px_rgba(255,90,31,0.22)] mb-3.5 ring-2 ring-background"
                     />
                     <h2 className="text-[25px] font-semibold tracking-[-0.015em] text-foreground leading-tight">
                       {activeExpert.name}
@@ -1010,7 +1010,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                 ) : (
                   <>
                     <HomeSkinEmblem
-                      className="mx-auto h-[58px] w-[58px] rounded-[17px] shadow-[0_6px_18px_rgba(59,130,246,0.22)] animate-fade-in-up"
+                      className="mx-auto h-[58px] w-[58px] rounded-[17px] shadow-[0_6px_18px_rgba(255,90,31,0.22)] animate-fade-in-up"
                     />
                     <h2
                       className="mt-[18px] text-[25px] font-semibold leading-tight tracking-[-0.015em] text-foreground animate-fade-in-up"

@@ -26,8 +26,8 @@
   --lobster-input-border: rgba(0,0,0,0.08);
   --lobster-scroll-thumb: #D4D4D4;
   --lobster-scroll-thumb-hover: #A3A3A3;
-  --lobster-gradient-1: rgba(59,130,246,0.06);
-  --lobster-gradient-2: rgba(59,130,246,0.02);
+  --lobster-gradient-1: rgba(255,90,31,0.06);
+  --lobster-gradient-2: rgba(255,90,31,0.02);
   --lobster-destructive: #ff4d4f;
   --lobster-destructive-foreground: #ffffff;
   --lobster-success: #52c41a;
@@ -73,8 +73,8 @@
   --lobster-input-border: rgba(42,46,56,0.6);
   --lobster-scroll-thumb: #374151;
   --lobster-scroll-thumb-hover: #4B5563;
-  --lobster-gradient-1: rgba(59,130,246,0.08);
-  --lobster-gradient-2: rgba(59,130,246,0.04);
+  --lobster-gradient-1: rgba(255,90,31,0.08);
+  --lobster-gradient-2: rgba(255,90,31,0.04);
   --lobster-destructive: #ff4d4f;
   --lobster-destructive-foreground: #ffffff;
   --lobster-success: #52c41a;
