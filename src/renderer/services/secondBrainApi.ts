@@ -942,6 +942,64 @@ export async function reportChat(params: ReportChatParams): Promise<void> {
   await post<unknown>('/fmp/chat/report', params);
 }
 
+/** 企业员工信息 */
+export interface EnterpriseMemberItem {
+  memberId: number;
+  userId: number;
+  username: string;
+  displayName: string;
+  role: string;
+  status: string;
+  createdAt: string;
+  isUnlimitedQuota?: boolean;
+  remainQuota?: number;
+  usedQuota?: number;
+  roleDesc?: string;
+}
+
+const ENTERPRISE_MEMBERS_CACHE_TTL_MS = 30 * 1000;
+let enterpriseMembersCache: { data: EnterpriseMemberItem[]; expiresAt: number } | null = null;
+let enterpriseMembersInflight: Promise<EnterpriseMemberItem[]> | null = null;
+
+/** 清除企业成员列表内存缓存 */
+export function invalidateEnterpriseMembersCache(): void {
+  enterpriseMembersCache = null;
+}
+
+/**
+ * 获取企业员工列表（带 30 秒短时缓存与并发请求合并，避免同页面重复拉取）
+ */
+export async function fetchEnterpriseMembers(forceRefresh = false): Promise<EnterpriseMemberItem[]> {
+  if (!forceRefresh && enterpriseMembersCache && Date.now() < enterpriseMembersCache.expiresAt) {
+    return enterpriseMembersCache.data;
+  }
+
+  if (!forceRefresh && enterpriseMembersInflight) {
+    return enterpriseMembersInflight;
+  }
+
+  const req = httpClient.admin
+    .get<{ success: boolean; data?: EnterpriseMemberItem[]; error?: string }>('/api/client/enterprise/members')
+    .then((res) => {
+      if (res.ok && res.data?.success && Array.isArray(res.data.data)) {
+        enterpriseMembersCache = {
+          data: res.data.data,
+          expiresAt: Date.now() + ENTERPRISE_MEMBERS_CACHE_TTL_MS,
+        };
+        return res.data.data;
+      }
+      throw new Error(res.data?.error || res.error || '获取企业成员列表失败');
+    })
+    .finally(() => {
+      if (enterpriseMembersInflight === req) {
+        enterpriseMembersInflight = null;
+      }
+    });
+
+  enterpriseMembersInflight = req;
+  return req;
+}
+
 export const secondBrainApi = {
   fetchCognitionStats,
   fetchCognitionTrend,

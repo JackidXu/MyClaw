@@ -9,6 +9,11 @@ import {
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { httpClient } from '../../services/httpClient';
+import {
+  type EnterpriseMemberItem,
+  fetchEnterpriseMembers,
+  invalidateEnterpriseMembersCache,
+} from '../../services/secondBrainApi';
 import Modal from '../common/Modal';
 
 // 默认兜底最多支持 50 名员工席位（优先以后端接口返回为准）
@@ -26,19 +31,7 @@ interface EnterpriseInfo {
   secondBrainExpireAt: string | null;
 }
 
-interface EnterpriseMember {
-  memberId: number;
-  userId: number;
-  username: string;
-  displayName: string;
-  role: string;
-  status: string;
-  createdAt: string;
-  isUnlimitedQuota?: boolean;
-  remainQuota?: number;
-  usedQuota?: number;
-  roleDesc?: string;
-}
+type EnterpriseMember = EnterpriseMemberItem;
 
 export const EnterpriseSection: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -86,16 +79,12 @@ export const EnterpriseSection: React.FC = () => {
     }
   }, []);
 
-  const fetchMembers = useCallback(async () => {
+  const fetchMembers = useCallback(async (forceRefresh = false) => {
     setLoading(true);
     try {
-      const membersRes = await httpClient.admin.get<{ success: boolean; data?: EnterpriseMember[]; error?: string }>(
-        '/api/client/enterprise/members'
-      );
-      if (membersRes.ok && membersRes.data?.success && Array.isArray(membersRes.data.data)) {
-        setMembers(membersRes.data.data);
-        membersLoadedRef.current = true;
-      }
+      const list = await fetchEnterpriseMembers(forceRefresh);
+      setMembers(list);
+      membersLoadedRef.current = true;
     } catch (err: any) {
       console.error('[EnterpriseSection] fetchMembers error:', err);
     } finally {
@@ -110,7 +99,8 @@ export const EnterpriseSection: React.FC = () => {
   }, [fetchMembers]);
 
   const fetchData = useCallback(async () => {
-    await Promise.all([fetchInfo(), fetchMembers()]);
+    invalidateEnterpriseMembersCache();
+    await Promise.all([fetchInfo(), fetchMembers(true)]);
   }, [fetchInfo, fetchMembers]);
 
   useEffect(() => {

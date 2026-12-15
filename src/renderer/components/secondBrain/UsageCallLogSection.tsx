@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 
-import { httpClient } from '../../services/httpClient';
 import { i18nService } from '../../services/i18n';
 import {
   type CallLogItem,
+  fetchEnterpriseMembers,
   fetchFmpCallLogs,
 } from '../../services/secondBrainApi';
 
@@ -53,17 +53,11 @@ export const UsageCallLogSection: React.FC<UsageCallLogSectionProps> = ({
   useEffect(() => {
     if (!isOwner) return;
     let cancelled = false;
-    httpClient.admin
-      .get<{
-        success: boolean;
-        data?: Array<{ userId: number; displayName?: string; username?: string }>;
-      }>('/api/client/enterprise/members')
-      .then((res) => {
-        if (cancelled || !res.ok || !res.data?.success || !Array.isArray(res.data.data)) {
-          return;
-        }
+    fetchEnterpriseMembers()
+      .then((members) => {
+        if (cancelled) return;
         const map: Record<number, string> = {};
-        for (const member of res.data.data) {
+        for (const member of members) {
           const name = member.displayName || member.username;
           if (member.userId && name) {
             map[member.userId] = name;
