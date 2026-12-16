@@ -5,6 +5,7 @@ import {
   PlusIcon,
 } from '@heroicons/react/24/outline';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 import { stripAssistantImageDiagnostic } from '../../../shared/cowork/assistantImageDiagnostic';
 import {
@@ -20,6 +21,7 @@ import { ModelPresetId, parseModelPresetId } from '../../../shared/modelPresets/
 import { i18nService } from '../../services/i18n';
 import { secondBrainApi } from '../../services/secondBrainApi';
 import { vipService } from '../../services/vipService';
+import type { RootState } from '../../store';
 import type { CoworkMessage, CoworkMessageMetadata } from '../../types/cowork';
 import { formatMessageDateTime, formatMessageShortDateTime } from '../../utils/tokenFormat';
 import BalancedModelIcon from '../icons/BalancedModelIcon';
@@ -98,7 +100,9 @@ const ReportSecondBrainButton: React.FC<{
     };
   }, []);
 
-  if (!hasSecondBrain) {
+  const userRole = useSelector((state: RootState) => state.auth.userRole);
+
+  if (!hasSecondBrain || userRole === 'staff') {
     return null;
   }
 

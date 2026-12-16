@@ -23,7 +23,20 @@ export const AuthIpcChannel = {
   GetAuthCredentials: 'auth:getAuthCredentials',
   SetAuthCredentials: 'auth:setAuthCredentials',
   ClearAuthCredentials: 'auth:clearAuthCredentials',
+  RefreshUserProfile: 'auth:refreshUserProfile',
+  UserProfileUpdated: 'auth:userProfileUpdated',
 } as const;
+
+export interface ClientUserProfile {
+  id: number;
+  username: string;
+  displayName: string;
+  quota: number;
+  usedQuota: number;
+  role?: 'owner' | 'staff' | 'individual';
+  enterpriseName?: string;
+  ownerUserId?: number | string | null;
+}
 
 export interface StoredAuthCredentials {
   session: string | null;

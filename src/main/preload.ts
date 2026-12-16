@@ -1715,6 +1715,14 @@ contextBridge.exposeInMainWorld('electron', {
       ownerUserId?: string;
     }) => ipcRenderer.invoke(AuthIpcChannel.SetAuthCredentials, credentials),
     clearAuthCredentials: () => ipcRenderer.invoke(AuthIpcChannel.ClearAuthCredentials),
+    refreshUserProfile: () => ipcRenderer.invoke(AuthIpcChannel.RefreshUserProfile),
+    onUserProfileUpdated: (callback: (profile: unknown) => void) => {
+      const handler = (_event: Electron.IpcRendererEvent, profile: unknown) => callback(profile);
+      ipcRenderer.on(AuthIpcChannel.UserProfileUpdated, handler);
+      return () => {
+        ipcRenderer.removeListener(AuthIpcChannel.UserProfileUpdated, handler);
+      };
+    },
     getModels: () => ipcRenderer.invoke(AuthIpcChannel.GetModels),
     getPricingCatalog: async () => ({ success: false, error: 'Pricing catalog offline' }),
     getProfileSummary: () => ipcRenderer.invoke(AuthIpcChannel.GetProfileSummary),

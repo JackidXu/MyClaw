@@ -61,6 +61,7 @@ import { buildWorkspaceChangesArtifact } from '../shared/artifactPreview/workspa
 import { createAccountOwnerKey } from '../shared/auth/accountOwner';
 import {
   AUTH_STORE_KEYS,
+  type ClientUserProfile,
   AuthIpcChannel,
   type AuthLifecycleEvent,
   AuthLifecycleEventType,
@@ -8942,12 +8943,69 @@ if (!gotTheLock) {
         if (prevToken !== currentToken || !mainVipService.getVipStatus().authorized) {
           void mainVipService.refreshVipStatus();
         }
+        if (prevToken !== currentToken) {
+          void refreshUserProfileFromMain();
+        }
       } else {
         mainVipService.resetVipStatus();
       }
       return { success: true };
     },
   );
+
+  const refreshUserProfileFromMain = async (): Promise<{
+    success: boolean;
+    data?: ClientUserProfile;
+    error?: string;
+  }> => {
+    const store = getStore();
+    const token = store?.get<string>(AUTH_STORE_KEYS.SessionToken);
+    if (!token) {
+      return { success: false, error: 'Not authenticated' };
+    }
+    try {
+      const response = await fetch(`${getAdminBaseUrl()}/api/client/user-profile`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const payload = (await response.json().catch((): null => null)) as {
+        success?: boolean;
+        data?: ClientUserProfile;
+        error?: string;
+      } | null;
+
+      if (!response.ok || !payload?.success || !payload.data) {
+        return {
+          success: false,
+          error: payload?.error || `HTTP ${response.status}`,
+        };
+      }
+
+      const profile = payload.data;
+      if (profile.ownerUserId !== undefined && profile.ownerUserId !== null && String(profile.ownerUserId).trim() !== '') {
+        store?.set(AUTH_STORE_KEYS.OwnerUserId, String(profile.ownerUserId));
+      } else {
+        store?.delete(AUTH_STORE_KEYS.OwnerUserId);
+      }
+      if (profile.role) {
+        store?.set(AUTH_STORE_KEYS.Role, profile.role);
+      }
+
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send(AuthIpcChannel.UserProfileUpdated, profile);
+      }
+      return { success: true, data: profile };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+  };
+
+  ipcMain.handle(AuthIpcChannel.RefreshUserProfile, async () => refreshUserProfileFromMain());
 
   ipcMain.handle(AuthIpcChannel.ClearAuthCredentials, async () => {
     const store = getStore();

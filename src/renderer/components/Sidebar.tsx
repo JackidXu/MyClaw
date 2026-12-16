@@ -11,7 +11,6 @@ import { agentService } from '../services/agent';
 import { AUTH_STORAGE_KEYS, logoutAndDeactivate } from '../services/authStorage';
 import { configService } from '../services/config';
 import { coworkService } from '../services/cowork';
-import { httpClient } from '../services/httpClient';
 import { i18nService } from '../services/i18n';
 import { LogReporterAction, reportYdAnalyzer } from '../services/logReporter';
 import { fetchCognitionStats } from '../services/secondBrainApi';
@@ -417,22 +416,10 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       const fetchPromise = (async () => {
         // 统一通过管理后台后端代理查询用户最新配额与昵称 (携带用户访问令牌)
-        const selfResp = await httpClient.admin.get<{
-          success: boolean;
-          data?: {
-            id: number;
-            username: string;
-            displayName: string;
-            quota: number;
-            usedQuota: number;
-            role?: 'owner' | 'staff' | 'individual';
-            enterpriseName?: string;
-          };
-          error?: string;
-        }>('/api/client/user-profile');
+        const selfResp = await window.electron?.auth?.refreshUserProfile?.();
 
-        if (selfResp.ok && selfResp.data && selfResp.data.success) {
-          const userProfile = selfResp.data.data;
+        if (selfResp && selfResp.success && selfResp.data) {
+          const userProfile = selfResp.data;
           remainQuota = Number(userProfile?.quota || 0);
           const rawAccount = userProfile?.username || userProfile?.displayName || '';
           setAccountUsername(rawAccount);
@@ -440,7 +427,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             dispatch(setAuthUserRole(userProfile.role));
           }
         } else {
-          const errorMsg = selfResp.data?.error || i18nService.t('sidebarGetUserInfoFailed');
+          const errorMsg = selfResp?.error || i18nService.t('sidebarGetUserInfoFailed');
           throw new Error(errorMsg);
         }
       })();
