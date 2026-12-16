@@ -26,9 +26,6 @@ jobs:
   build-macos:
     if: ${{ github.event_name == 'push' || inputs.build_macos }}
     runs-on: macos-latest
-    strategy:
-      matrix:
-        arch: [arm64, x64]
     steps:
       - uses: actions/checkout@v4
       
@@ -50,9 +47,9 @@ jobs:
             ~/Library/Caches/pnpm
             vendor/openclaw-runtime
             vendor/openclaw-plugins
-          key: openclaw-deps-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('package-lock.json') }}
+          key: openclaw-deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: |
-            openclaw-deps-${{ runner.os }}-${{ matrix.arch }}-
+            openclaw-deps-${{ runner.os }}-
       
       # 若是 tag 触发，则在安装依赖前动态修改 package.json 的版本，确保打包后的版本与 tag 统一
       - name: Sync version to package.json
@@ -104,8 +101,8 @@ jobs:
           # 验证证书加载
           security find-identity -v -p codesigning
 
-      - name: Build macOS
-        run: npm run dist:mac:${{ matrix.arch }} -- --publish never
+      - name: Build macOS (arm64)
+        run: npm run dist:mac:arm64 -- --publish never
         env:
           # 显式指定证书身份名称（不带 Developer ID Application: 前缀，electron-builder 规范）
           CSC_NAME: "Huizhou Bancheng Media Co., Ltd. (VNH5J9U65J)"
@@ -115,10 +112,28 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
 
-      
-      - uses: actions/upload-artifact@v4
+      - name: Upload macOS arm64 Artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: macos-build-${{ matrix.arch }}
+          name: macos-build-arm64
+          path: release/*.dmg
+          retention-days: 7
+
+      - name: Build macOS (x64)
+        run: |
+          rm -f release/*.dmg
+          npm run dist:mac:x64 -- --publish never
+        env:
+          CSC_NAME: "Huizhou Bancheng Media Co., Ltd. (VNH5J9U65J)"
+          CSC_KEYCHAIN: ${{ env.KEYCHAIN_PATH }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      - name: Upload macOS x64 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build-x64
           path: release/*.dmg
           retention-days: 7
 
