@@ -2394,6 +2394,21 @@ interface IElectronAPI {
       ownerUserId?: string;
     }) => Promise<{ success: boolean }>;
     clearAuthCredentials: () => Promise<{ success: boolean }>;
+    refreshUserProfile: () => Promise<{
+      success: boolean;
+      data?: {
+        id: number;
+        username: string;
+        displayName: string;
+        quota: number;
+        usedQuota: number;
+        role?: 'owner' | 'staff' | 'individual';
+        enterpriseName?: string;
+        ownerUserId?: number | string | null;
+      };
+      error?: string;
+    }>;
+    onUserProfileUpdated: (callback: (profile: unknown) => void) => () => void;
     getModels: () => Promise<{
       success: boolean;
       models?: Array<{
