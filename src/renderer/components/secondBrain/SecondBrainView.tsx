@@ -101,6 +101,7 @@ function formatDate(ts: string | number): string {
 const SecondBrainView: React.FC<SecondBrainViewProps> = ({
   isSidebarCollapsed,
   onToggleSidebar,
+  onNewChat,
   updateBadge,
 }) => {
   const [materialTab, setMaterialTab] = useState<MaterialTab>('文档');
@@ -121,6 +122,13 @@ const SecondBrainView: React.FC<SecondBrainViewProps> = ({
 
   /** 当前用户角色（owner / staff / individual） */
   const userRole = useSelector((state: RootState) => state.auth.userRole);
+
+  /** 员工角色无权访问第二大脑页面，直接跳转回新建任务页面 */
+  useEffect(() => {
+    if (userRole === 'staff') {
+      onNewChat?.();
+    }
+  }, [userRole, onNewChat]);
 
   /** 今日/近7日 AI 自动吸收相关 */
   const [todayAdoptedList, setTodayAdoptedList] = useState<CognitionItem[]>([]);

@@ -11,6 +11,7 @@ export const expertsAndCoworkTranslations = {
     // CoworkPromptInput
     coworkExpiredNotice: '软件账号授权已到期{date}，请联系管理员续费',
     coworkSecondBrainTitle: '我的第二大脑',
+    coworkSecondBrainTitleStaff: '老板的第二大脑',
     coworkSecondBrainTip: '启用后，AI 将结合你的长期认知、思考方式和决策习惯回答问题',
     coworkCapabilitiesCount: '{count}个专家能力',
     coworkExpandCapabilities: '点击展开专家能力',
@@ -144,6 +145,7 @@ export const expertsAndCoworkTranslations = {
     // CoworkPromptInput
     coworkExpiredNotice: 'Account license has expired{date}, please contact admin to renew',
     coworkSecondBrainTitle: 'My Second Brain',
+    coworkSecondBrainTitleStaff: "Boss's Second Brain",
     coworkSecondBrainTip: 'When enabled, AI answers questions combining your long-term cognition, thinking patterns and decision habits',
     coworkCapabilitiesCount: '{count} capabilities',
     coworkExpandCapabilities: 'Click to expand capabilities',

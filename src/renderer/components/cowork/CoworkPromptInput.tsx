@@ -3644,7 +3644,9 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
       <div className="relative group ml-auto flex shrink-0 items-center">
         <div className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-xs text-foreground border border-[var(--hc-border-card)] transition-colors hover:border-[var(--hc-border-control)]">
           <BrainIcon className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span className="font-medium select-none text-[12px] text-foreground">{i18nService.t('coworkSecondBrainTitle')}</span>
+          <span className="font-medium select-none text-[12px] text-foreground">
+            {i18nService.t(auth.userRole === 'staff' ? 'coworkSecondBrainTitleStaff' : 'coworkSecondBrainTitle')}
+          </span>
           <button
             type="button"
             role="switch"

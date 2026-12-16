@@ -238,35 +238,19 @@ const Sidebar: React.FC<SidebarProps> = ({
   const [isLibraryMenuExpanded, setIsLibraryMenuExpanded] = useState(false);
   const [pendingCognitionCount, setPendingCognitionCount] = useState<number>(0);
 
-  const [hasSecondBrain, setHasSecondBrain] = useState<boolean>(false);
+  const userRole = useSelector((state: RootState) => state.auth.userRole);
+  const [secondBrainGranted, setSecondBrainGranted] = useState<boolean>(() => vipService.hasSecondBrainPermission());
 
   useEffect(() => {
-    let cancelled = false;
-    const updateSecondBrainVisibility = async (granted = vipService.hasSecondBrainPermission()) => {
-      try {
-        const creds = await window.electron?.auth?.getAuthCredentials?.();
-        const isStaff = creds?.role === 'staff';
-        if (!cancelled) {
-          setHasSecondBrain(!isStaff && granted);
-        }
-      } catch {
-        if (!cancelled) {
-          setHasSecondBrain(granted);
-        }
-      }
-    };
-
-    updateSecondBrainVisibility();
-
     const unsubscribe = vipService.subscribe((state) => {
-      const granted = state.authorized && state.permissions.includes('secondBrain');
-      updateSecondBrainVisibility(granted);
+      setSecondBrainGranted(state.authorized && state.permissions.includes('secondBrain'));
     });
     return () => {
-      cancelled = true;
       unsubscribe();
     };
   }, []);
+
+  const hasSecondBrain = userRole !== 'staff' && secondBrainGranted;
 
   /** 加载待确认认知数，用于侧边栏徽章显示（仅在有第二大脑权限时初始化请求一次，后续通过事件精准更新） */
   useEffect(() => {
@@ -324,7 +308,6 @@ const Sidebar: React.FC<SidebarProps> = ({
   const [editNickname, setEditNickname] = useState('');
   const [editAvatar, setEditAvatar] = useState('');
   const [showConfirmDeactivate, setShowConfirmDeactivate] = useState(false);
-  const [userRole, setUserRole] = useState<'owner' | 'staff' | 'individual'>('individual');
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isReportIssueModalOpen, setIsReportIssueModalOpen] = useState(false);
@@ -454,13 +437,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           const rawAccount = userProfile?.username || userProfile?.displayName || '';
           setAccountUsername(rawAccount);
           if (userProfile?.role) {
-            setUserRole(userProfile.role);
             dispatch(setAuthUserRole(userProfile.role));
-            try {
-              localStorage.setItem('heyclaw_role', userProfile.role);
-            } catch {
-              // ignore storage errors
-            }
           }
         } else {
           const errorMsg = selfResp.data?.error || i18nService.t('sidebarGetUserInfoFailed');
