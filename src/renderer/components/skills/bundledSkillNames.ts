@@ -89,7 +89,6 @@ export const BUNDLED_SKILL_DISPLAY_NAMES: Record<string, LocalizedText> = {
   'motion-video': { zh: '动效视频制作', en: 'Motion Video' },
   'video-maker': { zh: '视频制作', en: 'Video Maker' },
   'image-design': { zh: '图片设计', en: 'Image Design' },
-  'talking-head-motion-cut': { zh: '口播动效剪辑', en: 'Talking Head Motion Cut' },
   'script-to-motion-video': { zh: '文案生成动效视频', en: 'Script to Motion Video' },
   'talking-head-cover': { zh: '口播视频封面图', en: 'Talking Head Cover' },
   'moments-seeding': { zh: '朋友圈种草', en: 'Moments Seeding' },
@@ -102,6 +101,10 @@ export const BUNDLED_SKILL_DISPLAY_NAMES: Record<string, LocalizedText> = {
   'chaohui-onboarding': { zh: '超会 AI 接入向导', en: 'Chaohui Onboarding' },
   'chaohui-douyin-content-coach': { zh: '抖音内容改善顾问', en: 'Douyin Content Coach' },
   'chaohui-avatar-video-generator': { zh: '数字人口播视频生成', en: 'Avatar Video Generator' },
+  'talking-head-motion-cut-floating-card': { zh: '口播动效剪辑浮卡版', en: 'Talking Head Motion Cut Floating Card' },
+  'talking-head-motion-cut-split': { zh: '口播动效剪辑分屏版', en: 'Talking Head Motion Cut Split' },
+  'talking-head-motion-cut-landscape': { zh: '口播动效剪辑横屏版', en: 'Talking Head Motion Cut Landscape' },
+  'talking-head-motion-cut-window': { zh: '口播动效剪辑窗口版', en: 'Talking Head Motion Cut Window' },
 };
 
 /**

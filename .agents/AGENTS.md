@@ -59,10 +59,12 @@
 
 ## 4. 专项规范与检查清单
 
-### 4.1 内置技能双配置闭环
-在 `SKILLs/<skill-name>` 新增/更新内置技能，必须同步以下两处：
-1. `SKILLs/skills.config.json`：`defaults` 字典中登记白名单条目；
-2. `src/renderer/components/skills/bundledSkillNames.ts`：登记中英文对照。
+### 4.1 内置技能双配置闭环与版本规范
+在 `SKILLs/<skill-name>` 新增/更新内置技能，必须同步以下配置：
+1. **命名规范**：技能目录名、`skills.config.json` 键名及 `bundledSkillNames.ts` 键名必须使用英文 `kebab-case`（如 `talking-head-motion-cut-window`），严禁使用中文作为目录名或键名；
+2. `SKILLs/skills.config.json`：`defaults` 字典中登记白名单条目；
+3. `src/renderer/components/skills/bundledSkillNames.ts`：登记中英文对照；
+4. **版本号规范**：`SKILL.md` frontmatter 必须包含 `version` 字段——新增技能默认设为 `1.0.0`；覆盖更新已有技能时必须**递增版本号**（如 `1.0.0` → `1.0.1`），否则 `skillManager.syncBundledSkillsToUserData()` 不会触发老用户本地技能的自动覆盖更新。
 
 ### 4.2 管理类独立页面视觉规范
 管理类页面必须遵循：

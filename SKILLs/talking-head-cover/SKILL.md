@@ -1,18 +1,18 @@
 ---
 name: 口播视频封面图
-description: 口播视频封面图（talking-head-cover）—— 面向 Doubao-Seedream-4.5 的图像生成提示词优化技能。基于「主体-场景-风格-道具」四要素结构，把简短需求改写为细节丰富、可控性强的生图提示词，覆盖文生图、图生图、组图、海报排版等场景。Optimizes image generation prompts for Doubao-Seedream-4.5 using Subject-Context-Style-PROPS structure. Use this skill when generating images, creating illustrations, photos, visual assets, editing images, designing posters, or crafting prompts for any image generation task. Also use this skill when the user asks to generate a cover image for a talking-head video (口播视频封面图/短视频口播封面). 口播封面扩展两模块：视频抽帧获取人物形象、转录文案总结标题。
-version: 1.0.0
+version: 1.0.1
+description: 口播视频封面图（talking-head-cover）—— 面向 Doubao-Seedream-5.5 的图像生成提示词优化技能。基于「主体-场景-风格-道具」四要素结构，把简短需求改写为细节丰富、可控性强的生图提示词，覆盖文生图、图生图、组图、海报排版等场景。Optimizes image generation prompts for Doubao-Seedream-5.5 using Subject-Context-Style-PROPS structure. Use this skill when generating images, creating illustrations, photos, visual assets, editing images, designing posters, or crafting prompts for any image generation task. Also use this skill when the user asks to generate a cover image for a talking-head video (口播视频封面图/短视频口播封面). 口播封面扩展两模块：视频抽帧获取人物形象、转录文案总结标题。
 ---
 
 # 口播视频封面图（talking-head-cover）— 基于 image-design 提示词方法，新增抽帧/转录两模块
 
 ## 模型适配说明
 
-本技能面向 **Doubao-Seedream-4.5**（字节跳动 Seed 团队研发的统一图像生成与编辑模型）设计。该模型将文生图、图生图、组图生成融合于同一架构，提示词设计应充分调用其核心能力：
+本技能面向 **Doubao-Seedream-5.5**（字节跳动 Seed 团队研发的统一图像生成与编辑模型）设计。该模型将文生图、图生图、组图生成融合于同一架构，提示词设计应充分调用其核心能力：
 
 | 维度    | 能力                                             |
 | ----- | ---------------------------------------------- |
-| 提示词语言 | 中英双语原生支持（中文场景优先用中文，能精准理解复杂长指令）                 |
+| 提示词语言 | 跟随用户需求输入语言：中文需求用中文提示词，英文需求用英文提示词，不额外翻译、不中英混杂                 |
 | 输出分辨率 | 1K / 2K / 4K（4K 最大可达 4096×4096，约 4MP）          |
 | 宽高比   | 1:1、4:3、3:4、16:9、9:16、3:2、2:3、21:9（比例范围 1/3–3） |
 | 参考图输入 | 最多 10 张，仅支持 JPEG / PNG，单张 ≤ 10MB               |
@@ -23,7 +23,7 @@ version: 1.0.0
 
 **该模型特别擅长**：电商产品图、营销海报、口播或知识讲解封面、品牌视觉、多图故事板、参考图编辑（换装/换背景/风格迁移）、影视质感画面、角色一致性系列图。
 
-> 出图默认使用 Doubao-Seedream-4.5，无需在提示词中指定模型名称。
+> 出图默认使用 Doubao-Seedream-5.5，无需在提示词中指定模型名称。
 
 ---
 
@@ -111,7 +111,7 @@ version: 1.0.0
 - **只写要什么，不写不要什么** — 把所有「排除项」改写为「包含项」（如「不要模糊」→「清晰锐利」）
 - **具体胜于模糊** —「15° 黄金时刻侧光」优于「光线不错」
 - **自然流畅** — 把各要素编织成一段连贯描述，不要写成项目符号列表
-- **双语择优** — 中文场景用中文写提示词（模型原生支持），技术 / 摄影术语可保留英文
+- **语言跟随需求** — 用户使用中文提出需求，最终发送给生图模型的提示词使用中文；用户使用英文提出需求，最终提示词使用英文。按本文原有方法生成提示词后，统一使用与需求相同的语言，不额外翻译、不中英混杂；模型名、数字、尺寸等固定标记可原样保留
 - **参考图分层锁定** — 当提供参考图时，将主体属性分两层处理：身份层（五官 / 脸型 / 发型 / 体型 / 标志性特征、产品形状 / Logo / 核心结构）硬锁不变；搭配层（衣着颜色 / 款式 / 配饰、姿势 / 表情、产品配色 / 包装材质）应与目标画面色调 / 氛围 / 场景协调，冲突时主动调整为协调版本（如深色海报中参考图浅色衣改深色系），调整须在提示词中显式声明
 - **不单调** — 每张图至少补充 3 个与主体 / 场景叙事关联的道具或装饰元素，弥补「主体 + 背景」的空旷感；道具服务于叙事与氛围，不堆砌、不套模板
 
@@ -179,7 +179,7 @@ version: 1.0.0
 
 ### 角色一致性
 
-当同一角色需在多张图中保持可识别时（Doubao-Seedream-4.5 的主体锁定能力支持此场景）：
+当同一角色需在多张图中保持可识别时（Doubao-Seedream-5.5 的主体锁定能力支持此场景）：
 
 - 包含 **至少 3 个可识别视觉标记**（标志性疤痕、签名款服饰、独特发型、特征性配饰）
 - 使用锚定词：「标志性的」「签名款」「总是戴着」「永远带着」
@@ -203,7 +203,7 @@ version: 1.0.0
 
 ### 目的驱动增强
 
-按用途调整提示词（Doubao-Seedream-4.5 在电商、海报、品牌场景表现突出）：
+按用途调整提示词（Doubao-Seedream-5.5 在电商、海报、品牌场景表现突出）：
 
 | 用途        | 重点                   |
 | --------- | -------------------- |
@@ -219,7 +219,7 @@ version: 1.0.0
 
 ## 图像编辑（基于参考图生成）
 
-当用户提供参考图时（Doubao-Seedream-4.5 统一架构原生支持图生图），按以下流程处理，避免主体与目标画面氛围不搭配：
+当用户提供参考图时（Doubao-Seedream-5.5 统一架构原生支持图生图），按以下流程处理，避免主体与目标画面氛围不搭配：
 
 ### Step 1 — 判断参考图用法
 

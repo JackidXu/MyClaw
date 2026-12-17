@@ -306,10 +306,6 @@
       "order": 10180,
       "enabled": true
     },
-    "talking-head-motion-cut": {
-      "order": 10190,
-      "enabled": true
-    },
     "script-to-motion-video": {
       "order": 10200,
       "enabled": true
@@ -356,6 +352,22 @@
     },
     "chaohui-avatar-video-generator": {
       "order": 10310,
+      "enabled": true
+    },
+    "talking-head-motion-cut-floating-card": {
+      "order": 10320,
+      "enabled": true
+    },
+    "talking-head-motion-cut-split": {
+      "order": 10330,
+      "enabled": true
+    },
+    "talking-head-motion-cut-landscape": {
+      "order": 10340,
+      "enabled": true
+    },
+    "talking-head-motion-cut-window": {
+      "order": 10350,
       "enabled": true
     }
   }

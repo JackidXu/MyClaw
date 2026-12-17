@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!--
+口播动效剪辑横屏版 · 横屏骨架：参考驱动的双栏信息舞台 + 常驻真人窗。
+使用前：按 design-guide.md 填满 :root；替换主题标题、段落、字幕与时间码。
+此文件不是固定配色/字体模板，也不是固定内容场景顺序。可按语义增加流程、步骤、媒体、对比等 card-host。
+-->
+<style>
+:root {
+  --c-bg:; --c-surface:; --c-surface-soft:;
+  --c-text:; --c-text-dim:; --c-primary:; --c-accent:;
+  --c-line:; --c-shadow:; --c-glow:; --c-code:; --c-code-text:;
+  --c-info:; --c-progress:; --c-success:; --c-warning:; --c-danger:;
+  --c-info-soft:; --c-progress-soft:; --c-success-soft:; --c-warning-soft:; --c-danger-soft:;
+  --c-subtitle-bg:; --c-subtitle-text:; --c-on-accent:;
+  --font-title:; --font-body:; --font-mono:;
+  --person-x:; --person-y:; --person-w:; --person-h:; --person-radius:; --person-object-x:;
+  --info-x:; --info-y:; --info-w:; --info-h:;
+  --title-size:; --title-leading:; --meta-size:; --body-size:;
+  --subtitle-size:; --subtitle-leading:; --panel-radius:;
+  --subtitle-x:; --subtitle-y:; --subtitle-w:; --subtitle-h:;
+  --subtitle-fullscreen-x:; --subtitle-fullscreen-y:; --subtitle-fullscreen-w:;
+}
+* { box-sizing:border-box; }
+html,body { margin:0; width:100%; height:100%; overflow:hidden; background:transparent; font-family:var(--font-body); }
+#stage { position:relative; width:100%; height:100%; overflow:hidden; background:var(--c-bg); }
+.video-wrapper { position:absolute; z-index:6; left:var(--person-x); top:var(--person-y); width:var(--person-w); height:var(--person-h); overflow:hidden; border-radius:var(--person-radius); }
+.video-wrapper video,.fullscreen-presenter { width:100%; height:100%; object-fit:cover; object-position:var(--person-object-x) center; }
+.fullscreen-presenter { position:absolute; z-index:5; inset:0; opacity:0; pointer-events:none; }
+#stage[data-presenter-mode="fullscreen"] .split-stage,
+#stage[data-presenter-mode="fullscreen"] .motion-zone { opacity:0; }
+.card-host[data-track-index="10"] { left:var(--subtitle-x); top:var(--subtitle-y); width:var(--subtitle-w); height:var(--subtitle-h); }
+#stage[data-presenter-mode="fullscreen"] .card-host[data-track-index="10"] { left:var(--subtitle-fullscreen-x); top:var(--subtitle-fullscreen-y); width:var(--subtitle-fullscreen-w); }
+.card-host { position:absolute; pointer-events:none; overflow:visible; }
+.card-host .card,.root { position:relative; width:100%; height:100%; }
+.card-host[data-track-index="10"] { z-index:10; }
+.split-stage { position:absolute; inset:0; background:var(--c-bg); }
+.chapter { position:absolute; left:var(--info-x); top:var(--info-y); width:var(--info-w); }
+.kicker { color:var(--c-primary); font:600 var(--meta-size)/1.3 var(--font-mono); letter-spacing:.04em; }
+.headline { margin-top:.35em; color:var(--c-text); font:800 var(--title-size)/var(--title-leading) var(--font-title); letter-spacing:0; }
+.motion-zone { position:absolute; left:var(--info-x); top:calc(var(--info-y) + 190px); width:var(--info-w); height:calc(var(--info-h) - 190px); }
+.panel { position:relative; width:100%; height:100%; padding:28px; border-radius:var(--panel-radius); background:transparent; border:1px solid transparent; overflow:visible; }
+/* 只给确有表面需求的节点/媒体加 --c-surface；不要每段再包一层大白卡。 */
+.panel-title { color:var(--c-text); font:700 var(--body-size)/1.3 var(--font-title); }
+.flow { position:relative; width:100%; height:calc(100% - 58px); margin-top:20px; }
+.flow svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.flow-path { fill:none; stroke:var(--c-primary); stroke-width:3; stroke-linecap:round; }
+.node { position:absolute; width:30%; min-height:100px; padding:20px; border:1px solid var(--c-line); border-radius:var(--panel-radius); background:var(--c-surface-soft); color:var(--c-text); font:600 var(--body-size)/1.35 var(--font-body); }
+.node.n1 { left:0; top:25%; } .node.n2 { left:35%; top:25%; } .node.n3 { right:0; top:25%; }
+.node small { display:block; color:var(--c-text-dim); font:400 var(--meta-size)/1.4 var(--font-body); margin-top:8px; }
+.caption { position:absolute; left:16px; bottom:16px; color:var(--c-primary); font:600 var(--meta-size)/1.4 var(--font-body); }
+.media-frame { position:relative; width:100%; height:100%; overflow:hidden; border-radius:var(--panel-radius); background:var(--c-surface); border:1px solid var(--c-line); }
+.material-clip { width:100%; height:100%; object-fit:cover; }
+.media-tag { position:absolute; right:18px; top:18px; padding:10px 14px; border-radius:var(--panel-radius); background:var(--c-surface); color:var(--c-primary); font:600 var(--meta-size)/1 var(--font-body); }
+.full-veil { position:relative; width:min(100%,620px); padding:28px 0; color:var(--c-text); font:700 var(--title-size)/var(--title-leading) var(--font-title); }
+/* 全屏总结保持紧凑文字组，不盖回双栏尺寸的大白卡。 */
+.full-veil p { color:var(--c-text-dim); font:400 var(--body-size)/1.5 var(--font-body); }
+.rail-root { width:100%; height:100%; display:flex; align-items:center; }
+.rail-pill { display:inline-block; max-width:100%; padding:12px 20px; border-radius:var(--panel-radius); background:var(--c-subtitle-bg); color:var(--c-subtitle-text); font:600 var(--subtitle-size)/var(--subtitle-leading) var(--font-body); box-shadow:0 6px 20px var(--c-shadow); }
+.hl-key { color:var(--c-primary); } .hl-num { color:var(--c-accent); }
+/* 下列类是参考版式的结构零件，颜色、字体、圆角仍全部来自主题。 */
+.step-list { display:grid; gap:18px; margin-top:24px; }
+.step { display:grid; grid-template-columns:56px 1fr; align-items:center; gap:20px; padding:20px; border:1px solid var(--c-line); border-radius:var(--panel-radius); background:var(--c-surface-soft); }
+.step-number { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--c-primary); color:var(--c-on-accent); font:700 var(--meta-size)/1 var(--font-mono); }
+.step strong { color:var(--c-text); font:700 var(--body-size)/1.3 var(--font-title); }
+.step small { display:block; margin-top:6px; color:var(--c-text-dim); font:400 var(--meta-size)/1.4 var(--font-body); }
+.code-shell { height:100%; padding:24px; border-radius:var(--panel-radius); background:var(--c-code); color:var(--c-code-text); box-shadow:0 18px 50px var(--c-shadow); }
+.code-top { display:flex; align-items:center; gap:10px; padding-bottom:18px; border-bottom:1px solid var(--c-line); font:500 var(--meta-size)/1.3 var(--font-mono); }
+.code-dot { width:12px; height:12px; border-radius:50%; background:var(--c-accent); }
+.code-body { margin:24px 0 0; white-space:pre-wrap; font:400 var(--body-size)/1.65 var(--font-mono); }
+.code-body .prompt,.code-body .state { color:var(--c-primary); }
+.code-state { display:inline-block; margin-top:20px; padding:8px 14px; border:1px solid var(--c-line); border-radius:var(--panel-radius); color:var(--c-primary); font:600 var(--meta-size)/1.2 var(--font-body); }
+.transform-grid { display:grid; grid-template-columns:1fr 100px 1fr; align-items:center; gap:20px; height:calc(100% - 62px); }
+.transform-side { display:grid; gap:18px; }
+.transform-item { padding:22px; border:1px solid var(--c-line); border-radius:var(--panel-radius); background:var(--c-surface-soft); color:var(--c-text); font:600 var(--body-size)/1.35 var(--font-body); }
+.transform-item small { display:block; margin-top:8px; color:var(--c-text-dim); font:400 var(--meta-size)/1.4 var(--font-body); }
+.transform-arrow { color:var(--c-primary); text-align:center; font:700 calc(var(--title-size) * .8)/1 var(--font-body); }
+.focus-word { margin:0; max-width:100%; color:var(--c-text); font:800 calc(var(--title-size) * 1.25)/var(--title-leading) var(--font-title); }
+.focus-word span { color:var(--c-primary); }
+.focus-detail { max-width:90%; margin-top:28px; color:var(--c-text-dim); font:400 var(--body-size)/1.5 var(--font-body); }
+.focus-rule { width:100%; height:3px; margin-top:30px; transform-origin:left; background:var(--c-primary); }
+.compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; height:calc(100% - 58px); margin-top:24px; }
+.compare-side { padding:26px; border:1px solid var(--c-line); border-radius:var(--panel-radius); background:var(--c-surface-soft); }
+.compare-side h3 { margin:0 0 18px; color:var(--c-primary); font:700 var(--body-size)/1.3 var(--font-title); }
+.compare-side p { color:var(--c-text); font:400 var(--body-size)/1.5 var(--font-body); }
+.compare-side ul { padding-left:1.3em; color:var(--c-text-dim); font:400 var(--meta-size)/1.6 var(--font-body); }
+.app-window { display:grid; grid-template-columns:24% 1fr; height:100%; overflow:hidden; border:1px solid var(--c-line); border-radius:var(--panel-radius); background:var(--c-surface); box-shadow:0 18px 50px var(--c-shadow); }
+.app-nav { padding:24px; background:var(--c-surface-soft); border-right:1px solid var(--c-line); }
+.app-brand { color:var(--c-primary); font:700 var(--body-size)/1.3 var(--font-title); }
+.app-nav-item { margin-top:20px; padding:12px; border-radius:var(--panel-radius); color:var(--c-text-dim); font:500 var(--meta-size)/1.3 var(--font-body); }
+.app-nav-item.active { background:var(--c-primary); color:var(--c-on-accent); }
+.app-main { padding:30px; }
+.app-main h3 { margin:0; color:var(--c-text); font:700 var(--body-size)/1.3 var(--font-title); }
+.app-record { display:grid; grid-template-columns:1fr auto; gap:18px; align-items:center; margin-top:18px; padding:18px; border:1px solid var(--c-line); border-radius:var(--panel-radius); color:var(--c-text); font:500 var(--meta-size)/1.4 var(--font-body); }
+.app-status { color:var(--c-primary); font-family:var(--font-mono); }
+/* 设备端：手机竖长机身、电脑横宽窗口，外形与界面内容必须可区分；禁止灰线占位。 */
+.device-row { display:flex; align-items:flex-end; justify-content:space-between; gap:36px; height:100%; }
+.device-phone { width:24%; aspect-ratio:9/17; padding:10px; border-radius:34px; background:var(--c-text); box-shadow:0 16px 36px var(--c-shadow); }
+.device-phone .screen { height:100%; padding:16px 12px; border-radius:26px; background:var(--c-surface); display:flex; flex-direction:column; gap:10px; overflow:hidden; }
+.device-phone .notch { align-self:center; width:36%; height:12px; border-radius:8px; background:var(--c-text); }
+.device-desktop { flex:1; aspect-ratio:16/10; overflow:hidden; border:1px solid var(--c-line); border-radius:var(--panel-radius); background:var(--c-surface); box-shadow:0 16px 36px var(--c-shadow); }
+.device-desktop .win-bar { display:flex; gap:8px; align-items:center; padding:12px 16px; background:var(--c-surface-soft); border-bottom:1px solid var(--c-line); }
+.device-desktop .win-bar i { width:12px; height:12px; border-radius:50%; background:var(--c-accent); }
+.device-desktop .win-body { display:grid; grid-template-columns:26% 1fr; height:calc(100% - 37px); }
+.device-desktop .side { padding:16px; background:var(--c-surface-soft); border-right:1px solid var(--c-line); }
+.ui-menu { padding:10px 12px; margin-bottom:8px; border-radius:10px; color:var(--c-text-dim); font:500 var(--meta-size)/1.3 var(--font-body); }
+.ui-menu.on { background:var(--c-info); color:var(--c-on-accent); }
+.ui-field { padding:12px; margin-bottom:10px; border:1px solid var(--c-line); border-radius:10px; background:var(--c-surface); color:var(--c-text); font:500 var(--meta-size)/1.35 var(--font-body); }
+.ui-field small { display:block; margin-top:4px; color:var(--c-text-dim); }
+.ui-field b { color:var(--c-info); }
+.ui-btn { margin-top:auto; padding:12px; text-align:center; border-radius:10px; background:var(--c-info); color:var(--c-on-accent); font:600 var(--meta-size)/1 var(--font-body); }
+/* 工具节点：专属形状图标 + 识别色 + 名称 + 职责；禁止同框换名。 */
+.tool-row { display:flex; align-items:center; justify-content:space-between; gap:24px; height:100%; }
+.tool-node { display:flex; flex-direction:column; align-items:center; gap:12px; padding:22px 16px; border:1px solid var(--c-line); border-radius:var(--panel-radius); background:var(--c-surface); box-shadow:0 10px 24px var(--c-shadow); text-align:center; }
+.tool-node svg { width:56px; height:56px; }
+.tool-node b { color:var(--c-text); font:700 var(--meta-size)/1.3 var(--font-body); }
+.tool-node small { color:var(--c-text-dim); font:400 var(--meta-size)/1.3 var(--font-body); }
+/* 关键词 chip：并列概念用不同概念色区分，+ / → 表达关系。 */
+.chip-row { display:flex; align-items:center; gap:16px; }
+.chip { padding:10px 18px; border-radius:999px; font:600 var(--body-size)/1.3 var(--font-body); background:var(--chip-bg,var(--c-info-soft)); color:var(--chip-fg,var(--c-info)); }
+.chip-op { color:var(--c-text-dim); font:600 var(--body-size)/1 var(--font-body); }
+</style>
+</head>
+<body>
+<!-- data-fit-mode=cover 只用于原片与画布同比例。人物窗裁切须静态检查，禁止拉伸。 -->
+<div id="stage" data-composition-id="talking-head-motion-cut-landscape" data-start="0" data-duration="15" data-fps="30" data-width="1920" data-height="1080" data-fit-mode="cover">
+  <video id="fullscreen-video" class="fullscreen-presenter presenter-source" src="input-video.mp4" muted playsinline preload="auto"></video>
+  <div class="video-wrapper" id="video-wrap"><video id="bg-video" class="presenter-source" src="input-video.mp4" playsinline data-has-audio="true" data-start="0" data-duration="15" data-track-index="1"></video></div>
+
+  <div class="card-host" data-card-id="split" data-start="0" data-duration="15" data-track-index="2" style="inset:0;">
+    <div class="card" data-card-id="split"><div class="split-stage root">
+      <div class="chapter"><div class="kicker" id="kicker">从参考片提取的章节标签角色</div><div class="headline" id="headline">独立提炼的主题标题</div></div>
+    </div></div>
+  </div>
+
+  <!-- 示例一：流程关系。按实际语义替换节点数量、布局和路径；不强制三段。 -->
+  <div class="card-host clip" data-card-id="flow-demo" data-start="0" data-duration="6" data-track-index="4" style="left:0;top:0;width:100%;height:100%;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="flow-demo"><div class="motion-zone root"><div class="panel">
+      <div class="panel-title" id="flow-title">按口播提炼的关系标题</div>
+      <div class="flow">
+        <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path class="flow-path" id="flow-line" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1" d="M150 150 C280 80 350 80 500 150 S720 220 850 150"/></svg>
+        <div class="node n1" id="node-1">信息点一<small>来自原文的辅助说明</small></div>
+        <div class="node n2" id="node-2">信息点二<small>来自原文的辅助说明</small></div>
+        <div class="node n3" id="node-3">信息点三<small>来自原文的辅助说明</small></div>
+      </div><div class="caption" id="flow-caption">与当前口播同步的短结论</div>
+    </div></div></div>
+  </div>
+
+  <!-- 示例二：真实媒体。src 必须换为语义相关素材，素材放 public/vid/。 -->
+  <div class="card-host clip" data-card-id="media-demo" data-start="6" data-duration="6" data-track-index="4" style="left:0;top:0;width:100%;height:100%;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="media-demo"><div class="motion-zone root"><div class="media-frame">
+      <video class="material-clip" id="evidence" data-scene-start="6" src="vid/replace-with-real-material.mp4" muted loop playsinline preload="auto"></video>
+      <div class="media-tag" id="media-tag">素材含义标签</div>
+    </div></div></div>
+  </div>
+
+  <!-- 全屏真人与总结示例：结尾可按语义拆成独立段，标题浮层低于字幕。 -->
+  <div class="card-host clip" data-card-id="finale" data-start="12" data-duration="3" data-track-index="4" style="left:var(--info-x);top:var(--info-y);width:min(var(--info-w),760px);height:auto;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="finale"><div class="full-veil root">独立提炼的总结标题<p>一个简短结论或行动建议</p></div></div>
+  </div>
+
+  <!-- 字幕示例：逐句生成，不在 HTML 里留下示例文案。 -->
+  <div class="card-host clip" data-card-id="r1" data-start="0" data-duration="3" data-track-index="10" style="visibility:hidden;opacity:0;"><div class="card" data-card-id="r1"><div class="rail-root"><div class="rail-pill">第一句完整口播，含必要的<span class="hl-key">关键词</span></div></div></div></div>
+  <div class="card-host clip" data-card-id="r2" data-start="3" data-duration="3" data-track-index="10" style="visibility:hidden;opacity:0;"><div class="card" data-card-id="r2"><div class="rail-root"><div class="rail-pill">第二句完整口播</div></div></div></div>
+
+  <!-- 全屏真人示例：调用 landscapeFullscreen() 交叉淡化同源双画面层。
+       标题与字幕通过 data-presenter-mode 避让，绝不拉伸窄人物窗。
+       总结段也可在左上加 full-veil，但其 track-index 必须小于字幕。 -->
+
+  <!--
+    口播动效剪辑横屏版组件库：以下是排版与动画示例，不是固定轮转序列。
+    实际使用时按 transcript 挑选组件，替换全部内容/时间码，删除不用的组件。
+    步骤数量、代码内容、节点关系、界面字段均来自新口播，不能保留示例。
+  -->
+  <div class="card-host clip" data-card-id="steps-demo" data-start="0" data-duration="4" data-track-index="4" style="inset:0;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="steps-demo"><div class="motion-zone root"><div class="panel">
+      <div class="panel-title">按口播提炼的步骤标题</div>
+      <div class="step-list">
+        <div class="step" id="step-a"><span class="step-number">01</span><div><strong>第一步的准确名称</strong><small>该步骤的必要说明</small></div></div>
+        <div class="step" id="step-b"><span class="step-number">02</span><div><strong>第二步的准确名称</strong><small>该步骤的必要说明</small></div></div>
+        <div class="step" id="step-c"><span class="step-number">03</span><div><strong>第三步的准确名称</strong><small>该步骤的必要说明</small></div></div>
+      </div>
+    </div></div></div>
+  </div>
+  <div class="card-host clip" data-card-id="code-demo" data-start="0" data-duration="4" data-track-index="4" style="inset:0;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="code-demo"><div class="motion-zone root"><div class="code-shell">
+      <div class="code-top" id="code-top"><i class="code-dot"></i><i class="code-dot"></i><i class="code-dot"></i><span>与口播一致的工具或文件名</span></div>
+      <pre class="code-body"><code><span class="prompt" id="code-command">$ 与口播一致的命令</span>
+<span id="code-output">真实、简化的执行结果</span></code></pre>
+      <div class="code-state" id="code-state">与结果一致的状态</div>
+    </div></div></div>
+  </div>
+  <div class="card-host clip" data-card-id="transform-demo" data-start="0" data-duration="4" data-track-index="4" style="inset:0;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="transform-demo"><div class="motion-zone root"><div class="panel">
+      <div class="panel-title">转化关系的主题</div><div class="transform-grid">
+        <div class="transform-side" id="transform-before"><div class="transform-item">转化前状态<small>对应的原始特征</small></div><div class="transform-item">另一项输入<small>与原文一致的补充</small></div></div>
+        <div class="transform-arrow" id="transform-arrow">→</div>
+        <div class="transform-side" id="transform-after"><div class="transform-item">转化后结果<small>对应的实际变化</small></div><div class="transform-item">另一项结果<small>与原文一致的补充</small></div></div>
+      </div>
+    </div></div></div>
+  </div>
+  <div class="card-host clip" data-card-id="focus-demo" data-start="0" data-duration="4" data-track-index="4" style="inset:0;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="focus-demo"><div class="motion-zone root"><div class="panel">
+      <h2 class="focus-word" id="focus-word">只提炼<span>关键概念</span></h2>
+      <div class="focus-rule" id="focus-rule"></div><p class="focus-detail" id="focus-detail">保留解释该概念所必需的一句辅助信息</p>
+    </div></div></div>
+  </div>
+  <div class="card-host clip" data-card-id="compare-demo" data-start="0" data-duration="4" data-track-index="4" style="inset:0;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="compare-demo"><div class="motion-zone root"><div class="panel">
+      <div class="panel-title">同一尺度下的两组比较</div><div class="compare-grid">
+        <section class="compare-side" id="compare-a"><h3>对象 A</h3><p>共同维度下的真实差异</p><ul><li>对比依据一</li><li>对比依据二</li></ul></section>
+        <section class="compare-side" id="compare-b"><h3>对象 B</h3><p>共同维度下的真实差异</p><ul><li>对比依据一</li><li>对比依据二</li></ul></section>
+      </div>
+    </div></div></div>
+  </div>
+  <div class="card-host clip" data-card-id="interface-demo" data-start="0" data-duration="4" data-track-index="4" style="inset:0;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="interface-demo"><div class="motion-zone root"><div class="app-window">
+      <nav class="app-nav"><div class="app-brand">具体产品名称</div><div class="app-nav-item active">当前功能</div><div class="app-nav-item">相关功能</div></nav>
+      <main class="app-main"><h3>与口播一致的界面任务</h3><div class="app-record"><span>真实业务对象与状态</span><b class="app-status">当前状态</b></div><div class="app-record"><span>下一条必要业务信息</span><b class="app-status">对应结果</b></div></main>
+    </div></div></div>
+  </div>
+
+  <!-- 设备端示例：手机竖长机身 vs 电脑横宽窗口，屏幕内是真实可读内容，禁止灰线。 -->
+  <div class="card-host clip" data-card-id="devices-demo" data-start="0" data-duration="4" data-track-index="4" style="inset:0;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="devices-demo"><div class="motion-zone root"><div class="device-row">
+      <div class="device-phone" id="dev-phone"><div class="screen">
+        <span class="notch"></span>
+        <div class="ui-menu on">该手机端的主功能名</div>
+        <div class="ui-field">该端看到的第一条真实记录<small>时间 · 对象 · 状态</small></div>
+        <div class="ui-field">该端看到的第二条真实记录<small>与口播一致的具体内容</small></div>
+        <div class="ui-btn">该端的主操作按钮</div>
+      </div></div>
+      <div class="device-desktop" id="dev-desktop">
+        <div class="win-bar"><i></i><i></i><i></i><span class="ui-menu">产品名称 · 当前模块</span></div>
+        <div class="win-body">
+          <div class="side"><div class="ui-menu on">当前功能</div><div class="ui-menu">相关功能一</div><div class="ui-menu">相关功能二</div></div>
+          <div style="padding:16px;">
+            <div class="ui-field">该端分工对应的真实字段<small>与手机端不同的管理视角</small></div>
+            <div class="ui-field">具体业务对象<b>当前状态</b></div>
+            <div class="ui-btn">该端主操作</div>
+          </div>
+        </div>
+      </div>
+    </div></div></div>
+  </div>
+
+  <!-- 工具链示例：每个工具专属形状图标 + 识别色；颜色用 --brand-* 变量。 -->
+  <div class="card-host clip" data-card-id="tools-demo" data-start="0" data-duration="4" data-track-index="4" style="inset:0;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="tools-demo"><div class="motion-zone root"><div class="tool-row">
+      <div class="tool-node" style="--brand:var(--c-info)"><svg viewBox="0 0 48 48"><rect x="6" y="5" width="36" height="38" rx="8" fill="var(--brand)"/><rect x="11" y="12" width="26" height="4" rx="2" fill="#fff" opacity=".92"/><rect x="11" y="21" width="26" height="4" rx="2" fill="#fff" opacity=".72"/><rect x="11" y="30" width="16" height="4" rx="2" fill="#fff" opacity=".5"/></svg><b>工具一名称</b><small>它承担的职责</small></div>
+      <div class="tool-node" style="--brand:var(--c-accent)"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="var(--brand)"/><rect x="10" y="20" width="4" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="17" y="15" width="4" height="18" rx="2" fill="#fff" opacity=".8"/><rect x="24" y="9" width="4" height="30" rx="2" fill="#fff"/><rect x="31" y="15" width="4" height="18" rx="2" fill="#fff" opacity=".8"/><rect x="38" y="20" width="4" height="8" rx="2" fill="#fff" opacity=".55"/></svg><b>工具二名称</b><small>它承担的职责</small></div>
+      <div class="tool-node" style="--brand:var(--c-success)"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="var(--brand)"/><path d="M19 15.5l15 8.5-15 8.5z" fill="#fff"/></svg><b>工具三名称</b><small>它承担的职责</small></div>
+    </div></div></div>
+  </div>
+
+  <!-- 关键词 chip 示例：不同概念用不同概念色，+ / → 表达关系。 -->
+  <div class="card-host clip" data-card-id="chips-demo" data-start="0" data-duration="4" data-track-index="4" style="inset:0;visibility:hidden;opacity:0;">
+    <div class="card" data-card-id="chips-demo"><div class="motion-zone root"><div class="chip-row">
+      <span class="chip" style="--chip-bg:var(--c-info-soft);--chip-fg:var(--c-info)">概念一</span>
+      <span class="chip-op">+</span>
+      <span class="chip" style="--chip-bg:var(--c-warning-soft);--chip-fg:var(--c-warning)">概念二</span>
+      <span class="chip-op">→</span>
+      <span class="chip" style="--chip-bg:var(--c-success-soft);--chip-fg:var(--c-success)">结合后的结果</span>
+    </div></div></div>
+  </div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/animation-runtime.js"></script>
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const css=getComputedStyle(document.documentElement);
+  const tokens=['--c-bg','--c-surface','--c-surface-soft','--c-text','--c-text-dim','--c-primary','--c-accent','--c-line','--c-shadow','--c-glow','--c-code','--c-code-text','--c-info','--c-progress','--c-success','--c-warning','--c-danger','--c-info-soft','--c-progress-soft','--c-success-soft','--c-warning-soft','--c-danger-soft','--c-subtitle-bg','--c-subtitle-text','--c-on-accent','--font-title','--font-body','--font-mono','--person-x','--person-y','--person-w','--person-h','--person-radius','--person-object-x','--info-x','--info-y','--info-w','--info-h','--title-size','--title-leading','--meta-size','--body-size','--subtitle-size','--subtitle-leading','--panel-radius','--subtitle-x','--subtitle-y','--subtitle-w','--subtitle-h','--subtitle-fullscreen-x','--subtitle-fullscreen-y','--subtitle-fullscreen-w'];
+  const missing=tokens.filter(k=>!css.getPropertyValue(k).trim());
+  if(missing.length){stage.dataset.styleError=missing.join(',');throw new Error('口播动效剪辑横屏版 · 参考主题未完整填写：'+missing.join(','));}
+  stage.dataset.styleApplied='true';
+  const D=parseFloat(stage.dataset.duration);
+  const tl=gsap.timeline({paused:true});
+  const H=id=>'.card-host[data-card-id="'+id+'"]';
+  const Q=id=>'.card[data-card-id="'+id+'"] ';
+  function out(id,s,d){tl.to(H(id),{opacity:0,duration:.25,ease:'power2.in'},s+d-.25);tl.set(H(id),{visibility:'hidden'},s+d);}
+  function flow(s,d){
+    tl.set(H('flow-demo'),{visibility:'visible'},s);
+    tl.fromTo(H('flow-demo'),{opacity:0,y:22},{opacity:1,y:0,duration:.5,ease:'power3.out'},s);
+    tl.fromTo(Q('flow-demo')+'#flow-title',{opacity:0,y:12},{opacity:1,y:0,duration:.4,ease:'power2.out'},s+.15);
+    tl.fromTo(Q('flow-demo')+'#flow-line',{strokeDashoffset:1},{strokeDashoffset:0,duration:1,ease:'sine.inOut'},s+.25);
+    tl.fromTo([Q('flow-demo')+'#node-1',Q('flow-demo')+'#node-2',Q('flow-demo')+'#node-3'],{opacity:0,y:20,scale:.94},{opacity:1,y:0,scale:1,duration:.45,stagger:.35,ease:'back.out(1.6)'},s+.55);
+    tl.fromTo(Q('flow-demo')+'#flow-caption',{opacity:0,x:-12},{opacity:1,x:0,duration:.35,ease:'power2.out'},s+1.5);
+    /* 主状态按口播推进：当前节点 → 已完成节点，而不是节点持续漂浮。 */
+    tl.fromTo(Q('flow-demo')+'#node-1',{backgroundColor:'var(--c-info-soft)',borderColor:'var(--c-info)'},{backgroundColor:'var(--c-success-soft)',borderColor:'var(--c-success)',duration:.45,ease:'sine.inOut'},s+1.7);
+    tl.fromTo(Q('flow-demo')+'#node-2',{backgroundColor:'var(--c-surface-soft)',borderColor:'var(--c-line)'},{backgroundColor:'var(--c-info-soft)',borderColor:'var(--c-info)',duration:.45,ease:'sine.inOut'},s+1.7);
+    out('flow-demo',s,d);
+  }
+  function media(s,d){
+    tl.set(H('media-demo'),{visibility:'visible'},s);
+    tl.fromTo(H('media-demo'),{opacity:0,scale:.97},{opacity:1,scale:1,duration:.5,ease:'power3.out'},s);
+    tl.fromTo(Q('media-demo')+'#evidence',{opacity:0,scale:1.04},{opacity:1,scale:1,duration:.7,ease:'sine.out'},s+.1);
+    tl.fromTo(Q('media-demo')+'#media-tag',{opacity:0,y:-12},{opacity:1,y:0,duration:.4,ease:'back.out(1.5)'},s+.5);
+    tl.fromTo(Q('media-demo')+'#media-tag',{backgroundColor:'var(--c-info-soft)',color:'var(--c-info)'},{backgroundColor:'var(--c-success-soft)',color:'var(--c-success)',duration:.4,ease:'sine.inOut'},s+1.5);
+    out('media-demo',s,d);
+  }
+  flow(0,6); media(6,6);
+  const rails=[['r1',0,3],['r2',3,3]];
+  rails.forEach(([id,s,d])=>{tl.set(H(id),{visibility:'visible'},s);tl.fromTo(H(id),{opacity:0,y:8},{opacity:1,y:0,duration:.2,ease:'power2.out'},s);tl.to(H(id),{opacity:0,duration:.18,ease:'power2.in'},s+d-.18);tl.set(H(id),{visibility:'hidden'},s+d);});
+  /* 人物窗使用 transform 进入全屏，render.js 因而进入全 DOM 模式，保留真实裁切。 */
+  window.landscapePresenter(tl,D);
+  /* 示例：结尾进入全屏。可按语义安排多次 fullscreen→split 往返。
+  tl.set(H('finale'),{visibility:'visible'},12);
+  tl.fromTo(H('finale'),{opacity:0,y:18},{opacity:1,y:0,duration:.45,ease:'power3.out'},12.3);
+  tl.fromTo(Q('finale')+'p',{opacity:0,y:10},{opacity:1,y:0,duration:.4,ease:'sine.out'},12.7);
+  out('finale',12,3);
+  */
+  window.__timelines=window.__timelines||{};
+  window.__timelines['talking-head-motion-cut-landscape']=tl;
+})();
+</script>
+</div>
+</body>
+</html>
