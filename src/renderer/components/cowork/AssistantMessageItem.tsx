@@ -50,6 +50,38 @@ export { MessageCopyButton as CopyButton } from './MessageActionButton';
 // Every visible gap in the row is 12px: clickable items (usage chip, action
 // buttons) cancel their hover padding with a matching negative margin, and the
 // 26px action buttons around 14px icons leave the same 12px between icons.
+const SECOND_BRAIN_REF_LINE_RE = /^>\s*第二大脑[：:]\s*(.+)$/;
+
+function extractSecondBrainRef(content: string): { body: string; refText: string | null } {
+  if (!content) {
+    return { body: content, refText: null };
+  }
+  const lines = content.split('\n');
+  let lastIdx = lines.length - 1;
+  while (lastIdx >= 0 && lines[lastIdx].trim() === '') {
+    lastIdx -= 1;
+  }
+  if (lastIdx < 0) {
+    return { body: content, refText: null };
+  }
+  const match = lines[lastIdx].trim().match(SECOND_BRAIN_REF_LINE_RE);
+  if (!match) {
+    return { body: content, refText: null };
+  }
+  const refText = match[1].trim();
+  if (!refText) {
+    return { body: content, refText: null };
+  }
+  const remaining = lines.slice(0, lastIdx);
+  while (remaining.length > 0 && remaining[remaining.length - 1].trim() === '') {
+    remaining.pop();
+  }
+  return {
+    body: remaining.join('\n'),
+    refText,
+  };
+}
+
 export const MESSAGE_META_CLASS_NAME = 'cowork-message-meta mt-1 flex min-w-0 items-center gap-3 whitespace-nowrap text-[12px] font-normal leading-5 text-secondary select-none';
 const MESSAGE_META_ACTION_CLASS_NAME = 'inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center [&>svg]:h-3.5 [&>svg]:w-3.5';
 
@@ -369,6 +401,7 @@ const AssistantMessageItem: React.FC<{
       goalCompletionLabel={goalCompletionLabel}
     />
   ) : null;
+  const { body: bodyContent, refText: secondBrainRefText } = extractSecondBrainRef(displayContent);
   return (
     <div
       className="relative focus:outline-none"
@@ -399,12 +432,18 @@ const AssistantMessageItem: React.FC<{
         ) : displayContent ? (
           <div>
             <MarkdownContent
-              content={displayContent}
+              content={bodyContent}
               className="prose dark:prose-invert max-w-none"
               resolveLocalFilePath={resolveLocalFilePath}
               forceExpanded={forceSearchExpanded}
               onImageClick={handleImageClick}
             />
+            {secondBrainRefText && (
+              <div className="mt-3 border-l-2 border-orange-500/70 bg-orange-500/[0.06] dark:border-orange-400/70 dark:bg-orange-400/[0.08] rounded-r-lg px-3 py-2 text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
+                <span className="font-medium text-orange-700 dark:text-orange-300">第二大脑：</span>
+                <span>{secondBrainRefText}</span>
+              </div>
+            )}
             {isTruncated && (
               <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/5 dark:text-amber-300">
                 <div className="flex items-center justify-between gap-2">

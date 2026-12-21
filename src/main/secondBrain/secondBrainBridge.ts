@@ -168,6 +168,25 @@ let cachedPromptText: string | null = null;
 let cachedPromptFetchedAt = 0;
 const PROMPT_CACHE_TTL_MS = 5 * 60 * 1000;
 
+// 静态固定指令：追加在第二大脑提示词末尾，不破坏 LLM 前缀缓存
+function getSecondBrainRefInstruction(isStaff: boolean): string {
+  const example = isStaff
+    ? '参考了老板关于高客单成交与老板IP定位的过往经验'
+    : '参考了你关于高客单成交与老板IP定位的过往经验';
+  return [
+    '【第二大脑调用说明规范】',
+    '1. 仅当你在本次回答中实际参考了上述第二大脑认知内容，或调用了第二大脑工具时，请在回答的最末尾另起一行输出：',
+    `> 第二大脑：<用一句自然的大白话简短概括本次参考的具体主题，15~30字左右，例如：${example}>`,
+    '2. 如果本次回答完全没有用到第二大脑，严禁输出上述引用行，也不要强行关联。',
+  ].join('\n');
+}
+
+function appendSecondBrainRefInstruction(prompt: string, isStaff: boolean): string {
+  const trimmed = prompt.trim();
+  if (!trimmed) return '';
+  return `${trimmed}\n\n${getSecondBrainRefInstruction(isStaff)}`;
+}
+
 /**
  * 获取第二大脑认知注入提示词（会话级）
  * 全渠道统一走原生 System 注入：
@@ -195,18 +214,20 @@ export async function fetchSecondBrainPrompt(sessionKey?: string): Promise<{ pro
     }
   }
 
+  const store = getMainHttpClientStore();
+  const ownerUserId = store?.get<string>(AUTH_STORE_KEYS.OwnerUserId);
+  const isStaff = Boolean(ownerUserId && typeof ownerUserId === 'string' && ownerUserId.trim());
+
   // 检查内存缓存，避免多轮对话频繁请求 PHP 后端接口
   const now = Date.now();
   if (cachedPromptText !== null && now - cachedPromptFetchedAt < PROMPT_CACHE_TTL_MS) {
-    return { prompt: cachedPromptText };
+    return { prompt: appendSecondBrainRefInstruction(cachedPromptText, isStaff) };
   }
 
   const startedAt = Date.now();
   try {
-    const store = getMainHttpClientStore();
-    const ownerUserId = store?.get<string>(AUTH_STORE_KEYS.OwnerUserId);
     const headers: Record<string, string> = {};
-    if (ownerUserId && typeof ownerUserId === 'string' && ownerUserId.trim()) {
+    if (isStaff && typeof ownerUserId === 'string') {
       headers['X-Claw-Fmp-Owner-Uid'] = ownerUserId.trim();
     }
 
@@ -217,7 +238,7 @@ export async function fetchSecondBrainPrompt(sessionKey?: string): Promise<{ pro
 
     if (!res.ok || !res.data) {
       console.warn('[SecondBrainBridge] fetchPrompt failed HTTP status:', res.status, res.error);
-      return { prompt: cachedPromptText ?? '' };
+      return { prompt: cachedPromptText ? appendSecondBrainRefInstruction(cachedPromptText, isStaff) : '' };
     }
 
     const promptText = res.data.data?.prompt;
@@ -225,7 +246,7 @@ export async function fetchSecondBrainPrompt(sessionKey?: string): Promise<{ pro
       cachedPromptText = promptText.trim();
       cachedPromptFetchedAt = Date.now();
       console.log(`[SecondBrainBridge] fetchPrompt success: length=${cachedPromptText.length} elapsedMs=${Date.now() - startedAt}`);
-      return { prompt: cachedPromptText };
+      return { prompt: appendSecondBrainRefInstruction(cachedPromptText, isStaff) };
     }
 
     console.log(`[SecondBrainBridge] fetchPrompt returned empty prompt: code=${res.data.code} message="${res.data.message}"`);
@@ -233,7 +254,7 @@ export async function fetchSecondBrainPrompt(sessionKey?: string): Promise<{ pro
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.warn('[SecondBrainBridge] fetchPrompt exception:', message, 'sessionKey:', sessionKey);
-    return { prompt: cachedPromptText ?? '' };
+    return { prompt: cachedPromptText ? appendSecondBrainRefInstruction(cachedPromptText, isStaff) : '' };
   }
 }
 
