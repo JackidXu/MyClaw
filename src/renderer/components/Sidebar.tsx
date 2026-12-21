@@ -899,8 +899,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
         )}
-        {showHeaderRow && (
-          <div className="px-3.5 pt-2 pb-1.5 flex items-center gap-2 leading-none select-none min-w-0">
+        <div className="px-3.5 pt-2 pb-1.5 flex items-center gap-2 leading-none select-none min-w-0">
             <span className="text-[14px] font-semibold tracking-tight text-foreground flex items-center gap-1.5 min-w-0">
               {userRole === 'owner' ? (
                 <>
@@ -936,7 +935,6 @@ const Sidebar: React.FC<SidebarProps> = ({
               </span>
             )}
           </div>
-        )}
         <div className="mt-1 space-y-0.5 px-2.5">
           <button
             type="button"
