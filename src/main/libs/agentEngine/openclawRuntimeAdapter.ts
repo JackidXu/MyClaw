@@ -28,6 +28,7 @@ import {
   OpenClawBrowserGatewayMethod,
 } from '../../../shared/browserWebAccess/constants';
 import { stripAssistantImageDiagnostic } from '../../../shared/cowork/assistantImageDiagnostic';
+import { stripLeakedDsml } from '../../../shared/cowork/dsmlSanitizer';
 import {
   buildBrowserAnnotationPromptSection,
   type CoworkBrowserAnnotationMessageBatch,
@@ -10604,7 +10605,7 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
       turn.hasRecoverableContinuationText = true;
     }
     this.clearContextMaintenanceState(sessionId, turn, 'chat delta continued');
-    const displayStreamedText = stripTrailingSilentReplyTail(streamedText);
+    const displayStreamedText = stripLeakedDsml(stripTrailingSilentReplyTail(streamedText));
     const segmentText = this.resolveAssistantSegmentText(turn, displayStreamedText);
     if (!segmentText) return;
     if (segmentText === previousSegmentText && streamedText === previousText) return;
@@ -10667,7 +10668,7 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
     if (stoppedByError || stoppedByIncomplete) {
       turn.yieldedRunId = undefined;
     }
-    const rawVisibleFinalText = stripTrailingSilentReplyToken(rawFinalText);
+    const rawVisibleFinalText = stripLeakedDsml(stripTrailingSilentReplyToken(rawFinalText));
     const finalTextIsOpenClawFailure = isOpenClawFailureFinalText(rawVisibleFinalText);
     const finalText = turn.planMode && !stoppedByToolUse && !stoppedByIncomplete && !finalTextIsOpenClawFailure
       ? ensurePlanModeProposedPlanBlock(rawVisibleFinalText)
