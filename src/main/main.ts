@@ -7672,7 +7672,7 @@ if (!gotTheLock) {
           ...(duration != null ? { duration } : {}),
           ...(ratio ? { ratio } : {}),
           ...(params.audio != null ? { generate_audio: Boolean(params.audio) } : {}),
-          ...(params.watermark != null ? { watermark: Boolean(params.watermark) } : {}),
+          watermark: params.watermark != null ? Boolean(params.watermark) : false,
           params,
         };
       } else {
@@ -7714,6 +7714,7 @@ if (!gotTheLock) {
           ...(params.negativePrompt ? { negative_prompt: params.negativePrompt } : {}),
           n,
           size,
+          watermark: params.watermark != null ? Boolean(params.watermark) : false,
           ...imageParam,
           ...(!isDoubaoSeedream && params.imageRoles ? { imageRoles: params.imageRoles } : {}),
         };
