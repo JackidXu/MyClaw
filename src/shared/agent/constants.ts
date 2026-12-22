@@ -32,6 +32,9 @@ export const AgentIpcChannel = {
   GetPaidExperts: 'agents:getPaidExperts',
   GetExpertTeams: 'agents:getExpertTeams',
   ExpertsUpdated: 'agents:expertsUpdated',
+  ExportCustom: 'agents:exportCustom',
+  ImportCustomInspect: 'agents:importCustomInspect',
+  ImportCustomCommit: 'agents:importCustomCommit',
   /** Main to renderer: agents were changed by another window. */
   Changed: 'agents:changed',
 } as const;

@@ -21,6 +21,7 @@ import { setSkills } from '../../store/slices/skillSlice';
 import { MarketplaceSkill, MarketTag,Skill } from '../../types/skill';
 import CardOverflowMenu, { type CardOverflowMenuItem } from '../common/CardOverflowMenu';
 import CardToggle from '../common/CardToggle';
+import ImportConflictModal from '../common/ImportConflictModal';
 import ManagementSearchHeader from '../common/ManagementSearchHeader';
 import { MANAGEMENT_BODY_TEXT, MANAGEMENT_META_TEXT, MANAGEMENT_TITLE_TEXT } from '../common/managementTypography';
 import Modal from '../common/Modal';
@@ -119,11 +120,51 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
   const [selectedMarketplaceSkill, setSelectedMarketplaceSkill] = useState<MarketplaceSkill | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
   const [skillPendingDelete, setSkillPendingDelete] = useState<Skill | null>(null);
+  const [importSkillPending, setImportSkillPending] = useState<{
+    filePath: string;
+    name: string;
+    existingName: string;
+    isBuiltInConflict: boolean;
+  } | null>(null);
   const [isDeletingSkill, setIsDeletingSkill] = useState(false);
   const [securityReport, setSecurityReport] = useState<SkillSecurityReportData | null>(null);
   const [pendingInstallId, setPendingInstallId] = useState<string | null>(null);
   const [pendingImportSource, setPendingImportSource] = useState<DirectImportSource | null>(null);
   const [isConfirmingInstall, setIsConfirmingInstall] = useState(false);
+
+  const handleExportCustomSkill = async (skillId: string) => {
+    try {
+      const result = await window.electron?.skills.exportCustom(skillId);
+      if (!result || result.canceled) return;
+      if (!result.success) {
+        setSkillActionError(result.error || i18nService.t('exportSkillFailed'));
+      }
+    } catch (error) {
+      setSkillActionError(error instanceof Error ? error.message : i18nService.t('exportSkillFailed'));
+    }
+  };
+
+  const handleCommitSkillImport = async (
+    filePath: string,
+    strategy: 'overwrite' | 'copy' | 'skip',
+  ) => {
+    setImportSkillPending(null);
+    try {
+      const result = await window.electron?.skills.importCustomCommit({ filePath, strategy });
+      if (result?.auditReport && result.pendingInstallId) {
+        setSecurityReport(result.auditReport);
+        setPendingInstallId(result.pendingInstallId);
+        return;
+      }
+      if (result?.success && !result.skipped && result.skills) {
+        dispatch(setSkills(result.skills));
+      } else if (result && !result.success) {
+        setSkillActionError(result.error || i18nService.t('importSkillFailed'));
+      }
+    } catch (error) {
+      setSkillActionError(error instanceof Error ? error.message : i18nService.t('importSkillFailed'));
+    }
+  };
   const [upgradeState, setUpgradeState] = useState<{
     isActive: boolean;
     total: number;
@@ -519,6 +560,24 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
       filters: [{ name: 'Zip', extensions: ['zip'] }],
     });
     if (result.success && result.path) {
+      try {
+        const inspect = await window.electron?.skills.importCustomInspect(result.path);
+        if (inspect?.success && inspect.isHeyClawPackage && inspect.filePath && inspect.manifest) {
+          if (inspect.conflict) {
+            setImportSkillPending({
+              filePath: inspect.filePath,
+              name: inspect.manifest.skill.name,
+              existingName: inspect.conflict.existingName,
+              isBuiltInConflict: inspect.conflict.isBuiltIn,
+            });
+            return;
+          }
+          await handleCommitSkillImport(inspect.filePath, 'copy');
+          return;
+        }
+      } catch (error) {
+        console.warn('[SkillsManager] Failed to inspect zip as HeyClaw package, falling back to standard import:', error);
+      }
       await handleAddSkillFromSource(result.path, 'zip');
     }
   };
@@ -978,6 +1037,14 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
   const buildInstalledSkillMenuItems = (skill: Skill): CardOverflowMenuItem[] => {
     const items: CardOverflowMenuItem[] = [];
     if (!readOnly && !skill.isBuiltIn) {
+      if (!skill.isOfficial) {
+        items.push({
+          key: 'export',
+          label: i18nService.t('resourceExport'),
+          icon: <ArrowDownTrayIcon className="h-3.5 w-3.5" />,
+          onSelect: () => void handleExportCustomSkill(skill.id),
+        });
+      }
       items.push({
         key: 'delete',
         label: i18nService.t('deleteSkill'),
@@ -1957,18 +2024,53 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
                 />
               </div>
               {!readOnly && !selectedSkill.isBuiltIn && (
-                <button
-                  type="button"
-                  onClick={() => { setSelectedSkill(null); handleRequestDeleteSkill(selectedSkill); }}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 ${MANAGEMENT_BODY_TEXT} text-secondary transition-colors hover:bg-red-500/10 hover:text-red-500 dark:hover:text-red-400`}
-                >
-                  <TrashIcon className="h-4 w-4" />
-                  {i18nService.t('deleteSkill')}
-                </button>
+                <div className="flex items-center gap-1">
+                  {!selectedSkill.isOfficial && (
+                    <button
+                      type="button"
+                      onClick={() => void handleExportCustomSkill(selectedSkill.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 ${MANAGEMENT_BODY_TEXT} text-secondary transition-colors hover:bg-surface-raised hover:text-foreground`}
+                    >
+                      <ArrowDownTrayIcon className="h-4 w-4" />
+                      {i18nService.t('resourceExport')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => { setSelectedSkill(null); handleRequestDeleteSkill(selectedSkill); }}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 ${MANAGEMENT_BODY_TEXT} text-secondary transition-colors hover:bg-red-500/10 hover:text-red-500 dark:hover:text-red-400`}
+                  >
+                    <TrashIcon className="h-4 w-4" />
+                    {i18nService.t('deleteSkill')}
+                  </button>
+                </div>
               )}
             </div>
         </Modal>
       , document.body)}
+
+      <ImportConflictModal
+        isOpen={Boolean(importSkillPending)}
+        title={i18nService.t('importSkillConflictTitle')}
+        description={
+          importSkillPending
+            ? importSkillPending.isBuiltInConflict
+              ? i18nService
+                  .t('importSkillBuiltInConflictDesc')
+                  .replace('{name}', importSkillPending.existingName)
+              : i18nService
+                  .t('importSkillConflictDesc')
+                  .replace('{name}', importSkillPending.existingName)
+            : ''
+        }
+        allowOverwrite={!importSkillPending?.isBuiltInConflict}
+        onSelect={(strategy) => {
+          if (importSkillPending) {
+            void handleCommitSkillImport(importSkillPending.filePath, strategy);
+          }
+        }}
+        onClose={() => setImportSkillPending(null)}
+      />
 
       {skillPendingDelete && createPortal(
         <Modal onClose={handleCancelDeleteSkill} overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/60" className="w-full max-w-sm mx-4 rounded-2xl bg-surface border border-border shadow-2xl p-5">

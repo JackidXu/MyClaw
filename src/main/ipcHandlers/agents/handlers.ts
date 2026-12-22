@@ -1,4 +1,7 @@
-import { BrowserWindow, ipcMain, type WebContents } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { BrowserWindow, dialog, ipcMain, type WebContents } from 'electron';
 
 import {
   AgentId,
@@ -9,13 +12,22 @@ import {
 } from '../../../shared/agent/constants';
 import { parseAgentModelSelection } from '../../../shared/agent/modelSelection';
 import { usageFailureCode, UsageOutcome, type UsageParams } from '../../../shared/analytics/usage';
+import { ImportConflictStrategy } from '../../../shared/skills/constants';
 import type { AgentManager } from '../../agentManager';
 import type { Agent, CoworkStore, CreateAgentRequest, UpdateAgentRequest } from '../../coworkStore';
 import type { IMGatewayManager } from '../../im';
 import type { CoworkEngineRouter } from '../../libs/agentEngine';
-import { getExpertTeams, getPaidExperts } from '../../libs/expertStore';
 import { pickChangedAgentPersona, writeAgentPersonaFiles } from '../../libs/agentPersonaFiles';
+import { getExpertTeams, getPaidExperts } from '../../libs/expertStore';
 import { cleanupLegacyAgentsMdIdentityBlockInWorkspace } from '../../libs/openclawAgentsMdIdentityMigration';
+import {
+  adaptSkillImportToSkillManager,
+  packExpertArchive,
+  readExpertArchive,
+  resolveCopyName,
+} from '../../libs/resourceArchive';
+import type { SkillSecurityReport } from '../../libs/skillSecurity/skillSecurityTypes';
+import type { SkillManager } from '../../skills/skillManager';
 
 type SyncOpenClawConfig = (options: {
   reason: string;
@@ -29,6 +41,7 @@ type SyncOpenClawConfig = (options: {
 export interface AgentHandlerDeps {
   reportPresetPreparation?: (fields: UsageParams) => void;
   getAgentManager: () => AgentManager;
+  getSkillManager?: () => SkillManager;
   getCoworkStore: () => CoworkStore;
   getCoworkEngineRouter: () => CoworkEngineRouter;
   getIMGatewayManager: () => IMGatewayManager | null;
@@ -385,6 +398,255 @@ export function registerAgentHandlers(deps: AgentHandlerDeps): void {
       return fail(error);
     }
   });
+
+  // 导出自定义专家（自动一并打包其关联的自定义技能）
+  ipcMain.handle(AgentIpcChannel.ExportCustom, async (_event, agentId: string) => {
+    try {
+      const agent = getAgentManager().getAgent(agentId);
+      if (!agent || agent.id === AgentId.Main) {
+        return { success: false, error: '未找到指定专家' };
+      }
+      if (agent.source !== AgentSource.Custom) {
+        return { success: false, error: '仅支持导出自定义专家' };
+      }
+      const bundledSkills: Array<{ id: string; name: string; dir: string }> = [];
+      const skillIds = agent.skillIds || [];
+      if (skillIds.length > 0 && deps.getSkillManager) {
+        const sm = deps.getSkillManager();
+        const skillsRoot = sm.getSkillsRoot();
+        const allSkills = sm.listSkills();
+        for (const sid of skillIds) {
+          const skill = allSkills.find((item) => item.id === sid);
+          if (!skill || skill.isBuiltIn || skill.isOfficial) continue;
+          const skillDir = path.join(skillsRoot, skill.id);
+          if (fs.existsSync(skillDir)) {
+            bundledSkills.push({ id: skill.id, name: skill.name, dir: skillDir });
+          }
+        }
+      }
+
+      const safeName = (agent.name || 'expert').replace(/[\\/:*?"<>|]/g, '-');
+      const saveResult = await dialog.showSaveDialog({
+        title: '导出自定义专家',
+        defaultPath: `${safeName}.heyclaw-expert.zip`,
+        filters: [{ name: 'HeyClaw 专家包', extensions: ['zip'] }],
+      });
+      if (saveResult.canceled || !saveResult.filePath) {
+        return { success: false, canceled: true };
+      }
+
+      const buffer = await packExpertArchive({
+        expert: {
+          name: agent.name,
+          description: agent.description || '',
+          identity: agent.identity || '',
+          systemPrompt: agent.systemPrompt || '',
+          avatar: agent.avatar || '',
+          department: agent.department || '',
+          level: agent.level || '',
+          model: agent.model || '',
+          skillIds: agent.skillIds || [],
+          subagentAllowAgentIds: agent.subagentAllowAgentIds || [],
+        },
+        bundledSkills,
+      });
+      fs.writeFileSync(saveResult.filePath, buffer);
+      return {
+        success: true,
+        filePath: saveResult.filePath,
+        bundledSkillCount: bundledSkills.length,
+      };
+    } catch (error) {
+      console.error('[Agents] Failed to export custom agent:', agentId, error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '导出专家失败',
+      };
+    }
+  });
+
+  // 选择并检查待导入的自定义专家 ZIP 包
+  ipcMain.handle(AgentIpcChannel.ImportCustomInspect, async () => {
+    try {
+      const openResult = await dialog.showOpenDialog({
+        title: '导入自定义专家',
+        properties: ['openFile'],
+        filters: [{ name: 'HeyClaw 专家包', extensions: ['zip'] }],
+      });
+      if (openResult.canceled || openResult.filePaths.length === 0) {
+        return { success: false, canceled: true };
+      }
+      const filePath = openResult.filePaths[0];
+      const { manifest } = await readExpertArchive(filePath);
+      const existingAgents = getAgentManager().listAgents();
+      const conflictAgent = existingAgents.find(
+        (item) => item.source === AgentSource.Custom && item.name === manifest.expert.name,
+      );
+
+      let conflictingSkillCount = 0;
+      if (manifest.bundledSkills.length > 0 && deps.getSkillManager) {
+        const existingSkillIds = new Set(deps.getSkillManager().listSkills().map((item) => item.id));
+        conflictingSkillCount = manifest.bundledSkills.filter((item) => existingSkillIds.has(item.id)).length;
+      }
+
+      const hasConflict = Boolean(conflictAgent) || conflictingSkillCount > 0;
+      return {
+        success: true,
+        filePath,
+        manifest,
+        conflict: hasConflict
+          ? {
+              existingId: conflictAgent?.id || '',
+              existingName: conflictAgent?.name || '',
+              conflictingSkillCount,
+            }
+          : null,
+      };
+    } catch (error) {
+      console.error('[Agents] Failed to inspect expert archive:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '解析专家包失败',
+      };
+    }
+  });
+
+  // 执行自定义专家导入（按用户选择的冲突策略）
+  ipcMain.handle(
+    AgentIpcChannel.ImportCustomCommit,
+    async (
+      event,
+      options: { filePath: string; strategy: ImportConflictStrategy },
+    ) => {
+      try {
+        if (options.strategy === ImportConflictStrategy.Skip) {
+          return { success: true, skipped: true };
+        }
+        const { zip, manifest } = await readExpertArchive(options.filePath);
+        const remappedSkillIds = new Map<string, string>();
+        let importedSkillCount = 0;
+
+        // 先通过薄适配层将随包自定义技能交给 SkillManager（复用安全扫描与挂起确认流）
+        const pendingSkillInstalls: Array<{
+          skillId: string;
+          auditReport: SkillSecurityReport;
+          pendingInstallId: string;
+        }> = [];
+        if (manifest.bundledSkills.length > 0 && deps.getSkillManager) {
+          const sm = deps.getSkillManager();
+          const existingSkills = sm.listSkills();
+          const trackedSkills: Array<{ id: string; isBuiltIn?: boolean }> = existingSkills.map(
+            (item) => ({ id: item.id, isBuiltIn: item.isBuiltIn }),
+          );
+
+          for (const bundled of manifest.bundledSkills) {
+            const imported = await adaptSkillImportToSkillManager({
+              skillManager: sm,
+              zip,
+              zipPrefix: `skills/${bundled.id}`,
+              skillId: bundled.id,
+              existingSkills: trackedSkills,
+              strategy: options.strategy,
+              rejectBuiltInOverwrite: false,
+            });
+            if (imported.skippedBuiltIn) {
+              remappedSkillIds.set(bundled.id, bundled.id);
+              continue;
+            }
+            if (!imported.success) {
+              console.warn('[Agents] Failed to adapt bundled skill import:', bundled.id, imported.error);
+              continue;
+            }
+            trackedSkills.push({ id: imported.targetSkillId, isBuiltIn: false });
+            remappedSkillIds.set(bundled.id, imported.targetSkillId);
+            if (imported.auditReport && imported.pendingInstallId) {
+              pendingSkillInstalls.push({
+                skillId: imported.targetSkillId,
+                auditReport: imported.auditReport,
+                pendingInstallId: imported.pendingInstallId,
+              });
+            } else {
+              importedSkillCount += 1;
+            }
+          }
+        }
+
+        const finalSkillIds = (manifest.expert.skillIds || []).map(
+          (id) => remappedSkillIds.get(id) || id,
+        );
+        const am = getAgentManager();
+        const existingAgents = am.listAgents();
+        const existingCustomNames = new Set(
+          existingAgents.filter((item) => item.source === AgentSource.Custom).map((item) => item.name),
+        );
+        const conflictAgent = existingAgents.find(
+          (item) => item.source === AgentSource.Custom && item.name === manifest.expert.name,
+        );
+
+        let savedAgent: Agent | null = null;
+        if (conflictAgent && options.strategy === ImportConflictStrategy.Overwrite) {
+          savedAgent = am.updateAgent(conflictAgent.id, {
+            name: manifest.expert.name,
+            description: manifest.expert.description,
+            identity: manifest.expert.identity,
+            systemPrompt: manifest.expert.systemPrompt,
+            avatar: manifest.expert.avatar || '',
+            department: manifest.expert.department || '',
+            level:
+              manifest.expert.level === '高级' || manifest.expert.level === '中级' || manifest.expert.level === '初级'
+                ? manifest.expert.level
+                : undefined,
+            model: manifest.expert.model || conflictAgent.model || resolveDefaultAgentModelRef(),
+            skillIds: finalSkillIds,
+            subagentAllowAgentIds: manifest.expert.subagentAllowAgentIds || [],
+          });
+        } else {
+          const finalName =
+            conflictAgent && options.strategy === ImportConflictStrategy.Copy
+              ? resolveCopyName(manifest.expert.name, (n) => existingCustomNames.has(n))
+              : manifest.expert.name;
+          const req: CreateAgentRequest = {
+            name: finalName,
+            description: manifest.expert.description,
+            identity: manifest.expert.identity,
+            systemPrompt: manifest.expert.systemPrompt,
+            avatar: manifest.expert.avatar || '',
+            department: manifest.expert.department || '',
+            level:
+              manifest.expert.level === '高级' || manifest.expert.level === '中级' || manifest.expert.level === '初级'
+                ? manifest.expert.level
+                : undefined,
+            model: manifest.expert.model || resolveDefaultAgentModelRef(),
+            skillIds: finalSkillIds,
+            subagentAllowAgentIds: manifest.expert.subagentAllowAgentIds || [],
+          };
+          savedAgent = am.createAgent(req);
+        }
+
+        if (savedAgent) {
+          writeNewAgentPersonaFiles(savedAgent, resolveAgentWorkspacePath);
+        }
+
+        const syncResult = await syncOpenClawConfig({ reason: 'agent-custom-imported' });
+        if (!syncResult.success) {
+          console.warn('[Agents] Config sync failed after custom import:', syncResult.error);
+        }
+        notifyAgentsChanged(event.sender);
+        return {
+          success: true,
+          agent: savedAgent,
+          importedSkillCount,
+          pendingSkillInstalls,
+        };
+      } catch (error) {
+        console.error('[Agents] Failed to commit expert import:', error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : '导入专家失败',
+        };
+      }
+    },
+  );
 }
 
 const PresetPreparationStage = { Catalog: 'catalog', ConfigSync: 'config_sync' } as const;

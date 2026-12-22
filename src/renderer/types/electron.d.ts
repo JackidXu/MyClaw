@@ -892,6 +892,38 @@ interface IElectronAPI {
     }>;
     syncFromOpenClaw: () => Promise<{ synced: string[]; error?: string }>;
     refreshPluginSkillIds: () => Promise<{ success: boolean; pluginSkillIds?: string[]; error?: string }>;
+    exportCustom: (skillId: string) => Promise<{
+      success: boolean;
+      canceled?: boolean;
+      filePath?: string;
+      error?: string;
+    }>;
+    importCustomInspect: (filePath?: string) => Promise<{
+      success: boolean;
+      canceled?: boolean;
+      isHeyClawPackage?: boolean;
+      filePath?: string;
+      manifest?: {
+        kind: 'skill';
+        version: number;
+        exportedAt: string;
+        skill: { id: string; name: string; description?: string };
+      };
+      conflict?: { existingId: string; existingName: string; isBuiltIn: boolean } | null;
+      error?: string;
+    }>;
+    importCustomCommit: (options: {
+      filePath: string;
+      strategy: 'overwrite' | 'copy' | 'skip';
+    }) => Promise<{
+      success: boolean;
+      skipped?: boolean;
+      importedSkillId?: string;
+      auditReport?: import('../../main/libs/skillSecurity/skillSecurityTypes').SkillSecurityReport;
+      pendingInstallId?: string;
+      skills?: any[];
+      error?: string;
+    }>;
     onChanged: (callback: () => void) => () => void;
   };
   mcp: {
@@ -965,6 +997,50 @@ interface IElectronAPI {
     onChanged: (callback: () => void) => () => void;
   };
   agents: {
+    exportCustom: (agentId: string) => Promise<{
+      success: boolean;
+      canceled?: boolean;
+      filePath?: string;
+      bundledSkillCount?: number;
+      error?: string;
+    }>;
+    importCustomInspect: () => Promise<{
+      success: boolean;
+      canceled?: boolean;
+      filePath?: string;
+      manifest?: {
+        kind: 'expert';
+        version: number;
+        exportedAt: string;
+        expert: {
+          name: string;
+          description: string;
+          skillIds: string[];
+        };
+        bundledSkills: Array<{ id: string; name: string }>;
+      };
+      conflict?: {
+        existingId: string;
+        existingName: string;
+        conflictingSkillCount: number;
+      } | null;
+      error?: string;
+    }>;
+    importCustomCommit: (options: {
+      filePath: string;
+      strategy: 'overwrite' | 'copy' | 'skip';
+    }) => Promise<{
+      success: boolean;
+      skipped?: boolean;
+      agent?: any;
+      importedSkillCount?: number;
+      pendingSkillInstalls?: Array<{
+        skillId: string;
+        auditReport: import('../../main/libs/skillSecurity/skillSecurityTypes').SkillSecurityReport;
+        pendingInstallId: string;
+      }>;
+      error?: string;
+    }>;
     list: () => Promise<Agent[]>;
     get: (id: string) => Promise<Agent | null>;
     create: (request: {

@@ -1,6 +1,19 @@
-import { ipcMain } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
 
+import { dialog, ipcMain } from 'electron';
+
+import {
+  ImportConflictStrategy,
+  SkillIpcChannel,
+} from '../../../shared/skills/constants';
 import { mainHttpClient } from '../../libs/mainHttpClient';
+import {
+  adaptSkillImportToSkillManager,
+  packSkillArchive,
+  readSkillArchive,
+  tryReadSkillArchive,
+} from '../../libs/resourceArchive';
 import { updatePluginSkillIdsFromReport } from '../../skills';
 import type { SkillManager } from '../../skills/skillManager';
 
@@ -237,4 +250,136 @@ export function registerSkillHandlers(deps: SkillHandlerDeps): void {
       return { success: false, error: error instanceof Error ? error.message : 'Refresh failed' };
     }
   });
+
+  // 导出单个自定义技能为 ZIP
+  ipcMain.handle(SkillIpcChannel.ExportCustom, async (_event, skillId: string) => {
+    try {
+      const sm = getSkillManager();
+      const skill = sm.listSkills().find((item) => item.id === skillId);
+      if (!skill) {
+        return { success: false, error: '未找到指定技能' };
+      }
+      if (skill.isBuiltIn || skill.isOfficial) {
+        return { success: false, error: '仅支持导出自定义技能（不包含内置和官方市场技能）' };
+      }
+      const skillsRoot = sm.getSkillsRoot();
+      const skillDir = path.join(skillsRoot, skill.id);
+      if (!fs.existsSync(skillDir)) {
+        return { success: false, error: '技能目录不存在' };
+      }
+      const defaultFileName = `${skill.id}.heyclaw-skill.zip`;
+      const saveResult = await dialog.showSaveDialog({
+        title: '导出自定义技能',
+        defaultPath: defaultFileName,
+        filters: [{ name: 'HeyClaw 技能包', extensions: ['zip'] }],
+      });
+      if (saveResult.canceled || !saveResult.filePath) {
+        return { success: false, canceled: true };
+      }
+      const buffer = await packSkillArchive({
+        skillDir,
+        skillId: skill.id,
+        skillName: skill.name,
+        skillDescription: skill.description,
+      });
+      fs.writeFileSync(saveResult.filePath, buffer);
+      return { success: true, filePath: saveResult.filePath };
+    } catch (error) {
+      console.error('[skills] Failed to export custom skill:', skillId, error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '导出技能失败',
+      };
+    }
+  });
+
+  // 选择或接收 ZIP 路径并检查是否为 HeyClaw 自定义技能导出包（含本地同名/同 ID 冲突检测）
+  ipcMain.handle(SkillIpcChannel.ImportCustomInspect, async (_event, inputFilePath?: string) => {
+    try {
+      let filePath = inputFilePath;
+      if (!filePath) {
+        const openResult = await dialog.showOpenDialog({
+          title: '导入自定义技能',
+          properties: ['openFile'],
+          filters: [{ name: 'HeyClaw 技能包', extensions: ['zip'] }],
+        });
+        if (openResult.canceled || openResult.filePaths.length === 0) {
+          return { success: false, canceled: true };
+        }
+        filePath = openResult.filePaths[0];
+      }
+      const archive = await tryReadSkillArchive(filePath);
+      if (!archive) {
+        return { success: true, isHeyClawPackage: false, filePath };
+      }
+      const { manifest } = archive;
+      const sm = getSkillManager();
+      const existing = sm.listSkills().find(
+        (item) => item.id === manifest.skill.id || item.name === manifest.skill.name,
+      );
+      return {
+        success: true,
+        isHeyClawPackage: true,
+        filePath,
+        manifest,
+        conflict: existing
+          ? {
+              existingId: existing.id,
+              existingName: existing.name,
+              isBuiltIn: Boolean(existing.isBuiltIn),
+            }
+          : null,
+      };
+    } catch (error) {
+      console.error('[skills] Failed to inspect skill archive:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '解析技能包失败',
+      };
+    }
+  });
+
+  // 执行自定义技能导入（按用户选择的冲突策略）
+  ipcMain.handle(
+    SkillIpcChannel.ImportCustomCommit,
+    async (
+      _event,
+      options: { filePath: string; strategy: ImportConflictStrategy },
+    ) => {
+      try {
+        if (options.strategy === ImportConflictStrategy.Skip) {
+          return { success: true, skipped: true };
+        }
+        const { zip, manifest, zipPrefix } = await readSkillArchive(options.filePath);
+        const sm = getSkillManager();
+        const existingSkills = sm.listSkills();
+        const result = await adaptSkillImportToSkillManager({
+          skillManager: sm,
+          zip,
+          zipPrefix,
+          skillId: manifest.skill.id,
+          skillName: manifest.skill.name,
+          existingSkills,
+          strategy: options.strategy,
+          rejectBuiltInOverwrite: true,
+        });
+        if (!result.success) {
+          return { success: false, error: result.error || '导入技能失败' };
+        }
+        return {
+          success: true,
+          importedSkillId: result.targetSkillId,
+          auditReport: result.auditReport,
+          pendingInstallId: result.pendingInstallId,
+          skills: result.skills,
+        };
+      } catch (error) {
+        console.error('[skills] Failed to commit skill import:', error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : '导入技能失败',
+        };
+      }
+    },
+  );
 }

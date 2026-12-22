@@ -1,19 +1,26 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
+import type {
+  SecurityReportAction,
+  SkillSecurityReport as SkillSecurityReportData,
+} from '../../../main/libs/skillSecurity/skillSecurityTypes';
 import { agentService } from '../../services/agent';
 import { coworkService } from '../../services/cowork';
 import { i18nService } from '../../services/i18n';
+import { skillService } from '../../services/skill';
 import { RootState } from '../../store';
 import { setDraftPrompt } from '../../store/slices/coworkSlice';
 import type { ExpertTeam } from '../../types/expertTeam';
 import AgentAvatarIcon from '../agent/AgentAvatarIcon';
 import AgentCreateModal from '../agent/AgentCreateModal';
 import AgentSettingsPanel from '../agent/AgentSettingsPanel';
+import ImportConflictModal from '../common/ImportConflictModal';
 import Modal from '../common/Modal';
 import ComposeIcon from '../icons/ComposeIcon';
 import SidebarToggleIcon from '../icons/SidebarToggleIcon';
 import McpManager from '../mcp/McpManager';
+import SkillSecurityReport from '../skills/SkillSecurityReport';
 import SkillsManager from '../skills/SkillsManager';
 import { ExpertEngineType } from './builtinExpertData';
 import BuiltinExpertsSection from './BuiltinExpertsSection';
@@ -83,6 +90,138 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingAgentId, setEditingAgentId] = useState<string | null>(null);
   const [agentToDelete, setAgentToDelete] = useState<any | null>(null);
+  const [importExpertPending, setImportExpertPending] = useState<{
+    filePath: string;
+    name: string;
+    hasAgentConflict: boolean;
+    bundledSkillCount: number;
+    conflictingSkillCount: number;
+  } | null>(null);
+  const [resourceNotice, setResourceNotice] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [pendingSkillQueue, setPendingSkillQueue] = useState<
+    Array<{
+      agentId?: string;
+      skillId: string;
+      auditReport: SkillSecurityReportData;
+      pendingInstallId: string;
+    }>
+  >([]);
+  const [isConfirmingSkill, setIsConfirmingSkill] = useState(false);
+
+  const handleConfirmPendingBundledSkill = async (action: SecurityReportAction) => {
+    const current = pendingSkillQueue[0];
+    if (!current) return;
+    setIsConfirmingSkill(true);
+    try {
+      const result = await skillService.confirmInstall(current.pendingInstallId, action);
+      if (!result.success) {
+        showResourceNotice('error', result.error || i18nService.t('importSkillFailed'));
+      } else if (action === 'cancel' && current.agentId) {
+        // 用户取消安装高风险随包技能时，以本地真实技能列表为准，清理专家中未安装的悬空 skillId
+        const [skillsRes, latestAgent] = await Promise.all([
+          window.electron.skills.list(),
+          window.electron.agents.get(current.agentId),
+        ]);
+        const skillExists =
+          skillsRes?.success &&
+          Array.isArray(skillsRes.skills) &&
+          skillsRes.skills.some((item: { id: string }) => item.id === current.skillId);
+        if (!skillExists && latestAgent && latestAgent.skillIds?.includes(current.skillId)) {
+          await agentService.updateAgent(current.agentId, {
+            skillIds: latestAgent.skillIds.filter((id) => id !== current.skillId),
+          });
+        }
+      }
+    } catch (error) {
+      showResourceNotice('error', error instanceof Error ? error.message : i18nService.t('importSkillFailed'));
+    } finally {
+      setIsConfirmingSkill(false);
+      setPendingSkillQueue((prev) => prev.slice(1));
+    }
+  };
+
+  const showResourceNotice = (type: 'success' | 'error', text: string) => {
+    setResourceNotice({ type, text });
+    window.setTimeout(() => {
+      setResourceNotice((prev) => (prev?.text === text ? null : prev));
+    }, 3200);
+  };
+
+  const handleExportExpert = async (agentId: string) => {
+    try {
+      const result = await window.electron.agents.exportCustom(agentId);
+      if (result.canceled) return;
+      if (!result.success) {
+        showResourceNotice('error', result.error || i18nService.t('exportExpertFailed'));
+        return;
+      }
+      const message =
+        result.bundledSkillCount && result.bundledSkillCount > 0
+          ? i18nService.t('exportExpertSuccessWithSkills').replace('{count}', String(result.bundledSkillCount))
+          : i18nService.t('exportExpertSuccess');
+      showResourceNotice('success', message);
+    } catch (error) {
+      showResourceNotice('error', error instanceof Error ? error.message : i18nService.t('exportExpertFailed'));
+    }
+  };
+
+  const handleCommitExpertImport = async (
+    filePath: string,
+    strategy: 'overwrite' | 'copy' | 'skip',
+  ) => {
+    setImportExpertPending(null);
+    try {
+      const result = await window.electron.agents.importCustomCommit({ filePath, strategy });
+      if (result.success && !result.skipped) {
+        await agentService.loadAgents();
+        if (result.pendingSkillInstalls && result.pendingSkillInstalls.length > 0) {
+          const importedAgentId = result.agent?.id as string | undefined;
+          setPendingSkillQueue(
+            result.pendingSkillInstalls.map((item) => ({
+              ...item,
+              agentId: importedAgentId,
+            })),
+          );
+        }
+        const message =
+          result.importedSkillCount && result.importedSkillCount > 0
+            ? i18nService.t('importExpertSuccessWithSkills').replace('{count}', String(result.importedSkillCount))
+            : i18nService.t('importExpertSuccess');
+        showResourceNotice('success', message);
+      } else if (!result.success) {
+        showResourceNotice('error', result.error || i18nService.t('importExpertFailed'));
+      }
+    } catch (error) {
+      showResourceNotice('error', error instanceof Error ? error.message : i18nService.t('importExpertFailed'));
+    }
+  };
+
+  const handleImportExpert = async () => {
+    try {
+      const inspect = await window.electron.agents.importCustomInspect();
+      if (inspect.canceled) return;
+      if (!inspect.success || !inspect.filePath || !inspect.manifest) {
+        showResourceNotice('error', inspect.error || i18nService.t('importExpertInspectFailed'));
+        return;
+      }
+      if (inspect.conflict) {
+        setImportExpertPending({
+          filePath: inspect.filePath,
+          name: inspect.manifest.expert.name,
+          hasAgentConflict: Boolean(inspect.conflict.existingId),
+          bundledSkillCount: inspect.manifest.bundledSkills.length,
+          conflictingSkillCount: inspect.conflict.conflictingSkillCount,
+        });
+        return;
+      }
+      await handleCommitExpertImport(inspect.filePath, 'copy');
+    } catch (error) {
+      showResourceNotice('error', error instanceof Error ? error.message : i18nService.t('importExpertFailed'));
+    }
+  };
 
   const dispatch = useDispatch();
   const installedAgents = useSelector((state: RootState) => state.agent.agents);
@@ -342,16 +481,28 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
               />
             </div>
             {activeTab === 'experts' && expertSubTab === 'custom' && (
-              <button
-                type="button"
-                onClick={() => setIsCreateOpen(true)}
-                className="hc-btn hc-btn-coral-hover flex items-center gap-1.5 px-3 py-1.5 text-xs"
-              >
-                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                <span>{i18nService.t('expertsCreateExpert')}</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleImportExpert}
+                  className="hc-btn flex items-center gap-1.5 px-3 py-1.5 text-xs border border-[var(--hc-border-control)] bg-surface hover:bg-surface-raised text-foreground"
+                >
+                  <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 0L8 8m4-4l4 4" />
+                  </svg>
+                  <span>{i18nService.t('resourceImport')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsCreateOpen(true)}
+                  className="hc-btn hc-btn-coral-hover flex items-center gap-1.5 px-3 py-1.5 text-xs"
+                >
+                  <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
+                  <span>{i18nService.t('expertsCreateExpert')}</span>
+                </button>
+              </div>
             )}
           </div>
         )}
@@ -544,6 +695,7 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
                       isSummoned={isAgentSummoned(expert.id)}
                       onStartWork={handleStartWork}
                       onEdit={() => setEditingAgentId(expert.id)}
+                      onExport={() => handleExportExpert(expert.id)}
                       onDelete={() => setAgentToDelete(expert)}
                     />
                   ))}
@@ -551,6 +703,67 @@ const ExpertsView: React.FC<ExpertsViewProps> = ({
               )
             )}
           </div>
+        </div>
+      )}
+
+      {/* 导入自定义专家同名冲突弹窗 */}
+      <ImportConflictModal
+        isOpen={Boolean(importExpertPending)}
+        title={
+          importExpertPending?.hasAgentConflict
+            ? i18nService.t('importExpertConflictTitle')
+            : i18nService.t('importExpertSkillConflictTitle')
+        }
+        description={
+          importExpertPending
+            ? importExpertPending.hasAgentConflict
+              ? i18nService
+                  .t('importExpertConflictDesc')
+                  .replace('{name}', importExpertPending.name)
+                  .replace(
+                    '{extra}',
+                    importExpertPending.bundledSkillCount > 0
+                      ? importExpertPending.conflictingSkillCount > 0
+                        ? i18nService
+                            .t('importExpertConflictExtraWithDup')
+                            .replace('{count}', String(importExpertPending.bundledSkillCount))
+                            .replace('{dup}', String(importExpertPending.conflictingSkillCount))
+                        : i18nService
+                            .t('importExpertConflictExtra')
+                            .replace('{count}', String(importExpertPending.bundledSkillCount))
+                      : '',
+                  )
+              : i18nService
+                  .t('importExpertSkillConflictDesc')
+                  .replace('{name}', importExpertPending.name)
+                  .replace('{count}', String(importExpertPending.conflictingSkillCount))
+            : ''
+        }
+        onSelect={(strategy) => {
+          if (importExpertPending) {
+            void handleCommitExpertImport(importExpertPending.filePath, strategy);
+          }
+        }}
+        onClose={() => setImportExpertPending(null)}
+      />
+
+      {pendingSkillQueue.length > 0 && (
+        <SkillSecurityReport
+          report={pendingSkillQueue[0].auditReport}
+          onAction={(action) => void handleConfirmPendingBundledSkill(action)}
+          isLoading={isConfirmingSkill}
+        />
+      )}
+
+      {resourceNotice && (
+        <div
+          className={`fixed bottom-6 right-6 z-50 rounded-xl px-4 py-2.5 text-xs font-medium shadow-lg border ${
+            resourceNotice.type === 'success'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+              : 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30'
+          }`}
+        >
+          {resourceNotice.text}
         </div>
       )}
 
@@ -885,11 +1098,12 @@ const PrototypeExpertCard: React.FC<{
   isSummoned?: boolean;
   onStartWork: (expert: any) => void;
   onEdit?: () => void;
+  onExport?: () => void;
   onDelete?: () => void;
-}> = ({ expert, hiringId, isCustom, isSummoned = false, onStartWork, onEdit, onDelete }) => {
+}> = ({ expert, hiringId, isCustom, isSummoned = false, onStartWork, onEdit, onExport, onDelete }) => {
   const department = expert.department && expert.department.trim() !== '其他' ? expert.department.trim() : null;
   const author = expert.author;
-  const hasMenu = Boolean(onEdit || onDelete);
+  const hasMenu = Boolean(onEdit || onExport || onDelete);
 
   return (
     <div
@@ -993,6 +1207,13 @@ const PrototypeExpertCard: React.FC<{
                   onClick={(e) => { e.stopPropagation(); onEdit(); }}
                   className="w-full text-left px-3 py-1.5 text-xs text-foreground hover:bg-secondary/15 transition-colors cursor-pointer font-medium"
                 >{i18nService.t('edit')}</button>
+              )}
+              {onExport && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onExport(); }}
+                  className="w-full text-left px-3 py-1.5 text-xs text-foreground hover:bg-secondary/15 transition-colors cursor-pointer font-medium"
+                >{i18nService.t('resourceExport')}</button>
               )}
               {onDelete && (
                 <button

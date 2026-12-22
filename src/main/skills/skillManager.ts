@@ -2397,7 +2397,20 @@ export class SkillManager {
       cleanupPath = tempRoot;
 
       let localSource: string;
-      if (isRemoteZipUrl(downloadUrl)) {
+      if (fs.existsSync(downloadUrl)) {
+        const stat = fs.statSync(downloadUrl);
+        if (stat.isFile() && isZipFile(downloadUrl)) {
+          await extractZip(downloadUrl, { dir: tempRoot });
+          localSource = tempRoot;
+        } else if (stat.isFile() && path.basename(downloadUrl) === SKILL_FILE_NAME) {
+          localSource = path.dirname(downloadUrl);
+        } else if (stat.isDirectory()) {
+          localSource = downloadUrl;
+        } else {
+          cleanupPathSafely(cleanupPath);
+          return { success: false, error: 'Skill source must be a directory, zip file, or SKILL.md file' };
+        }
+      } else if (isRemoteZipUrl(downloadUrl)) {
         localSource = await downloadZipUrl(downloadUrl, tempRoot);
       } else {
         const normalized = this.normalizeGitSource(downloadUrl);

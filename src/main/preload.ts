@@ -177,6 +177,7 @@ import {
   type SiteUpdateAccessStatusInput,
   type SiteUpdateTitleInput,
 } from '../shared/site/constants';
+import { type ImportConflictStrategy, SkillIpcChannel } from '../shared/skills/constants';
 import { SkinIpc } from '../shared/skin/constants';
 import type {
   SkinApplyResponse,
@@ -386,6 +387,12 @@ contextBridge.exposeInMainWorld('electron', {
     detectFromOpenClaw: () => ipcRenderer.invoke('skills:detectFromOpenClaw'),
     syncFromOpenClaw: () => ipcRenderer.invoke('skills:syncFromOpenClaw'),
     refreshPluginSkillIds: () => ipcRenderer.invoke('skills:refreshPluginSkillIds'),
+    exportCustom: (skillId: string) =>
+      ipcRenderer.invoke(SkillIpcChannel.ExportCustom, skillId),
+    importCustomInspect: (filePath?: string) =>
+      ipcRenderer.invoke(SkillIpcChannel.ImportCustomInspect, filePath),
+    importCustomCommit: (options: { filePath: string; strategy: ImportConflictStrategy }) =>
+      ipcRenderer.invoke(SkillIpcChannel.ImportCustomCommit, options),
     onChanged: (callback: () => void) => {
       const handler = () => callback();
       ipcRenderer.on('skills:changed', handler);
@@ -679,6 +686,12 @@ contextBridge.exposeInMainWorld('electron', {
     },
   },
   agents: {
+    exportCustom: (agentId: string) =>
+      ipcRenderer.invoke(AgentIpcChannel.ExportCustom, agentId),
+    importCustomInspect: () =>
+      ipcRenderer.invoke(AgentIpcChannel.ImportCustomInspect),
+    importCustomCommit: (options: { filePath: string; strategy: ImportConflictStrategy }) =>
+      ipcRenderer.invoke(AgentIpcChannel.ImportCustomCommit, options),
     list: async () => {
       const result = await ipcRenderer.invoke(AgentIpcChannel.List);
       return result?.success ? result.agents : [];

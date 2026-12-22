@@ -8,3 +8,23 @@ export const SkillLoadIssue = {
   MissingDescription: 'missing_description',
 } as const;
 export type SkillLoadIssue = typeof SkillLoadIssue[keyof typeof SkillLoadIssue];
+
+export const SkillIpcChannel = {
+  ExportCustom: 'skills:exportCustom',
+  ImportCustomInspect: 'skills:importCustomInspect',
+  ImportCustomCommit: 'skills:importCustomCommit',
+} as const;
+export type SkillIpcChannel = typeof SkillIpcChannel[keyof typeof SkillIpcChannel];
+
+export const ImportConflictStrategy = {
+  Overwrite: 'overwrite',
+  Copy: 'copy',
+  Skip: 'skip',
+} as const;
+export type ImportConflictStrategy = typeof ImportConflictStrategy[keyof typeof ImportConflictStrategy];
+
+export const ResourceArchiveKind = {
+  Expert: 'expert',
+  Skill: 'skill',
+} as const;
+export type ResourceArchiveKind = typeof ResourceArchiveKind[keyof typeof ResourceArchiveKind];

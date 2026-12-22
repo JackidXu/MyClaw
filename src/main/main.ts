@@ -12727,6 +12727,7 @@ if (!gotTheLock) {
     reportPresetPreparation: fields => { void getMainLogReporter().report({ action: LogReporterAction.ExpertJourney,
       schemaVersion: UsageAnalytics.SchemaVersion, stage: UsageStage.Prepare, ...fields }); },
     getAgentManager,
+    getSkillManager,
     getCoworkStore,
     getCoworkEngineRouter,
     getIMGatewayManager,
