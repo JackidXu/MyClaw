@@ -106,6 +106,11 @@ export const expertsAndCoworkTranslations = {
     premiumGotIt: '我知道了',
 
     // MediaModelPicker
+    mediaWatermarkLabel: 'AI 水印',
+    mediaWatermarkConfirmTitle: '关闭 AI 水印',
+    mediaWatermarkConfirmDesc: '根据《人工智能生成合成内容标识办法》，对外发布 AI 生成内容需添加显式标识。关闭后将不再添加“AI 生成”角标（文件仍保留隐式元数据标识），请确保仅用于合规场景并自行承担传播责任。',
+    mediaWatermarkConfirmCancel: '取消',
+    mediaWatermarkConfirmOk: '确认关闭',
     mediaPixelTenThousand: '{amount}万',
     mediaOutputPixelRange: '输出图{min}-{max}像素',
     mediaOutputPixelMax: '输出图≤{max}像素',
@@ -240,6 +245,11 @@ export const expertsAndCoworkTranslations = {
     premiumGotIt: 'Got It',
 
     // MediaModelPicker
+    mediaWatermarkLabel: 'AI Watermark',
+    mediaWatermarkConfirmTitle: 'Disable AI Watermark',
+    mediaWatermarkConfirmDesc: 'AI-generated content should carry a visible label when published. Disabling this removes the visible "AI Generated" badge (hidden metadata remains). Please ensure compliant use and assume responsibility for distribution.',
+    mediaWatermarkConfirmCancel: 'Cancel',
+    mediaWatermarkConfirmOk: 'Disable',
     mediaPixelTenThousand: '{amount}0K',
     mediaOutputPixelRange: 'Output {min}-{max} pixels',
     mediaOutputPixelMax: 'Output ≤ {max} pixels',

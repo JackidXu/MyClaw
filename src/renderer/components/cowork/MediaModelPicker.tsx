@@ -16,6 +16,8 @@ import { getDraftAnalytics, getSessionUsageContext } from '../../services/usageA
 import { type AppDispatch, RootState, store } from '../../store';
 import { setMediaModels, setMediaSelection } from '../../store/slices/coworkSlice';
 import type { MediaModel } from '../../types/mediaGeneration';
+import CardToggle from '../common/CardToggle';
+import Modal from '../common/Modal';
 import { PROMPT_MENU_ROW_CLASS, PROMPT_SUBMENU_POSITION_CLASS, type PromptMenuItemControl } from '../common/promptSubmenu';
 import MagicIcon from '../icons/MagicIcon';
 import mediaGenAnimation from '../icons/MediaGenIcon.json';
@@ -639,6 +641,7 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
     else setUncontrolledOpen(open);
   }, [onMenuOpenChange]);
   const [activeTab, setActiveTab] = useState<'image' | 'video'>('image');
+  const [showWatermarkConfirm, setShowWatermarkConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -686,6 +689,26 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
   const mediaModelsRef = useRef(mediaModels);
   mediaModelsRef.current = mediaModels;
   const selection = useSelector((state: RootState) => state.cowork.mediaSelection[draftKey]);
+
+  const mediaWatermark = selection?.watermark ?? true;
+
+  const updateMediaWatermark = useCallback((enabled: boolean) => {
+    dispatch(setMediaSelection({
+      draftKey,
+      selection: {
+        ...(selection ?? { mode: 'none' }),
+        watermark: enabled,
+      },
+    }));
+  }, [dispatch, draftKey, selection]);
+
+  const handleToggleWatermark = useCallback(() => {
+    if (mediaWatermark) {
+      setShowWatermarkConfirm(true);
+    } else {
+      updateMediaWatermark(true);
+    }
+  }, [mediaWatermark, updateMediaWatermark]);
 
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
@@ -1342,6 +1365,14 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
             </button>
           </div>
         </div>
+        <div className="flex items-center justify-between border-b border-border px-3 py-2">
+          <span className="text-xs font-medium text-foreground">{i18nService.t('mediaWatermarkLabel')}</span>
+          <CardToggle
+            isOn={mediaWatermark}
+            label={i18nService.t('mediaWatermarkLabel')}
+            onToggle={handleToggleWatermark}
+          />
+        </div>
         {/* Model List: max-h-80 fits eight rows, so a typical list needs no scrollbar. */}
         <div className="max-h-80 overflow-y-auto px-1.5 py-1">
           {isLoading ? (
@@ -1471,6 +1502,40 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
         </div>
       )}
       {renderHoverCard()}
+      {showWatermarkConfirm && (
+        <Modal
+          onClose={() => setShowWatermarkConfirm(false)}
+          className="w-full max-w-sm rounded-2xl border border-border bg-surface p-5 shadow-xl"
+        >
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">
+              {i18nService.t('mediaWatermarkConfirmTitle')}
+            </h3>
+            <p className="text-xs leading-5 text-secondary">
+              {i18nService.t('mediaWatermarkConfirmDesc')}
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowWatermarkConfirm(false)}
+                className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface-raised"
+              >
+                {i18nService.t('mediaWatermarkConfirmCancel')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  updateMediaWatermark(false);
+                  setShowWatermarkConfirm(false);
+                }}
+                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+              >
+                {i18nService.t('mediaWatermarkConfirmOk')}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 };

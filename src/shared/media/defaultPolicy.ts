@@ -60,6 +60,7 @@ export interface MediaSelection {
   videoDefault?: MediaDefaultModel;
   policyVersion?: string;
   preferencesRevision?: number;
+  watermark?: boolean;
 }
 
 export interface MediaPreferenceState {
