@@ -738,7 +738,12 @@ import { patchEnabledNspClawguard } from './plugins/nspClawguardCompatibility';
 import { isHiddenUserPluginId } from './plugins/pluginManager';
 import { LocalRecordingStore } from './recordings/localRecordingStore';
 import { secondBrainAutoUploadService } from './secondBrain/secondBrainAutoUploadService';
-import { reportChatToSecondBrain, setSessionSecondBrainEnabledGetter, syncSecondBrainTools } from './secondBrain/secondBrainBridge';
+import {
+  clearSecondBrainPromptCache,
+  reportChatToSecondBrain,
+  setSessionSecondBrainEnabledGetter,
+  syncSecondBrainTools,
+} from './secondBrain/secondBrainBridge';
 import { type SkillChangeBatch, SkillChangeSource } from './skills/skillChangeDiagnostics';
 import { SkillManager } from './skills/skillManager';
 import { getSkillServiceManager } from './skills/skillServices';
@@ -8898,6 +8903,8 @@ if (!gotTheLock) {
     ) => {
       const store = getStore();
       const prevToken = store?.get<string>(AUTH_STORE_KEYS.SessionToken);
+      const prevUserId = store?.get<string>(AUTH_STORE_KEYS.UserId);
+      const prevOwnerUserId = store?.get<string>(AUTH_STORE_KEYS.OwnerUserId);
       if (credentials.session !== undefined) {
         if (credentials.session) {
           store?.set(AUTH_STORE_KEYS.SessionToken, credentials.session);
@@ -8935,6 +8942,15 @@ if (!gotTheLock) {
       }
 
       const currentToken = store?.get<string>(AUTH_STORE_KEYS.SessionToken);
+      const currentUserId = store?.get<string>(AUTH_STORE_KEYS.UserId);
+      const currentOwnerUserId = store?.get<string>(AUTH_STORE_KEYS.OwnerUserId);
+      if (
+        prevToken !== currentToken
+        || prevUserId !== currentUserId
+        || prevOwnerUserId !== currentOwnerUserId
+      ) {
+        clearSecondBrainPromptCache();
+      }
       if (currentToken) {
         if (prevToken !== currentToken || !mainVipService.getVipStatus().authorized) {
           void mainVipService.refreshVipStatus();
@@ -9010,6 +9026,7 @@ if (!gotTheLock) {
     store?.delete(AUTH_STORE_KEYS.ApiKey);
     store?.delete(AUTH_STORE_KEYS.Role);
     store?.delete(AUTH_STORE_KEYS.OwnerUserId);
+    clearSecondBrainPromptCache();
     mainVipService.resetVipStatus();
     return { success: true };
   });

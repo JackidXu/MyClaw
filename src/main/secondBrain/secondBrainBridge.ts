@@ -368,9 +368,16 @@ export function hasSecondBrainPermission(): boolean {
 }
 
 let cachedPromptText: string | null = null;
-let cachedPromptOwnerUserId = '';
+let cachedPromptKey = '';
 let cachedPromptFetchedAt = 0;
 const PROMPT_CACHE_TTL_MS = 60 * 60 * 1000;
+
+/** 清理第二大脑提示词内存缓存（登出或切换账号时调用） */
+export function clearSecondBrainPromptCache(): void {
+  cachedPromptText = null;
+  cachedPromptKey = '';
+  cachedPromptFetchedAt = 0;
+}
 
 // 静态固定指令：追加在第二大脑提示词末尾，不破坏 LLM 前缀缓存
 function getSecondBrainRefInstruction(isStaff: boolean): string {
@@ -429,14 +436,17 @@ export async function fetchSecondBrainPrompt(sessionKey?: string): Promise<{ pro
   }
 
   const store = getMainHttpClientStore();
+  const userId = store?.get<string>(AUTH_STORE_KEYS.UserId);
+  const normalizedUserId = typeof userId === 'string' ? userId.trim() : '';
   const ownerUserId = store?.get<string>(AUTH_STORE_KEYS.OwnerUserId);
   const normalizedOwnerUserId = typeof ownerUserId === 'string' ? ownerUserId.trim() : '';
+  const currentCacheKey = `${normalizedUserId}::${normalizedOwnerUserId}`;
   const isStaff = isCurrentUserStaff();
 
-  // 检查内存缓存（1 小时 TTL + 校验 ownerUserId），避免多轮对话频繁请求 PHP 后端接口
+  // 检查内存缓存（1 小时 TTL + 校验 userId 与 ownerUserId），避免多轮对话频繁请求 PHP 后端接口
   const now = Date.now();
-  const isSameOwner = cachedPromptOwnerUserId === normalizedOwnerUserId;
-  if (cachedPromptText !== null && isSameOwner && now - cachedPromptFetchedAt < PROMPT_CACHE_TTL_MS) {
+  const isSameAccount = cachedPromptKey === currentCacheKey;
+  if (cachedPromptText !== null && isSameAccount && now - cachedPromptFetchedAt < PROMPT_CACHE_TTL_MS) {
     return { prompt: cachedPromptText ? appendSecondBrainRefInstruction(cachedPromptText, isStaff) : '' };
   }
 
@@ -454,27 +464,27 @@ export async function fetchSecondBrainPrompt(sessionKey?: string): Promise<{ pro
 
     if (!res.ok || !res.data) {
       console.warn('[SecondBrainBridge] fetchPrompt failed HTTP status:', res.status, res.error);
-      return { prompt: isSameOwner && cachedPromptText ? appendSecondBrainRefInstruction(cachedPromptText, isStaff) : '' };
+      return { prompt: isSameAccount && cachedPromptText ? appendSecondBrainRefInstruction(cachedPromptText, isStaff) : '' };
     }
 
     const promptText = res.data.data?.prompt;
     if (typeof promptText === 'string' && promptText.trim()) {
       cachedPromptText = promptText.trim();
-      cachedPromptOwnerUserId = normalizedOwnerUserId;
+      cachedPromptKey = currentCacheKey;
       cachedPromptFetchedAt = Date.now();
       console.log(`[SecondBrainBridge] fetchPrompt success: length=${cachedPromptText.length} elapsedMs=${Date.now() - startedAt}`);
       return { prompt: appendSecondBrainRefInstruction(cachedPromptText, isStaff) };
     }
 
     cachedPromptText = '';
-    cachedPromptOwnerUserId = normalizedOwnerUserId;
+    cachedPromptKey = currentCacheKey;
     cachedPromptFetchedAt = Date.now();
     console.log(`[SecondBrainBridge] fetchPrompt returned empty prompt: code=${res.data.code} message="${res.data.message}"`);
     return { prompt: '' };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.warn('[SecondBrainBridge] fetchPrompt exception:', message, 'sessionKey:', sessionKey);
-    return { prompt: isSameOwner && cachedPromptText ? appendSecondBrainRefInstruction(cachedPromptText, isStaff) : '' };
+    return { prompt: isSameAccount && cachedPromptText ? appendSecondBrainRefInstruction(cachedPromptText, isStaff) : '' };
   }
 }
 
