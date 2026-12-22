@@ -739,8 +739,8 @@ export class SqliteStore {
     // Migration: Ensure default agent exists and legacy display values are upgraded.
     try {
       const mainAgent = this.db
-        .prepare('SELECT id, name, icon FROM agents WHERE id = ?')
-        .get(AgentId.Main) as { id: string; name: string; icon: string } | undefined;
+        .prepare('SELECT id, name, icon, skill_ids FROM agents WHERE id = ?')
+        .get(AgentId.Main) as { id: string; name: string; icon: string; skill_ids?: string } | undefined;
       if (!mainAgent) {
         const now = Date.now();
         // Read existing systemPrompt from cowork_config to inherit into main agent
@@ -774,6 +774,15 @@ export class SqliteStore {
             .prepare('UPDATE agents SET name = ?, updated_at = ? WHERE id = ?')
             .run(DefaultAgentProfile.Name, Date.now(), AgentId.Main);
           this.didRunMigration = true;
+        }
+        // 清理旧版本开放主专家编辑入口时遗留的 skill_ids（当前版本主专家无编辑入口且不会折叠技能标签）
+        const normalizedSkillIds = (mainAgent.skill_ids ?? '').trim();
+        if (normalizedSkillIds && normalizedSkillIds !== '[]') {
+          this.db
+            .prepare("UPDATE agents SET skill_ids = '[]', updated_at = ? WHERE id = ?")
+            .run(Date.now(), AgentId.Main);
+          this.didRunMigration = true;
+          console.log('[SqliteStore] Cleared legacy skill_ids for default main agent');
         }
       }
     } catch (error) {
