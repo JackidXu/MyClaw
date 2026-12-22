@@ -27,7 +27,7 @@ import {
   selectIsStreaming,
   selectSessionNavigationTargetId,
 } from '../../store/selectors/coworkSelectors';
-import { addMessage, setCurrentSession, setDraftCollaborationMode, setDraftKitIds, setDraftProjectId, setDraftSkillIds, setStreaming, updateSessionGoal, updateSessionStatus } from '../../store/slices/coworkSlice';
+import { addMessage, setCurrentSession, setDraftCollaborationMode, setDraftKitIds, setDraftProjectId, setDraftSkillIds, setMediaSelection, setStreaming, updateSessionGoal, updateSessionStatus } from '../../store/slices/coworkSlice';
 import { clearActiveKits } from '../../store/slices/kitSlice';
 import { clearSelection, selectAction, selectPrompt, setActions } from '../../store/slices/quickActionSlice';
 import { clearActiveSkills, setActiveSkillIds } from '../../store/slices/skillSlice';
@@ -61,6 +61,7 @@ import {
   isOpenClawReadyForSession,
   resolveCoworkStartBlock,
 } from './coworkStartRequest';
+import { persistDraftMediaSelection } from './MediaModelPicker';
 import { reportPromptTemplateAction } from './promptAnalytics';
 import { buildCoworkContinuationSystemPrompt } from './skillSystemPrompt';
 import { useHomeStartContext } from './useHomeStartContext';
@@ -190,6 +191,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
   const homeDraftSecondBrainEnabled = useSelector((state: RootState) => (
     state.cowork.draftSecondBrainEnabled.__home__ ?? true
   ));
+  const ownerAccountKey = useSelector((state: RootState) => state.auth.ownerAccountKey) || 'heyclaw-default';
   const mediaSelection = useSelector((state: RootState) => {
     const key = currentSession?.id || '__home__';
     return state.cowork.mediaSelection[key];
@@ -562,6 +564,13 @@ const CoworkView: React.FC<CoworkViewProps> = ({
       }
       if (!startedSession) {
         return false;
+      }
+      if (startPlan.options.mediaSelection) {
+        dispatch(setMediaSelection({
+          draftKey: startedSession.id,
+          selection: startPlan.options.mediaSelection,
+        }));
+        persistDraftMediaSelection(ownerAccountKey, startedSession.id, startPlan.options.mediaSelection);
       }
       if (currentSessionIdRef.current === tempSessionId) {
         logCoworkViewModel(`replacing temp session ${tempSessionId} with started session ${startedSession.id}`);

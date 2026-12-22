@@ -7157,11 +7157,6 @@ if (!gotTheLock) {
       if (skinPreflight) return skinPreflight;
     }
 
-    if (action === 'generate' && resolvedModelFromSelection && explicitModel && explicitModel !== resolvedModelFromSelection) {
-      console.warn(`[MediaGeneration] overriding LLM model choice "${explicitModel}" with effective selection "${resolvedModelFromSelection}"`);
-      selectedModel = resolvedModelFromSelection;
-      selectedModelSource = 'selection-override';
-    }
     console.log('[MediaGeneration] received tool request:', serializeForLog({
       tool,
       action,
@@ -7213,7 +7208,7 @@ if (!gotTheLock) {
             }).join('\n\n')}`
           : `No ${mediaType} models available.`;
         if (resolvedModelFromSelection) {
-          text += `\n\n---\n**Note:** The effective model for this session is "${resolvedModelFromSelection}". You MUST use this model for the generate action. Do NOT choose a different model.`;
+          text += `\n\n---\n**Note:** The default model for this session is "${resolvedModelFromSelection}". Use it by default unless the user or an active skill explicitly requests a different available model by name.`;
         }
         return { content: [{ type: 'text', text }], details: { status: 'succeeded', models } };
       }

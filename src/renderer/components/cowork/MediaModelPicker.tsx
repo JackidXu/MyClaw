@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { MediaSelectionSource } from '../../../shared/media/defaultPolicy';
+import { type MediaSelection, MediaSelectionSource } from '../../../shared/media/defaultPolicy';
 import { getProviderIcon, ProviderIconId } from '../../providers/uiRegistry';
 import { i18nService } from '../../services/i18n';
 import { LogReporterAction, reportYdAnalyzer } from '../../services/logReporter';
@@ -26,6 +26,7 @@ import { resolvePopoverPlacement } from './popoverPlacement';
 interface SavedMediaSelection {
   image?: { modelId: string; modelName: string };
   video?: { modelId: string; modelName: string };
+  watermark?: boolean;
 }
 
 const MEDIA_SELECTION_KV_KEY = 'media_selection';
@@ -47,18 +48,9 @@ const normalizeSavedMediaSelection = (saved: SavedMediaSelection | null | undefi
   return {
     ...(image ? { image } : {}),
     ...(video ? { video } : {}),
+    ...(typeof saved?.watermark === 'boolean' ? { watermark: saved.watermark } : {}),
   };
 };
-
-const isSameSavedMediaSelection = (
-  left: SavedMediaSelection | null | undefined,
-  right: SavedMediaSelection,
-): boolean => (
-  left?.image?.modelId === right.image?.modelId
-  && left?.image?.modelName === right.image?.modelName
-  && left?.video?.modelId === right.video?.modelId
-  && left?.video?.modelName === right.video?.modelName
-);
 
 const pendingSavedMediaSelectionLoads = new Map<
   string,
@@ -68,6 +60,46 @@ const pendingSavedMediaSelectionLoads = new Map<
 const getMediaSelectionStoreKey = (ownerAccountKey: string): string => (
   `${MEDIA_SELECTION_KV_KEY}:${ownerAccountKey}`
 );
+
+const getDraftMediaSelectionStoreKey = (ownerAccountKey: string, draftKey: string): string => (
+  `${MEDIA_SELECTION_KV_KEY}:${ownerAccountKey}:draft:${draftKey}`
+);
+
+export const persistDraftMediaSelection = (
+  ownerAccountKey: string,
+  draftKey: string,
+  selection: MediaSelection | undefined,
+): void => {
+  if (!ownerAccountKey || !draftKey || draftKey === '__home__' || !selection) return;
+  const saved: SavedMediaSelection = {
+    ...(selection.imageModelId
+      ? { image: { modelId: selection.imageModelId, modelName: mediaModelDisplayName(selection.imageModelId, selection.modelName) } }
+      : selection.mode === 'image' && selection.modelId
+        ? { image: { modelId: selection.modelId, modelName: mediaModelDisplayName(selection.modelId, selection.modelName) } }
+        : {}),
+    ...(selection.videoModelId
+      ? { video: { modelId: selection.videoModelId, modelName: mediaModelDisplayName(selection.videoModelId, selection.modelName) } }
+      : selection.mode === 'video' && selection.modelId
+        ? { video: { modelId: selection.modelId, modelName: mediaModelDisplayName(selection.modelId, selection.modelName) } }
+        : {}),
+    ...(typeof selection.watermark === 'boolean' ? { watermark: selection.watermark } : {}),
+  };
+  void localStore.setItem(getDraftMediaSelectionStoreKey(ownerAccountKey, draftKey), saved).catch((error) => {
+    logMediaModelPickerDiagnostic('warn', 'failed to persist draft media selection', error);
+  });
+};
+
+const loadDraftMediaSelection = async (
+  ownerAccountKey: string,
+  draftKey: string,
+): Promise<SavedMediaSelection | null> => {
+  if (draftKey === '__home__') {
+    return loadSavedMediaSelection(ownerAccountKey);
+  }
+  return localStore.getItem<SavedMediaSelection>(
+    getDraftMediaSelectionStoreKey(ownerAccountKey, draftKey),
+  );
+};
 
 const loadSavedMediaSelection = (
   ownerAccountKey: string,
@@ -693,14 +725,17 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
   const mediaWatermark = selection?.watermark ?? true;
 
   const updateMediaWatermark = useCallback((enabled: boolean) => {
+    const nextSelection = {
+      ...(selection ?? { mode: 'none' as const }),
+      watermark: enabled,
+    };
     dispatch(setMediaSelection({
       draftKey,
-      selection: {
-        ...(selection ?? { mode: 'none' }),
-        watermark: enabled,
-      },
+      selection: nextSelection,
     }));
-  }, [dispatch, draftKey, selection]);
+    if (!ownerAccountKey || draftKey === '__home__') return;
+    persistDraftMediaSelection(ownerAccountKey, draftKey, nextSelection);
+  }, [dispatch, draftKey, ownerAccountKey, selection]);
 
   const handleToggleWatermark = useCallback(() => {
     if (mediaWatermark) {
@@ -730,7 +765,6 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
     const requestOwnerAccountKey = ownerAccountKey;
     const requestGeneration = accountGeneration;
     const requestId = ++fetchRequestIdRef.current;
-    const selectionStoreKey = getMediaSelectionStoreKey(requestOwnerAccountKey);
     const currentMediaModels = mediaModelsRef.current;
     const hasCachedModels = currentMediaModels.image.length > 0
       || currentMediaModels.video.length > 0;
@@ -771,15 +805,12 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
         ));
 
       if (!isSelectionValid) {
-        const rawSaved = await loadSavedMediaSelection(requestOwnerAccountKey);
+        const rawSaved = await loadDraftMediaSelection(requestOwnerAccountKey, draftKey);
         if (
           fetchRequestIdRef.current !== requestId
           || !isAccountScopeCurrent(requestOwnerAccountKey, requestGeneration)
         ) return;
         const saved = normalizeSavedMediaSelection(rawSaved);
-        if (!isSameSavedMediaSelection(rawSaved, saved)) {
-          await localStore.setItem(selectionStoreKey, saved);
-        }
         const imageEntry = saved?.image;
         const videoEntry = saved?.video;
         const imageValid = imageEntry && imageModels.some(m => m.modelId === imageEntry.modelId);
@@ -791,6 +822,9 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
 
         const effectiveImage = imageValid ? imageEntry : (defaultImageModel ? { modelId: defaultImageModel.modelId, modelName: defaultImageModel.displayName } : undefined);
         const effectiveVideo = videoValid ? videoEntry : (defaultVideoModel ? { modelId: defaultVideoModel.modelId, modelName: defaultVideoModel.displayName } : undefined);
+        const imageSource = imageValid ? MediaSelectionSource.User : (defaultImageModel ? MediaSelectionSource.Default : undefined);
+        const videoSource = videoValid ? MediaSelectionSource.User : (defaultVideoModel ? MediaSelectionSource.Default : undefined);
+        const watermark = typeof saved.watermark === 'boolean' ? saved.watermark : currentSelection?.watermark;
 
         if (effectiveImage && effectiveVideo) {
           dispatch(setMediaSelection({
@@ -801,17 +835,32 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
               modelName: effectiveImage.modelName,
               imageModelId: effectiveImage.modelId,
               videoModelId: effectiveVideo.modelId,
+              ...(imageSource ? { imageSource } : {}),
+              ...(videoSource ? { videoSource } : {}),
+              ...(watermark !== undefined ? { watermark } : {}),
             },
           }));
         } else if (effectiveImage) {
           dispatch(setMediaSelection({
             draftKey,
-            selection: { mode: 'image', modelId: effectiveImage.modelId, modelName: effectiveImage.modelName },
+            selection: {
+              mode: 'image',
+              modelId: effectiveImage.modelId,
+              modelName: effectiveImage.modelName,
+              ...(imageSource ? { imageSource } : {}),
+              ...(watermark !== undefined ? { watermark } : {}),
+            },
           }));
         } else if (effectiveVideo) {
           dispatch(setMediaSelection({
             draftKey,
-            selection: { mode: 'video', modelId: effectiveVideo.modelId, modelName: effectiveVideo.modelName },
+            selection: {
+              mode: 'video',
+              modelId: effectiveVideo.modelId,
+              modelName: effectiveVideo.modelName,
+              ...(videoSource ? { videoSource } : {}),
+              ...(watermark !== undefined ? { watermark } : {}),
+            },
           }));
           setActiveTab('video');
         }
@@ -912,14 +961,10 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
     let cancelled = false;
     const restoreOwnerAccountKey = ownerAccountKey;
     const restoreGeneration = accountGeneration;
-    const selectionStoreKey = getMediaSelectionStoreKey(restoreOwnerAccountKey);
     void (async () => {
       try {
-        const rawSaved = await loadSavedMediaSelection(restoreOwnerAccountKey);
+        const rawSaved = await loadDraftMediaSelection(restoreOwnerAccountKey, draftKey);
         const saved = normalizeSavedMediaSelection(rawSaved);
-        if (!isSameSavedMediaSelection(rawSaved, saved)) {
-          await localStore.setItem(selectionStoreKey, saved);
-        }
         if (
           cancelled
           || !isAccountScopeCurrent(restoreOwnerAccountKey, restoreGeneration)
@@ -941,6 +986,9 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
 
         const effectiveImage = imageValid ? imageEntry : (defaultImageModel ? { modelId: defaultImageModel.modelId, modelName: defaultImageModel.displayName } : undefined);
         const effectiveVideo = videoValid ? videoEntry : (defaultVideoModel ? { modelId: defaultVideoModel.modelId, modelName: defaultVideoModel.displayName } : undefined);
+        const imageSource = imageValid ? MediaSelectionSource.User : (defaultImageModel ? MediaSelectionSource.Default : undefined);
+        const videoSource = videoValid ? MediaSelectionSource.User : (defaultVideoModel ? MediaSelectionSource.Default : undefined);
+        const watermark = typeof saved.watermark === 'boolean' ? saved.watermark : undefined;
 
         if (effectiveImage && effectiveVideo) {
           dispatch(setMediaSelection({
@@ -951,17 +999,32 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
               modelName: effectiveImage.modelName,
               imageModelId: effectiveImage.modelId,
               videoModelId: effectiveVideo.modelId,
+              ...(imageSource ? { imageSource } : {}),
+              ...(videoSource ? { videoSource } : {}),
+              ...(watermark !== undefined ? { watermark } : {}),
             },
           }));
         } else if (effectiveImage) {
           dispatch(setMediaSelection({
             draftKey,
-            selection: { mode: 'image', modelId: effectiveImage.modelId, modelName: effectiveImage.modelName },
+            selection: {
+              mode: 'image',
+              modelId: effectiveImage.modelId,
+              modelName: effectiveImage.modelName,
+              ...(imageSource ? { imageSource } : {}),
+              ...(watermark !== undefined ? { watermark } : {}),
+            },
           }));
         } else if (effectiveVideo) {
           dispatch(setMediaSelection({
             draftKey,
-            selection: { mode: 'video', modelId: effectiveVideo.modelId, modelName: effectiveVideo.modelName },
+            selection: {
+              mode: 'video',
+              modelId: effectiveVideo.modelId,
+              modelName: effectiveVideo.modelName,
+              ...(videoSource ? { videoSource } : {}),
+              ...(watermark !== undefined ? { watermark } : {}),
+            },
           }));
           setActiveTab('video');
         }
@@ -986,10 +1049,11 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
     const selectionOwnerAccountKey = ownerAccountKey;
     const selectionGeneration = accountGeneration;
     const selectionStoreKey = getMediaSelectionStoreKey(selectionOwnerAccountKey);
+    const draftStoreKey = getDraftMediaSelectionStoreKey(selectionOwnerAccountKey, draftKey);
     let saved: SavedMediaSelection;
     try {
       saved = normalizeSavedMediaSelection(
-        await loadSavedMediaSelection(selectionOwnerAccountKey),
+        await loadDraftMediaSelection(selectionOwnerAccountKey, draftKey),
       );
     } catch (error) {
       logMediaModelPickerDiagnostic('warn', 'failed to load saved media selection', error);
@@ -1006,8 +1070,16 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
     } else if (model) {
       saved[mode] = { modelId: model.modelId, modelName: model.displayName };
     }
+    if (typeof selection?.watermark === 'boolean') {
+      saved.watermark = selection.watermark;
+    }
     try {
-      await localStore.setItem(selectionStoreKey, saved);
+      if (draftKey === '__home__') {
+        const { watermark: _watermark, ...accountSaved } = saved;
+        await localStore.setItem(selectionStoreKey, accountSaved);
+      } else {
+        await localStore.setItem(draftStoreKey, saved);
+      }
     } catch (error) {
       logMediaModelPickerDiagnostic('warn', 'failed to save media selection', error);
     }
@@ -1015,6 +1087,13 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
 
     const hasImage = !!saved.image;
     const hasVideo = !!saved.video;
+    const nextWatermark = typeof selection?.watermark === 'boolean' ? selection.watermark : saved.watermark;
+    const imageSource = hasImage
+      ? (mode === 'image' ? MediaSelectionSource.User : selection?.imageSource)
+      : undefined;
+    const videoSource = hasVideo
+      ? (mode === 'video' ? MediaSelectionSource.User : selection?.videoSource)
+      : undefined;
 
     if (hasImage && hasVideo) {
       dispatch(setMediaSelection({
@@ -1025,20 +1104,41 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
           modelName: saved[mode]?.modelName,
           imageModelId: saved.image!.modelId,
           videoModelId: saved.video!.modelId,
+          ...(imageSource ? { imageSource } : {}),
+          ...(videoSource ? { videoSource } : {}),
+          ...(nextWatermark !== undefined ? { watermark: nextWatermark } : {}),
         },
       }));
     } else if (hasImage) {
       dispatch(setMediaSelection({
         draftKey,
-        selection: { mode: 'image', modelId: saved.image!.modelId, modelName: saved.image!.modelName },
+        selection: {
+          mode: 'image',
+          modelId: saved.image!.modelId,
+          modelName: saved.image!.modelName,
+          ...(imageSource ? { imageSource } : {}),
+          ...(nextWatermark !== undefined ? { watermark: nextWatermark } : {}),
+        },
       }));
     } else if (hasVideo) {
       dispatch(setMediaSelection({
         draftKey,
-        selection: { mode: 'video', modelId: saved.video!.modelId, modelName: saved.video!.modelName },
+        selection: {
+          mode: 'video',
+          modelId: saved.video!.modelId,
+          modelName: saved.video!.modelName,
+          ...(videoSource ? { videoSource } : {}),
+          ...(nextWatermark !== undefined ? { watermark: nextWatermark } : {}),
+        },
       }));
     } else {
-      dispatch(setMediaSelection({ draftKey, selection: { mode: 'none' } }));
+      dispatch(setMediaSelection({
+        draftKey,
+        selection: {
+          mode: 'none',
+          ...(nextWatermark !== undefined ? { watermark: nextWatermark } : {}),
+        },
+      }));
     }
   };
 
@@ -1412,11 +1512,6 @@ const MediaModelPicker: React.FC<MediaModelPickerProps> = ({ draftKey, disabled,
                     <span className={`min-w-0 truncate text-[13px] leading-5 ${isSelected ? 'font-medium' : 'font-normal'}`}>
                       {model.displayName}
                     </span>
-                    {isSelected && (activeTab === 'image' ? selection?.imageSource : selection?.videoSource) === MediaSelectionSource.Default && (
-                      <span className="shrink-0 rounded bg-primary/10 px-1 text-[10px] text-primary">
-                        {i18nService.t('mediaSystemDefault')}
-                      </span>
-                    )}
                     {discountLabel && (
                       <span className="shrink-0 rounded bg-red-500/10 px-1 py-0.5 text-[10px] font-medium leading-3 text-red-500">
                         {discountLabel}

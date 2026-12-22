@@ -140,7 +140,7 @@ export const buildMediaGenerationTurnInstruction = (
     lines.push('Do not answer with only a text prompt when the user asked for an image.');
     const imageModel = selection.imageModelId?.trim() || selection.modelId?.trim();
     if (imageModel) {
-      lines.push(`You MUST use model "${imageModel}" for image generation. Do NOT use any other model for the generate action, even if other models appear in the available model list.`);
+      lines.push(`Default to model "${imageModel}" for image generation unless the user or an active skill explicitly requests a different available LobsterAI image model by name.`);
     }
   } else if (selection.mode === 'video') {
     lines.push('If the current user request asks to create, generate, render, or make a video, you must call the heyclaw_video_generate tool exactly once with action="generate".');
@@ -149,7 +149,7 @@ export const buildMediaGenerationTurnInstruction = (
     lines.push('Do not answer with only a text prompt when the user asked for a video.');
     const videoModel = selection.videoModelId?.trim() || selection.modelId?.trim();
     if (videoModel) {
-      lines.push(`You MUST use model "${videoModel}" for video generation. Do NOT use any other model for the generate action, even if other models appear in the available model list.`);
+      lines.push(`Default to model "${videoModel}" for video generation unless the user or an active skill explicitly requests a different available LobsterAI video model by name.`);
     }
   } else {
     lines.push('If the current user request asks for image generation, call heyclaw_image_generate with action="generate".');
@@ -157,10 +157,10 @@ export const buildMediaGenerationTurnInstruction = (
     lines.push('Use the current user request and relevant prior conversation as the media prompt.');
     lines.push('For video generation with multiple reference images (character/product consistency), pass them in "images" and use @1, @2 in the prompt text.');
     if (selection.imageModelId?.trim()) {
-      lines.push(`For image generation, you MUST use model "${selection.imageModelId.trim()}". Do NOT use a different model.`);
+      lines.push(`For image generation, default to model "${selection.imageModelId.trim()}" unless the user or an active skill explicitly requests a different available LobsterAI image model by name.`);
     }
     if (selection.videoModelId?.trim()) {
-      lines.push(`For video generation, you MUST use model "${selection.videoModelId.trim()}". Do NOT use a different model.`);
+      lines.push(`For video generation, default to model "${selection.videoModelId.trim()}" unless the user or an active skill explicitly requests a different available LobsterAI video model by name.`);
     }
   }
 
