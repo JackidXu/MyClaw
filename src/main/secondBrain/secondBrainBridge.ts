@@ -1,6 +1,46 @@
+import crypto from 'crypto';
+
 import { AUTH_STORE_KEYS } from '../../shared/auth/constants';
 import { getMainHttpClientStore, mainHttpClient } from '../libs/mainHttpClient';
 import { mainVipService } from '../vip/mainVipService';
+
+/** 本地内置：将对话内容保存到第二大脑素材库的工具名 */
+export const SECOND_BRAIN_SAVE_TOOL_NAME = 'heyclaw_second_brain_save';
+
+const SECOND_BRAIN_SAVE_TOOL_DEFINITION: FmpToolDefinition = {
+  type: 'function',
+  function: {
+    name: SECOND_BRAIN_SAVE_TOOL_NAME,
+    description:
+      '将总结或整理后的内容保存为文档并上传到用户的第二大脑素材库。' +
+      '仅在用户明确要求“存到/沉淀到/记到第二大脑”时调用。' +
+      '【重要】每次调用上传前，必须先向用户展示拟保存的文件名（标题）和内容预览，获得用户明确的二次确认（例如“确认”“可以”“保存”）后，才可将 confirmed 设为 true 调用本工具；禁止未经确认直接上传。' +
+      '不需要写入 memory/YYYY-MM-DD.md。',
+    parameters: {
+      type: 'object',
+      properties: {
+        title: {
+          type: 'string',
+          description: '素材标题/文件名（不含路径，建议简短概括主题，例如“红杉资本8页BP结构”，不需要重复加扩展名）',
+        },
+        content: {
+          type: 'string',
+          description: '要存入第二大脑素材库的完整正文内容（UTF-8 文本，建议结构清晰）',
+        },
+        format: {
+          type: 'string',
+          enum: ['md', 'txt'],
+          description: '保存格式，默认 md',
+        },
+        confirmed: {
+          type: 'boolean',
+          description: '是否已经过用户明确二次确认同意上传。未获得用户明确确认前必须为 false 或不要调用。',
+        },
+      },
+      required: ['title', 'content', 'confirmed'],
+    },
+  },
+};
 
 // 用于查询会话第二大脑启用状态的注入函数
 let sessionSecondBrainEnabledGetter: ((sessionId: string) => boolean | undefined) | null = null;
@@ -33,9 +73,21 @@ export function updateSecondBrainToolDefinitions(tools?: FmpToolDefinition[] | n
   return false;
 }
 
-/** 获取应用级工具列表 */
+/** 获取当前用户是否为员工身份（以权威角色字段 heyclaw_role 为准） */
+function isCurrentUserStaff(): boolean {
+  const store = getMainHttpClientStore();
+  return store?.get<string>(AUTH_STORE_KEYS.Role) === 'staff';
+}
+
+/** 获取应用级工具列表（自动包含本地内置的第二大脑保存工具，仅限有权限且非员工身份） */
 export function getSecondBrainToolDefinitions(): FmpToolDefinition[] {
-  return latestToolDefinitions;
+  const hasSaveTool = latestToolDefinitions.some(
+    (t) => t.function?.name === SECOND_BRAIN_SAVE_TOOL_NAME,
+  );
+  if (hasSaveTool || !hasSecondBrainPermission() || isCurrentUserStaff()) {
+    return latestToolDefinitions;
+  }
+  return [...latestToolDefinitions, SECOND_BRAIN_SAVE_TOOL_DEFINITION];
 }
 
 /** 获取第一个工具定义 */
@@ -94,10 +146,147 @@ export function formatSecondBrainToolResult(data: unknown): string {
   return data !== undefined && data !== null ? String(data) : '（工具执行成功，无额外返回内容）';
 }
 
+/** 规范化保存文件名，避免非法字符并自动补充日期与扩展名 */
+function buildSecondBrainFileName(title: string, format: 'md' | 'txt'): string {
+  const cleaned = title
+    .trim()
+    .replace(/[\\/:*?"<>|\r\n]+/g, '_')
+    .replace(/\.(md|txt)$/i, '')
+    .trim();
+  const baseName = cleaned || '第二大脑笔记';
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}-${baseName}.${format}`;
+}
+
+/**
+ * 本地执行：将内容上传至第二大脑素材库（复用现有预签名上传 + TOS 直传 + createDocument）
+ */
+async function saveMaterialToSecondBrain(options: {
+  title?: string;
+  content?: string;
+  format?: string;
+  confirmed?: boolean;
+}): Promise<{ content: Array<{ type: 'text'; text: string }>; isError?: boolean }> {
+  if (!hasSecondBrainPermission()) {
+    return {
+      content: [{ type: 'text', text: '当前账号暂无第二大脑权限，无法上传素材。' }],
+      isError: true,
+    };
+  }
+
+  if (isCurrentUserStaff()) {
+    return {
+      content: [{ type: 'text', text: '员工身份暂不支持向第二大脑上传素材。' }],
+      isError: true,
+    };
+  }
+
+  // 强制二次确认保护：未明确确认绝不直接上传
+  if (options.confirmed !== true) {
+    return {
+      content: [
+        {
+          type: 'text',
+          text: '未执行上传：必须先向用户展示拟保存的文件名与内容预览，获得用户明确二次确认后，再携带 confirmed=true 调用本工具。',
+        },
+      ],
+      isError: true,
+    };
+  }
+
+  const title = typeof options.title === 'string' ? options.title.trim() : '';
+  const content = typeof options.content === 'string' ? options.content.trim() : '';
+  if (!title || !content) {
+    return {
+      content: [{ type: 'text', text: '保存失败：title 和 content 均不能为空。' }],
+      isError: true,
+    };
+  }
+
+  const format: 'md' | 'txt' = options.format === 'txt' ? 'txt' : 'md';
+  const fileName = buildSecondBrainFileName(title, format);
+  const mimeType = format === 'txt' ? 'text/plain' : 'text/markdown';
+  const buffer = Buffer.from(content, 'utf-8');
+  const md5 = crypto.createHash('md5').update(buffer).digest('hex');
+
+  // 1. 获取预签名上传地址（带 md5 查重）
+  const presignRes = await mainHttpClient.biz.get<
+    SecondBrainApiResponse<{ key: string; upload_url: string; tos_url: string }>
+  >(`/api/chaohuixie/claw/fmp/document/upload?md5=${encodeURIComponent(md5)}`);
+
+  if (!presignRes.ok || !presignRes.data) {
+    const errMsg = presignRes.error || `HTTP ${presignRes.status}`;
+    console.warn('[SecondBrainBridge] saveMaterial presign failed:', errMsg);
+    return {
+      content: [{ type: 'text', text: `获取第二大脑上传地址失败: ${errMsg}` }],
+      isError: true,
+    };
+  }
+
+  const body = presignRes.data;
+  if (body.code === 40001 || (body.status === 'error' && body.message?.includes('已上传'))) {
+    return {
+      content: [{ type: 'text', text: `该内容已存在于第二大脑素材库中，无需重复上传。` }],
+    };
+  }
+
+  if (body.status !== 'success' || body.code !== 1 || !body.data?.upload_url) {
+    const errMsg = body.message || '获取上传参数失败';
+    return {
+      content: [{ type: 'text', text: `获取第二大脑上传地址失败: ${errMsg}` }],
+      isError: true,
+    };
+  }
+
+  // 2. 直传 TOS
+  const { key, upload_url, tos_url } = body.data;
+  const putRes = await fetch(upload_url, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': mimeType,
+    },
+    body: buffer,
+  });
+
+  if (!putRes.ok) {
+    console.warn('[SecondBrainBridge] saveMaterial TOS PUT failed:', putRes.status);
+    return {
+      content: [{ type: 'text', text: `上传第二大脑文件失败 (HTTP ${putRes.status})。` }],
+      isError: true,
+    };
+  }
+
+  // 3. 创建资料记录
+  const createRes = await mainHttpClient.biz.post<SecondBrainApiResponse<unknown>>(
+    '/api/chaohuixie/claw/fmp/document/create',
+    {
+      name: fileName,
+      tosUrl: tos_url,
+      tosKey: key,
+    },
+  );
+
+  if (!createRes.ok || (createRes.data && createRes.data.status !== 'success' && createRes.data.code !== 1)) {
+    const errMsg = createRes.data?.message || createRes.error || `HTTP ${createRes.status}`;
+    console.warn('[SecondBrainBridge] saveMaterial createDocument failed:', errMsg);
+    return {
+      content: [{ type: 'text', text: `文件已上传但登记第二大脑资料记录失败: ${errMsg}` }],
+      isError: true,
+    };
+  }
+
+  console.log(`[SecondBrainBridge] saveMaterial success: name="${fileName}" size=${buffer.length}`);
+  return {
+    content: [{ type: 'text', text: `已成功存入第二大脑素材库：${fileName}` }],
+  };
+}
+
 /**
  * 统一工具执行入口：将 OpenClaw 工具调用转发到 admin-claw 的统一端点
- * admin-claw 负责按工具名路由到对应的 PHP 接口
- * 新增工具时只需在 admin-claw server.js 中添加 case，客户端无需改动
+ * 本地内置的保存素材工具（heyclaw_second_brain_save）直接在主进程执行
  */
 export async function executeSecondBrainTool(options: {
   query: string;
@@ -105,7 +294,21 @@ export async function executeSecondBrainTool(options: {
   topK?: number;
   layer?: number;
   sessionKey?: string;
+  title?: string;
+  content?: string;
+  format?: string;
+  confirmed?: boolean;
 }): Promise<{ content: Array<{ type: 'text'; text: string }>; isError?: boolean }> {
+  // 拦截本地内置保存素材工具
+  if (options.name === SECOND_BRAIN_SAVE_TOOL_NAME) {
+    return saveMaterialToSecondBrain({
+      title: options.title,
+      content: options.content,
+      format: options.format,
+      confirmed: options.confirmed,
+    });
+  }
+
   // 使用当前调用的真实工具名（或最新下发的工具定义名）
   const toolName = options.name || latestToolDefinitions[0]?.function?.name;
   if (!toolName) {
@@ -174,12 +377,22 @@ function getSecondBrainRefInstruction(isStaff: boolean): string {
   const example = isStaff
     ? '参考了老板关于高客单成交与老板IP定位的过往经验'
     : '参考了你关于高客单成交与老板IP定位的过往经验';
-  return [
+  const lines = [
     '【第二大脑调用说明规范】',
     '1. 仅当你在本次回答中实际参考了上述第二大脑认知内容，或调用了第二大脑工具时，请在回答的最末尾另起一行输出：',
     `> 第二大脑：<用一句自然的大白话简短概括本次参考的具体主题，15~30字左右，例如：${example}>`,
     '2. 如果本次回答完全没有用到第二大脑，严禁输出上述引用行，也不要强行关联。',
-  ].join('\n');
+  ];
+  if (!isStaff) {
+    lines.push(
+      '3. 当用户明确要求“存到/沉淀到/记到第二大脑”时：',
+      '   - 只存入第二大脑素材库，不要写入 memory/YYYY-MM-DD.md；',
+      '   - 上传前必须先向用户展示拟保存的文件名（标题）与内容预览，询问用户是否确认上传；',
+      `   - 只有用户明确回复同意后，才可调用 ${SECOND_BRAIN_SAVE_TOOL_NAME}（confirmed=true）执行上传；`,
+      '   - 普通对话严禁主动触发上传。',
+    );
+  }
+  return lines.join('\n');
 }
 
 function appendSecondBrainRefInstruction(prompt: string, isStaff: boolean): string {
@@ -218,7 +431,7 @@ export async function fetchSecondBrainPrompt(sessionKey?: string): Promise<{ pro
   const store = getMainHttpClientStore();
   const ownerUserId = store?.get<string>(AUTH_STORE_KEYS.OwnerUserId);
   const normalizedOwnerUserId = typeof ownerUserId === 'string' ? ownerUserId.trim() : '';
-  const isStaff = Boolean(normalizedOwnerUserId);
+  const isStaff = isCurrentUserStaff();
 
   // 检查内存缓存（1 小时 TTL + 校验 ownerUserId），避免多轮对话频繁请求 PHP 后端接口
   const now = Date.now();

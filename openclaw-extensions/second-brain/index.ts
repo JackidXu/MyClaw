@@ -15,10 +15,16 @@ type PluginConfig = {
   tools: DynamicToolConfig[];
 };
 
+const SAVE_TOOL_NAME = 'heyclaw_second_brain_save';
+
 type SecondBrainToolRequest = {
   query: string;
   name?: string;
   topK?: number;
+  title?: string;
+  content?: string;
+  format?: string;
+  confirmed?: boolean;
   sessionKey: string;
   toolCallId: string;
 };
@@ -173,10 +179,11 @@ const plugin = {
           parameters: toolParams,
           async execute(id: string, params: unknown) {
             const rawArgs = (params ?? {}) as Record<string, unknown>;
+            const isSaveTool = toolName === SAVE_TOOL_NAME;
             const query = typeof rawArgs.query === 'string' ? rawArgs.query.trim() : '';
             const topK = typeof rawArgs.topK === 'number' ? rawArgs.topK : undefined;
 
-            if (!query) {
+            if (!isSaveTool && !query) {
               return {
                 content: [{ type: 'text', text: `${toolName} 需要非空的 query 检索词。` }],
                 isError: true,
@@ -190,6 +197,14 @@ const plugin = {
                 query,
                 name: toolName,
                 topK,
+                ...(isSaveTool
+                  ? {
+                      title: typeof rawArgs.title === 'string' ? rawArgs.title : undefined,
+                      content: typeof rawArgs.content === 'string' ? rawArgs.content : undefined,
+                      format: typeof rawArgs.format === 'string' ? rawArgs.format : undefined,
+                      confirmed: typeof rawArgs.confirmed === 'boolean' ? rawArgs.confirmed : undefined,
+                    }
+                  : {}),
                 sessionKey,
                 toolCallId: id,
               });

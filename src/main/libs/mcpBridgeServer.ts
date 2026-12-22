@@ -597,7 +597,17 @@ export class McpBridgeServer {
     const t0 = Date.now();
     try {
       const body = await this.readBody(req);
-      const payload = JSON.parse(body) as { query?: string; name?: string; topK?: number; sessionKey?: string; toolCallId?: string };
+      const payload = JSON.parse(body) as {
+        query?: string;
+        name?: string;
+        topK?: number;
+        sessionKey?: string;
+        toolCallId?: string;
+        title?: string;
+        content?: string;
+        format?: string;
+        confirmed?: boolean;
+      };
       log('INFO', `Second brain tool request received: name="${payload.name ?? ''}" query="${payload.query ?? ''}" toolCallId=${payload.toolCallId ?? ''}`);
 
       const result = await executeSecondBrainTool({
@@ -605,6 +615,10 @@ export class McpBridgeServer {
         name: typeof payload.name === 'string' ? payload.name : undefined,
         topK: typeof payload.topK === 'number' ? payload.topK : undefined,
         sessionKey: typeof payload.sessionKey === 'string' ? payload.sessionKey : undefined,
+        title: typeof payload.title === 'string' ? payload.title : undefined,
+        content: typeof payload.content === 'string' ? payload.content : undefined,
+        format: typeof payload.format === 'string' ? payload.format : undefined,
+        confirmed: typeof payload.confirmed === 'boolean' ? payload.confirmed : undefined,
       });
 
       log('INFO', `Second brain tool completed in ${Date.now() - t0}ms, isError=${result.isError ?? false}`);
