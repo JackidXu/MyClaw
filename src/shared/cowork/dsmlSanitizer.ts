@@ -28,12 +28,19 @@ export function hasLeakedDsmlToolCall(text: string): boolean {
 }
 
 /**
- * 剥离文本中泄漏的 DSML 工具调用块及末尾未闭合的流式前缀。
+ * 剥离文本中泄漏的 DSML 工具调用块；仅在流式阶段可选剥离末尾未闭合的流式前缀。
+ * 未命中任何剥离规则时原样返回，避免误裁正常输出末尾空白。
  */
-export function stripLeakedDsml(text: string): string {
+export function stripLeakedDsml(
+  text: string,
+  options?: { stripTrailingPartial?: boolean },
+): string {
   if (!text) return text;
+  const stripTrailingPartial = options?.stripTrailingPartial ?? true;
   DSML_BLOCK_REGEX.lastIndex = 0;
   const withoutBlocks = text.replace(DSML_BLOCK_REGEX, '');
-  const withoutPartial = withoutBlocks.replace(DSML_TRAILING_PARTIAL_REGEX, '');
-  return withoutPartial.trimEnd();
+  const result = stripTrailingPartial
+    ? withoutBlocks.replace(DSML_TRAILING_PARTIAL_REGEX, '')
+    : withoutBlocks;
+  return result === text ? text : result.trimEnd();
 }
