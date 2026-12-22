@@ -739,7 +739,7 @@ import { isHiddenUserPluginId } from './plugins/pluginManager';
 import { LocalRecordingStore } from './recordings/localRecordingStore';
 import { secondBrainAutoUploadService } from './secondBrain/secondBrainAutoUploadService';
 import { reportChatToSecondBrain, setSessionSecondBrainEnabledGetter, syncSecondBrainTools } from './secondBrain/secondBrainBridge';
-import type { SkillChangeBatch } from './skills/skillChangeDiagnostics';
+import { type SkillChangeBatch, SkillChangeSource } from './skills/skillChangeDiagnostics';
 import { SkillManager } from './skills/skillManager';
 import { getSkillServiceManager } from './skills/skillServices';
 import {
@@ -17781,10 +17781,43 @@ if (!gotTheLock) {
 
     // When skills change (install/enable/disable/delete), re-sync AGENTS.md
     // so OpenClaw's IM channel agents pick up the latest skill list.
-    manager.onSkillsChanged(skillChangeBatch => {
+    const ENABLED_SKILL_SYNC_DEBOUNCE_MS = 800;
+    let pendingEnabledSkillSyncTimer: ReturnType<typeof setTimeout> | null = null;
+    let pendingEnabledSkillSyncBatch: SkillChangeBatch | null = null;
+    const runSkillsChangedSync = (skillChangeBatch: SkillChangeBatch) => {
       syncOpenClawConfig({ reason: 'skills-changed', skillChangeBatch }).catch(error => {
         console.warn('[Main] Failed to sync OpenClaw config after skills change:', error);
       });
+    };
+    manager.onSkillsChanged(skillChangeBatch => {
+      if (skillChangeBatch.source === SkillChangeSource.Enabled) {
+        // 合并短时间内连续触发的技能开关事件，避免串行排队执行多次完整 config.apply
+        pendingEnabledSkillSyncBatch = pendingEnabledSkillSyncBatch
+          ? {
+              ...skillChangeBatch,
+              eventCount: pendingEnabledSkillSyncBatch.eventCount + skillChangeBatch.eventCount,
+            }
+          : skillChangeBatch;
+        if (pendingEnabledSkillSyncTimer) {
+          clearTimeout(pendingEnabledSkillSyncTimer);
+        }
+        pendingEnabledSkillSyncTimer = setTimeout(() => {
+          const batchToSync = pendingEnabledSkillSyncBatch;
+          pendingEnabledSkillSyncTimer = null;
+          pendingEnabledSkillSyncBatch = null;
+          if (batchToSync) {
+            runSkillsChangedSync(batchToSync);
+          }
+        }, ENABLED_SKILL_SYNC_DEBOUNCE_MS);
+        return;
+      }
+
+      if (pendingEnabledSkillSyncTimer) {
+        clearTimeout(pendingEnabledSkillSyncTimer);
+        pendingEnabledSkillSyncTimer = null;
+        pendingEnabledSkillSyncBatch = null;
+      }
+      runSkillsChangedSync(skillChangeBatch);
     });
 
     // Parallelise independent skill sub-tasks (Step 4).
