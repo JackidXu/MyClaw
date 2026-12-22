@@ -924,6 +924,20 @@ interface IElectronAPI {
       skills?: any[];
       error?: string;
     }>;
+    evolveFromMessage: (options: {
+      sessionId: string;
+      messageId: string;
+    }) => Promise<{
+      success: boolean;
+      status: import('../../shared/skills/constants').SkillEvolveStatus;
+      errorCode?: import('../../shared/skills/constants').SkillEvolveErrorCode;
+      skillId?: string;
+      skillName?: string;
+      description?: string;
+      riskLevel?: import('../../main/libs/skillSecurity/skillSecurityTypes').SecurityRiskLevel;
+      skills?: Skill[];
+      error?: string;
+    }>;
     onChanged: (callback: () => void) => () => void;
   };
   mcp: {

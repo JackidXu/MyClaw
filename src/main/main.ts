@@ -10454,6 +10454,9 @@ if (!gotTheLock) {
   // Skills IPC handlers
   registerSkillHandlers({
     getSkillManager,
+    getTurnMessagesByAnchor: (sessionId, anchorMessageId) => (
+      getCoworkStore().getTurnMessagesByAnchor(sessionId, anchorMessageId)
+    ),
     getOpenClawRuntimeAdapter: () => openClawRuntimeAdapter,
   });
 

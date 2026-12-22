@@ -13,10 +13,11 @@ import {
 /** The normal reply footer also serves turns stopped during thinking or a tool call. */
 const AssistantTurnFooter: React.FC<{
   turn: ConversationTurn;
+  sessionId?: string;
   turnUsageSlot: React.ReactNode;
   mapDisplayText?: (value: string) => string;
   onForkMessage?: (messageId: string) => void;
-}> = ({ turn, turnUsageSlot, mapDisplayText, onForkMessage }) => {
+}> = ({ turn, sessionId, turnUsageSlot, mapDisplayText, onForkMessage }) => {
   const messages = turn.assistantItems.flatMap((item): CoworkMessage[] => (
     item.type === 'tool_group'
       ? [item.group.toolUse, ...(item.group.toolResult ? [item.group.toolResult] : [])]
@@ -40,6 +41,7 @@ const AssistantTurnFooter: React.FC<{
   return (
     <AssistantMessageMeta
       message={anchor}
+      sessionId={sessionId}
       timestamp={getTurnEndTimestamp(turn) ?? anchor.timestamp}
       turnMetadata={assistantMetadata ?? userMetadata}
       turnUsageSlot={turnUsageSlot}

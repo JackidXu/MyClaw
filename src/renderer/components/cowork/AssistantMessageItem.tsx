@@ -32,6 +32,7 @@ import MessageForkIcon from '../icons/MessageForkIcon';
 import MarkdownContent from '../MarkdownContent';
 import { CoworkUiEvent } from './constants';
 import { reportConversationMessageAction } from './conversationAnalytics';
+import EvolveSkillButton from './EvolveSkillButton';
 import ImagePreviewModal, { type ImagePreviewSource } from './ImagePreviewModal';
 import { MessageActionButton, MessageCopyButton } from './MessageActionButton';
 import {
@@ -273,6 +274,11 @@ export const AssistantMessageMeta: React.FC<{
     {turnUsageSlot}
     <div className="-ml-1.5 flex shrink-0 items-center">
       {onFork && <ForkButton message={message} onFork={() => onFork(message.id)} />}
+      <EvolveSkillButton
+        sessionId={sessionId}
+        messageId={message.id}
+        className={MESSAGE_META_ACTION_CLASS_NAME}
+      />
       <ReportSecondBrainButton
         assistantContent={copyContent}
         userMessage={userMessage}

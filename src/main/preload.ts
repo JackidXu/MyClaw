@@ -393,6 +393,8 @@ contextBridge.exposeInMainWorld('electron', {
       ipcRenderer.invoke(SkillIpcChannel.ImportCustomInspect, filePath),
     importCustomCommit: (options: { filePath: string; strategy: ImportConflictStrategy }) =>
       ipcRenderer.invoke(SkillIpcChannel.ImportCustomCommit, options),
+    evolveFromMessage: (options: { sessionId: string; messageId: string }) =>
+      ipcRenderer.invoke(SkillIpcChannel.EvolveFromMessage, options),
     onChanged: (callback: () => void) => {
       const handler = () => callback();
       ipcRenderer.on('skills:changed', handler);

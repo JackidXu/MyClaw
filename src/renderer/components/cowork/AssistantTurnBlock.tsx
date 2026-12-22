@@ -1243,6 +1243,7 @@ const AssistantTurnBlock: React.FC<{
             {trailingTurnUsageSlot && (
               <AssistantTurnFooter
                 turn={turn}
+                sessionId={currentSession?.id}
                 turnUsageSlot={trailingTurnUsageSlot}
                 mapDisplayText={mapDisplayText}
                 onForkMessage={onForkMessage}

@@ -2597,6 +2597,31 @@ export class CoworkStore {
     return rows.map(row => this.parseStoredMessage(sessionId, row));
   }
 
+  /**
+   * Read the single conversation turn ending at `anchorMessageId`:
+   * starts from the latest `user` message at or before the anchor.
+   */
+  getTurnMessagesByAnchor(sessionId: string, anchorMessageId: string): CoworkMessage[] {
+    const normalizedSessionId = sessionId.trim();
+    const normalizedAnchorId = anchorMessageId.trim();
+    if (!normalizedSessionId || !normalizedAnchorId) {
+      return [];
+    }
+    const messages = this.getSessionMessages(normalizedSessionId);
+    const anchorIndex = messages.findIndex(msg => msg.id === normalizedAnchorId);
+    if (anchorIndex === -1) {
+      return [];
+    }
+    let startIndex = anchorIndex;
+    for (let i = anchorIndex; i >= 0; i -= 1) {
+      if (messages[i].type === 'user') {
+        startIndex = i;
+        break;
+      }
+    }
+    return messages.slice(startIndex, anchorIndex + 1);
+  }
+
   addMessage(sessionId: string, message: Omit<CoworkMessage, 'id' | 'timestamp'>, timestamp?: number): CoworkMessage {
     const id = uuidv4();
     const now = timestamp ?? Date.now();

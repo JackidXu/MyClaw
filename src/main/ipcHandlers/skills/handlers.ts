@@ -5,8 +5,11 @@ import { dialog, ipcMain } from 'electron';
 
 import {
   ImportConflictStrategy,
+  SkillEvolveErrorCode,
+  SkillEvolveStatus,
   SkillIpcChannel,
 } from '../../../shared/skills/constants';
+import type { CoworkMessage } from '../../coworkStore';
 import { mainHttpClient } from '../../libs/mainHttpClient';
 import {
   adaptSkillImportToSkillManager,
@@ -15,10 +18,12 @@ import {
   tryReadSkillArchive,
 } from '../../libs/resourceArchive';
 import { updatePluginSkillIdsFromReport } from '../../skills';
+import { evolveSkillFromTurn } from '../../skills/skillEvolveService';
 import type { SkillManager } from '../../skills/skillManager';
 
 export interface SkillHandlerDeps {
   getSkillManager: () => SkillManager;
+  getTurnMessagesByAnchor?: (sessionId: string, anchorMessageId: string) => CoworkMessage[];
   getOpenClawRuntimeAdapter: () => {
     connectGatewayIfNeeded: () => Promise<void>;
     getGatewayClient: () => {
@@ -28,11 +33,16 @@ export interface SkillHandlerDeps {
         opts?: { timeoutMs?: number },
       ) => Promise<T>;
     } | null;
+    runOneShotTextPrompt?: (options: {
+      sourceSessionId: string;
+      prompt: string;
+      timeoutMs?: number;
+    }) => Promise<string>;
   } | null;
 }
 
 export function registerSkillHandlers(deps: SkillHandlerDeps): void {
-  const { getSkillManager, getOpenClawRuntimeAdapter } = deps;
+  const { getSkillManager, getOpenClawRuntimeAdapter, getTurnMessagesByAnchor } = deps;
 
   ipcMain.handle('skills:list', () => {
     try {
@@ -380,6 +390,75 @@ export function registerSkillHandlers(deps: SkillHandlerDeps): void {
           error: error instanceof Error ? error.message : '导入技能失败',
         };
       }
+    },
+  );
+
+  // 从单轮对话执行轨迹提炼自定义 Skill 并写入 userData/SKILLs
+  ipcMain.handle(
+    SkillIpcChannel.EvolveFromMessage,
+    async (
+      _event,
+      options: { sessionId: string; messageId: string },
+    ) => {
+      const sessionId = typeof options?.sessionId === 'string' ? options.sessionId.trim() : '';
+      const messageId = typeof options?.messageId === 'string' ? options.messageId.trim() : '';
+      if (!sessionId || !messageId) {
+        return {
+          success: false,
+          status: SkillEvolveStatus.Failed,
+          errorCode: SkillEvolveErrorCode.InvalidRequest,
+          error: 'Missing sessionId or messageId.',
+        };
+      }
+
+      const adapter = getOpenClawRuntimeAdapter();
+      if (!adapter || typeof adapter.runOneShotTextPrompt !== 'function') {
+        return {
+          success: false,
+          status: SkillEvolveStatus.Failed,
+          errorCode: SkillEvolveErrorCode.RuntimeUnavailable,
+          error: 'OpenClaw runtime is unavailable.',
+        };
+      }
+
+      if (!getTurnMessagesByAnchor) {
+        return {
+          success: false,
+          status: SkillEvolveStatus.Failed,
+          errorCode: SkillEvolveErrorCode.HistoryUnavailable,
+          error: 'Conversation history reader is unavailable.',
+        };
+      }
+
+      const turnMessages = getTurnMessagesByAnchor(sessionId, messageId);
+      const sm = getSkillManager();
+      const result = await evolveSkillFromTurn({
+        sessionId,
+        turnMessages,
+        skillsRoot: sm.getSkillsRoot(),
+        existingSkillIds: sm.listSkills().map(item => item.id),
+        runOneShotTextPrompt: (promptOptions) => adapter.runOneShotTextPrompt!(promptOptions),
+      });
+
+      if (result.status !== SkillEvolveStatus.Success) {
+        return {
+          success: false,
+          status: result.status,
+          errorCode: result.errorCode,
+          riskLevel: result.riskLevel,
+          error: result.error,
+        };
+      }
+
+      return {
+        success: true,
+        status: result.status,
+        skillId: result.skillId,
+        skillName: result.skillName,
+        description: result.description,
+        riskLevel: result.riskLevel,
+        skills: sm.listSkills(),
+      };
     },
   );
 }

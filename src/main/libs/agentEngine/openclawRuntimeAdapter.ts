@@ -2710,6 +2710,19 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
   private readonly pendingBtwRuns = new Map<string, PendingBtwRun>();
   private readonly pendingBtwRunBySessionId = new Map<string, PendingBtwRun>();
   private readonly terminalBtwRunIds = new Map<string, number>();
+  private readonly pendingOneShotPrompts = new Map<
+    string,
+    {
+      sessionKey: string;
+      runId: string;
+      settled: boolean;
+      timeoutTimer: NodeJS.Timeout | null;
+      resolve: (text: string) => void;
+      reject: (error: Error) => void;
+    }
+  >();
+  private readonly pendingOneShotRunIds = new Map<string, string>();
+  private readonly pendingOneShotSessionKeys = new Set<string>();
   private readonly pendingTurns = new Map<
     string,
     { resolve: () => void; reject: (error: Error) => void }
@@ -8216,6 +8229,181 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
       && (this.pendingBtwRuns.has(runId) || this.isTerminalBtwRunId(runId)),
     );
   }
+
+  private resolveOneShotPromptByPayload(payload: Record<string, unknown>) {
+    const runId = typeof payload.runId === 'string' ? payload.runId.trim() : '';
+    const sessionKey = typeof payload.sessionKey === 'string' ? payload.sessionKey.trim() : '';
+    if (runId) {
+      const direct = this.pendingOneShotPrompts.get(runId);
+      if (direct) return direct;
+      const aliasedRunId = this.pendingOneShotRunIds.get(runId);
+      if (aliasedRunId) {
+        const aliased = this.pendingOneShotPrompts.get(aliasedRunId);
+        if (aliased) return aliased;
+      }
+    }
+    if (sessionKey && this.pendingOneShotSessionKeys.has(sessionKey)) {
+      for (const pending of this.pendingOneShotPrompts.values()) {
+        if (pending.sessionKey === sessionKey) {
+          return pending;
+        }
+      }
+    }
+    return undefined;
+  }
+
+  private handleOneShotPromptChatEvent(payload: unknown): boolean {
+    if (!isRecord(payload)) return false;
+    const pending = this.resolveOneShotPromptByPayload(payload);
+    if (!pending) {
+      const sessionKey = typeof payload.sessionKey === 'string' ? payload.sessionKey.trim() : '';
+      return Boolean(sessionKey && this.pendingOneShotSessionKeys.has(sessionKey));
+    }
+
+    const state = typeof payload.state === 'string' ? payload.state : '';
+    if (state === OpenClawChatState.Final) {
+      const text = extractMessageText(payload.message).trim();
+      this.settleOneShotPrompt(pending.runId, { text });
+    } else if (state === OpenClawChatState.Error) {
+      const message = typeof payload.errorMessage === 'string' && payload.errorMessage.trim()
+        ? payload.errorMessage.trim()
+        : 'One-shot prompt failed.';
+      this.settleOneShotPrompt(pending.runId, { error: new Error(message) });
+    } else if (state === OpenClawChatState.Aborted) {
+      this.settleOneShotPrompt(pending.runId, { error: new Error('One-shot prompt was aborted.') });
+    }
+    return true;
+  }
+
+  private isOneShotPromptAgentEvent(payload: unknown): boolean {
+    if (!isRecord(payload)) return false;
+    const sessionKey = typeof payload.sessionKey === 'string' ? payload.sessionKey.trim() : '';
+    if (sessionKey && this.pendingOneShotSessionKeys.has(sessionKey)) {
+      return true;
+    }
+    return Boolean(this.resolveOneShotPromptByPayload(payload));
+  }
+
+  private settleOneShotPrompt(
+    clientRunId: string,
+    outcome: { text: string } | { error: Error },
+  ): void {
+    const pending = this.pendingOneShotPrompts.get(clientRunId);
+    if (!pending || pending.settled) return;
+    pending.settled = true;
+    if (pending.timeoutTimer) {
+      clearTimeout(pending.timeoutTimer);
+      pending.timeoutTimer = null;
+    }
+    this.pendingOneShotPrompts.delete(clientRunId);
+    for (const [alias, target] of this.pendingOneShotRunIds.entries()) {
+      if (target === clientRunId) {
+        this.pendingOneShotRunIds.delete(alias);
+      }
+    }
+    if ('error' in outcome) {
+      pending.reject(outcome.error);
+    } else {
+      pending.resolve(outcome.text);
+    }
+  }
+
+  /**
+   * Run an isolated, single-turn text prompt through the OpenClaw gateway without
+   * polluting the source session transcript or contending with its active turn.
+   */
+  async runOneShotTextPrompt(options: {
+    sourceSessionId: string;
+    prompt: string;
+    timeoutMs?: number;
+  }): Promise<string> {
+    const sourceSessionId = options.sourceSessionId.trim();
+    const session = sourceSessionId ? this.store.getSession(sourceSessionId, 0) : null;
+    const agentId = (session?.agentId?.trim() || 'main');
+    const runId = randomUUID();
+    const sessionKey = `agent:${agentId}:skill-evolve:${runId}`;
+    const timeoutMs = options.timeoutMs ?? 90_000;
+
+    await this.ensureGatewayClientReady();
+    const client = this.requireGatewayClient();
+    this.pendingOneShotSessionKeys.add(sessionKey);
+
+    try {
+      const responseText = await new Promise<string>((resolve, reject) => {
+        const timeoutTimer = setTimeout(() => {
+          void client.request(OpenClawGatewayMethod.ChatAbort, {
+            sessionKey,
+            runId,
+          }, { timeoutMs: 10_000 }).catch(() => {});
+          this.settleOneShotPrompt(runId, {
+            error: new Error(`One-shot prompt timed out after ${timeoutMs}ms.`),
+          });
+        }, timeoutMs);
+
+        this.pendingOneShotPrompts.set(runId, {
+          sessionKey,
+          runId,
+          settled: false,
+          timeoutTimer,
+          resolve,
+          reject,
+        });
+
+        const trace = createCoworkLlmTrace();
+        registerLlmUsageContext(trace.traceId, sourceSessionId, options.prompt.slice(0, 200), {
+          modelPresetId: session?.modelPresetId,
+          resolvedModelId: session?.modelOverride?.split('/').slice(1).join('/'),
+        });
+
+        void client.request<Record<string, unknown>>(
+          OpenClawGatewayMethod.ChatSend,
+          {
+            sessionKey,
+            message: options.prompt,
+            deliver: false,
+            idempotencyKey: runId,
+          },
+          { timeoutMs: 30_000, traceparent: createLlmTraceparent(trace.traceId) },
+        ).then((sendResult) => {
+          const returnedRunId = typeof sendResult?.runId === 'string' ? sendResult.runId.trim() : '';
+          if (returnedRunId && returnedRunId !== runId && this.pendingOneShotPrompts.has(runId)) {
+            this.pendingOneShotRunIds.set(returnedRunId, runId);
+          }
+        }).catch((error: unknown) => {
+          this.settleOneShotPrompt(runId, {
+            error: error instanceof Error ? error : new Error(String(error)),
+          });
+        });
+      });
+
+      if (responseText.trim()) {
+        return responseText.trim();
+      }
+
+      // Final chat events can omit the full text body; fetch the authoritative transcript before failing.
+      const history = await client.request<{ messages?: unknown[] }>(
+        OpenClawGatewayMethod.ChatHistory,
+        { sessionKey, limit: 10 },
+        { timeoutMs: 15_000 },
+      );
+      const historyText = Array.isArray(history?.messages)
+        ? extractCurrentTurnAssistantText(history.messages).trim()
+        : '';
+      if (!historyText) {
+        throw new Error('Model returned an empty response.');
+      }
+      return historyText;
+    } finally {
+      this.pendingOneShotPrompts.delete(runId);
+      for (const [alias, target] of this.pendingOneShotRunIds.entries()) {
+        if (target === runId) {
+          this.pendingOneShotRunIds.delete(alias);
+        }
+      }
+      await this.deleteGatewaySessionTranscripts([sessionKey]);
+      this.pendingOneShotSessionKeys.delete(sessionKey);
+    }
+  }
   private handleGatewayEvent(event: GatewayEventFrame): void {
     if (isRecord(event.payload) && typeof event.payload.runId === 'string'
       && this.messageEditDiscardedRunIds.has(event.payload.runId)) return;
@@ -8286,6 +8474,9 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
     }
 
     if (event.event === 'chat') {
+      if (this.handleOneShotPromptChatEvent(event.payload)) {
+        return;
+      }
       if (this.handleBtwChatEvent(event.payload)) {
         return;
       }
@@ -8294,6 +8485,9 @@ export class OpenClawRuntimeAdapter extends EventEmitter implements CoworkRuntim
     }
 
     if (event.event === 'agent') {
+      if (this.isOneShotPromptAgentEvent(event.payload)) {
+        return;
+      }
       if (this.isBtwAgentEvent(event.payload)) {
         return;
       }

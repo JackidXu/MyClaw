@@ -13,8 +13,29 @@ export const SkillIpcChannel = {
   ExportCustom: 'skills:exportCustom',
   ImportCustomInspect: 'skills:importCustomInspect',
   ImportCustomCommit: 'skills:importCustomCommit',
+  EvolveFromMessage: 'skills:evolveFromMessage',
 } as const;
 export type SkillIpcChannel = typeof SkillIpcChannel[keyof typeof SkillIpcChannel];
+
+export const SkillEvolveStatus = {
+  Success: 'success',
+  BlockedBySecurity: 'blocked_by_security',
+  EmptyTurn: 'empty_turn',
+  Failed: 'failed',
+} as const;
+export type SkillEvolveStatus = typeof SkillEvolveStatus[keyof typeof SkillEvolveStatus];
+
+export const SkillEvolveErrorCode = {
+  InvalidRequest: 'invalid_request',
+  RuntimeUnavailable: 'runtime_unavailable',
+  HistoryUnavailable: 'history_unavailable',
+  EmptyModelResponse: 'empty_model_response',
+  InvalidJson: 'invalid_json',
+  InvalidFormat: 'invalid_format',
+  MissingFields: 'missing_fields',
+  InvalidFrontmatter: 'invalid_frontmatter',
+} as const;
+export type SkillEvolveErrorCode = typeof SkillEvolveErrorCode[keyof typeof SkillEvolveErrorCode];
 
 export const ImportConflictStrategy = {
   Overwrite: 'overwrite',
