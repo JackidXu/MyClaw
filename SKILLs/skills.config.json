@@ -369,6 +369,14 @@
     "talking-head-motion-cut-window": {
       "order": 10350,
       "enabled": true
+    },
+    "cover-face-identity-repair": {
+      "order": 10360,
+      "enabled": true
+    },
+    "cover-design": {
+      "order": 10370,
+      "enabled": true
     }
   }
 }

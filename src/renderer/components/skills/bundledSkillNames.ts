@@ -105,6 +105,8 @@ export const BUNDLED_SKILL_DISPLAY_NAMES: Record<string, LocalizedText> = {
   'talking-head-motion-cut-split': { zh: '口播动效剪辑分屏版', en: 'Talking Head Motion Cut Split' },
   'talking-head-motion-cut-landscape': { zh: '口播动效剪辑横屏版', en: 'Talking Head Motion Cut Landscape' },
   'talking-head-motion-cut-window': { zh: '口播动效剪辑窗口版', en: 'Talking Head Motion Cut Window' },
+  'cover-face-identity-repair': { zh: '封面人脸替换/修复', en: 'Cover Face Identity Repair' },
+  'cover-design': { zh: '封面图设计', en: 'Cover Design' },
 };
 
 /**
