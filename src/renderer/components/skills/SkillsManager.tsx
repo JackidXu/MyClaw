@@ -113,6 +113,8 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
   const [marketTags, setMarketTags] = useState<MarketTag[]>([]);
   const [activeMarketTag, setActiveMarketTag] = useState('all');
   const [isLoadingMarketplace, setIsLoadingMarketplace] = useState(false);
+  const [isRefreshingMarketplace, setIsRefreshingMarketplace] = useState(false);
+  const isMountedRef = useRef(true);
   const [installingSkillId, setInstallingSkillId] = useState<string | null>(null);
   const [selectedMarketplaceSkill, setSelectedMarketplaceSkill] = useState<MarketplaceSkill | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
@@ -167,16 +169,31 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
   }, [dispatch]);
 
   useEffect(() => {
-    let isActive = true;
+    isMountedRef.current = true;
     setIsLoadingMarketplace(true);
     skillService.fetchMarketplaceSkills().then((data) => {
-      if (!isActive) return;
+      if (!isMountedRef.current) return;
       setMarketplaceSkills(data.skills);
       setMarketTags(data.tags);
       setIsLoadingMarketplace(false);
     });
-    return () => { isActive = false; };
+    return () => { isMountedRef.current = false; };
   }, []);
+
+  const handleRefreshMarketplace = async () => {
+    if (isRefreshingMarketplace || isLoadingMarketplace) return;
+    setIsRefreshingMarketplace(true);
+    try {
+      const data = await skillService.fetchMarketplaceSkills(true);
+      if (!isMountedRef.current) return;
+      setMarketplaceSkills(data.skills);
+      setMarketTags(data.tags);
+    } finally {
+      if (isMountedRef.current) {
+        setIsRefreshingMarketplace(false);
+      }
+    }
+  };
 
   useEffect(() => {
     if (!ENABLE_OPENCLAW_SKILL_SYNC) return;
@@ -1343,17 +1360,31 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ readOnly, onCreateByChat,
               </button>
             );
           })}
-          {updatableSkills.length > 0 && (
-            <div className="ml-auto pr-1 pb-1">
-              <button
-                type="button"
-                onClick={handleUpgradeAll}
-                disabled={upgradeState?.isActive === true}
-                className={`inline-flex items-center gap-1 px-2 py-1 ${MANAGEMENT_META_TEXT} font-medium rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
-              >
-                <ArrowPathIcon className="h-3 w-3" />
-                {i18nService.t('skillUpgradeAll').replace('{count}', String(updatableSkills.length))}
-              </button>
+          {(activeTab === SkillTab.Marketplace || updatableSkills.length > 0) && (
+            <div className="ml-auto flex items-center gap-2 pr-1 pb-1">
+              {activeTab === SkillTab.Marketplace && (
+                <button
+                  type="button"
+                  onClick={handleRefreshMarketplace}
+                  disabled={isRefreshingMarketplace || isLoadingMarketplace}
+                  aria-label={i18nService.t('refresh')}
+                  className={`inline-flex items-center gap-1 px-2 py-1 ${MANAGEMENT_META_TEXT} font-medium rounded-md border border-border bg-surface text-secondary hover:bg-surface-raised hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
+                >
+                  <ArrowPathIcon className={`h-3 w-3 ${isRefreshingMarketplace ? 'animate-spin' : ''}`} />
+                  <span>{i18nService.t('refresh')}</span>
+                </button>
+              )}
+              {updatableSkills.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleUpgradeAll}
+                  disabled={upgradeState?.isActive === true}
+                  className={`inline-flex items-center gap-1 px-2 py-1 ${MANAGEMENT_META_TEXT} font-medium rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
+                >
+                  <ArrowPathIcon className="h-3 w-3" />
+                  {i18nService.t('skillUpgradeAll').replace('{count}', String(updatableSkills.length))}
+                </button>
+              )}
             </div>
           )}
         </div>

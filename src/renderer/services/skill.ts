@@ -389,8 +389,8 @@ class SkillService {
       || this.installedKitSkillDescriptions.size > 0;
   }
 
-  async fetchMarketplaceSkills(): Promise<{ skills: MarketplaceSkill[]; tags: MarketTag[] }> {
-    if (this.marketplaceCache) {
+  async fetchMarketplaceSkills(forceRefresh = false): Promise<{ skills: MarketplaceSkill[]; tags: MarketTag[] }> {
+    if (!forceRefresh && this.marketplaceCache) {
       return this.marketplaceCache;
     }
     if (this.marketplaceFetchPromise) {
@@ -445,7 +445,8 @@ class SkillService {
       return this.marketplaceCache;
     } catch (error) {
       console.error('Failed to fetch marketplace skills:', error);
-      return { skills: [], tags: [] };
+      // 强制刷新失败时保留现有缓存，避免清空已展示的列表
+      return this.marketplaceCache ?? { skills: [], tags: [] };
     }
   }
 
